@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>WIT Self Program</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Noto Sans JP",
+    "Helvetica Neue", sans-serif;
+  background: #f5f7f9;
+  color: #263442;
+  line-height: 1.6;
+}
+
+header {
+  background: #fff;
+  padding: 20px;
+  border-bottom: 1px solid #e8edf1;
+}
+
+.header-inner {
+  max-width: 650px;
+  margin: auto;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.logo span {
+  color: #368b83;
+}
+
+.subtitle {
+  font-size: 11px;
+  color: #89949e;
+  letter-spacing: 2px;
+}
+
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 24px 18px 50px;
+}
+
+.date {
+  font-size: 13px;
+  color: #89949e;
+  margin-bottom: 8px;
+}
+
+h1 {
+  font-size: 23px;
+  margin-bottom: 5px;
+}
+
+.description {
+  font-size: 13px;
+  color: #89949e;
+}
+
+.progress-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 20px;
+  margin: 24px 0;
+  border: 1px solid #e9eef1;
+}
+
+.progress-title {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.progress-number {
+  color: #368b83;
+}
+
+.progress-bar {
+  height: 8px;
+  background: #edf1f3;
+  border-radius: 10px;
+  margin-top: 14px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  background: #368b83;
+  transition: width .3s;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 28px 0 14px;
+}
+
+.exercise {
+  background: #fff;
+  border: 1px solid #e9eef1;
+  border-radius: 12px;
+  padding: 17px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.exercise-info {
+  flex: 1;
+}
+
+.exercise-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.exercise-detail {
+  font-size: 12px;
+  color: #89949e;
+  margin-top: 5px;
+}
+
+.complete-button {
+  border: 1px solid #368b83;
+  background: #fff;
+  color: #368b83;
+  border-radius: 8px;
+  padding: 9px 13px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.complete-button.done {
+  background: #368b83;
+  color: white;
+}
+
+footer {
+  text-align: center;
+  font-size: 11px;
+  color: #a0aab2;
+  padding: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">WIT<span>.</span></div>
+    <div class="subtitle">HEALTH & SPORTS SCIENCE CENTER</div>
+  </div>
+</header>
+
+<main>
+
+  <div class="date" id="today"></div>
+
+  <h1>MY PROGRAM</h1>
+  <p class="description">今日のトレーニングプログラム</p>
+
+  <section class="progress-card">
+    <div class="progress-title">
+      <span>TODAY'S PROGRESS</span>
+      <span class="progress-number" id="progressText">0 / 5</span>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </section>
+
+  <div class="section-title">PROGRAM MENU</div>
+
+  <div id="exerciseList"></div>
+
+</main>
+
+<footer>
+  WIT HEALTH & SPORTS SCIENCE CENTER<br>
+  TRAINING · RECOVERY · PERFORMANCE
+</footer>
+
+<script>
+
+const exercises = [
+  {
+    name: "スクワット",
+    detail: "10回 × 3セット"
+  },
+  {
+    name: "ヒップリフト",
+    detail: "15回 × 3セット"
+  },
+  {
+    name: "カーフレイズ",
+    detail: "15回 × 3セット"
+  },
+  {
+    name: "プランク",
+    detail: "30秒 × 3セット"
+  },
+  {
+    name: "バードドッグ",
+    detail: "左右10回 × 2セット"
+  }
+];
+
+const completed = new Set();
+
+document.getElementById("today").textContent =
+  new Date().toLocaleDateString("ja-JP", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    weekday: "long"
+  });
+
+function renderExercises() {
+
+  const list = document.getElementById("exerciseList");
+
+  list.innerHTML = exercises.map((exercise, index) => {
+
+    const done = completed.has(index);
+
+    return `
+      <div class="exercise">
+
+        <div class="exercise-info">
+          <div class="exercise-name">
+            ${exercise.name}
+          </div>
+
+          <div class="exercise-detail">
+            ${exercise.detail}
+          </div>
+        </div>
+
+        <button
+          class="complete-button ${done ? "done" : ""}"
+          onclick="toggleComplete(${index})">
+
+          ${done ? "✓ 完了" : "完了する"}
+
+        </button>
+
+      </div>
+    `;
+
+  }).join("");
+
+  updateProgress();
+}
+
+function toggleComplete(index) {
+
+  if (completed.has(index)) {
+    completed.delete(index);
+  } else {
+    completed.add(index);
+  }
+
+  renderExercises();
+}
+
+function updateProgress() {
+
+  const total = exercises.length;
+  const count = completed.size;
+
+  document.getElementById("progressText").textContent =
+    `${count} / ${total}`;
+
+  document.getElementById("progressFill").style.width =
+    `${(count / total) * 100}%`;
+}
+
+renderExercises();
+
+</script>
+
+</body>
+</html>
