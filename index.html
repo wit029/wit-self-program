@@ -1,12 +1,23 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
+
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#ffffff">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<meta name="theme-color"
+content="#ffffff">
+
 <title>WIT Self Program</title>
 
+<script src="https://accounts.google.com/gsi/client"
+async defer></script>
+
 <style>
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -14,8 +25,12 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Noto Sans JP",
-    "Helvetica Neue", sans-serif;
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Noto Sans JP",
+    sans-serif;
+
   background: #f5f7f9;
   color: #263442;
   line-height: 1.6;
@@ -54,6 +69,51 @@ main {
   padding: 24px 18px 50px;
 }
 
+.login-card,
+.progress-card,
+.exercise {
+  background: #fff;
+  border: 1px solid #e9eef1;
+  border-radius: 14px;
+}
+
+.login-card {
+  padding: 28px 20px;
+  text-align: center;
+  margin-top: 30px;
+}
+
+.login-card h1 {
+  font-size: 21px;
+  margin-bottom: 10px;
+}
+
+.login-card p {
+  font-size: 13px;
+  color: #89949e;
+  margin-bottom: 22px;
+}
+
+#googleButton {
+  display: flex;
+  justify-content: center;
+}
+
+.status {
+  font-size: 13px;
+  margin-top: 18px;
+  color: #89949e;
+  text-align: center;
+}
+
+.error {
+  color: #d9534f;
+}
+
+.hidden {
+  display: none !important;
+}
+
 .date {
   font-size: 13px;
   color: #89949e;
@@ -71,11 +131,8 @@ h1 {
 }
 
 .progress-card {
-  background: #fff;
-  border-radius: 14px;
   padding: 20px;
   margin: 24px 0;
-  border: 1px solid #e9eef1;
 }
 
 .progress-title {
@@ -111,9 +168,6 @@ h1 {
 }
 
 .exercise {
-  background: #fff;
-  border: 1px solid #e9eef1;
-  border-radius: 12px;
   padding: 17px;
   margin-bottom: 12px;
   display: flex;
@@ -124,6 +178,13 @@ h1 {
 
 .exercise-info {
   flex: 1;
+  min-width: 0;
+}
+
+.exercise-category {
+  font-size: 10px;
+  color: #368b83;
+  margin-bottom: 3px;
 }
 
 .exercise-name {
@@ -135,6 +196,12 @@ h1 {
   font-size: 12px;
   color: #89949e;
   margin-top: 5px;
+}
+
+.exercise-note {
+  font-size: 12px;
+  color: #89949e;
+  margin-top: 4px;
 }
 
 .complete-button {
@@ -154,151 +221,673 @@ h1 {
   color: white;
 }
 
+.complete-button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.logout-button {
+  display: block;
+  margin: 25px auto 0;
+  padding: 10px 18px;
+  background: transparent;
+  border: 1px solid #dce3e8;
+  border-radius: 8px;
+  color: #89949e;
+  cursor: pointer;
+}
+
 footer {
   text-align: center;
   font-size: 11px;
   color: #a0aab2;
   padding: 25px;
 }
+
 </style>
+
 </head>
+
 
 <body>
 
 <header>
+
   <div class="header-inner">
-    <div class="logo">WIT<span>.</span></div>
-    <div class="subtitle">HEALTH & SPORTS SCIENCE CENTER</div>
+
+    <div class="logo">
+      WIT<span>.</span>
+    </div>
+
+    <div class="subtitle">
+      HEALTH & SPORTS SCIENCE CENTER
+    </div>
+
   </div>
+
 </header>
+
 
 <main>
 
-  <div class="date" id="today"></div>
+  <!-- ログイン画面 -->
 
-  <h1>MY PROGRAM</h1>
-  <p class="description">今日のトレーニングプログラム</p>
+  <section id="loginSection"
+  class="login-card">
 
-  <section class="progress-card">
-    <div class="progress-title">
-      <span>TODAY'S PROGRESS</span>
-      <span class="progress-number" id="progressText">0 / 5</span>
+    <h1>WIT SELF PROGRAM</h1>
+
+    <p>
+      Googleアカウントでログインしてください。
+    </p>
+
+    <div id="googleButton"></div>
+
+    <div id="loginStatus"
+    class="status">
+      Googleログインを準備しています。
     </div>
 
-    <div class="progress-bar">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
   </section>
 
-  <div class="section-title">PROGRAM MENU</div>
 
-  <div id="exerciseList"></div>
+  <!-- プログラム画面 -->
+
+  <section id="programSection"
+  class="hidden">
+
+    <div class="date"
+    id="today"></div>
+
+    <h1>MY PROGRAM</h1>
+
+    <p class="description"
+    id="userName">
+      今日のトレーニングプログラム
+    </p>
+
+
+    <section class="progress-card">
+
+      <div class="progress-title">
+
+        <span>TODAY'S PROGRESS</span>
+
+        <span class="progress-number"
+        id="progressText">
+          0 / 0
+        </span>
+
+      </div>
+
+      <div class="progress-bar">
+
+        <div class="progress-fill"
+        id="progressFill">
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <div class="section-title">
+      PROGRAM MENU
+    </div>
+
+    <div id="exerciseList"></div>
+
+    <button class="logout-button"
+    onclick="logout()">
+      ログアウト
+    </button>
+
+  </section>
+
+
+  <div id="globalStatus"
+  class="status"></div>
 
 </main>
 
+
 <footer>
+
   WIT HEALTH & SPORTS SCIENCE CENTER<br>
+
   TRAINING · RECOVERY · PERFORMANCE
+
 </footer>
+
 
 <script>
 
-const exercises = [
-  {
-    name: "スクワット",
-    detail: "10回 × 3セット"
-  },
-  {
-    name: "ヒップリフト",
-    detail: "15回 × 3セット"
-  },
-  {
-    name: "カーフレイズ",
-    detail: "15回 × 3セット"
-  },
-  {
-    name: "プランク",
-    detail: "30秒 × 3セット"
-  },
-  {
-    name: "バードドッグ",
-    detail: "左右10回 × 2セット"
-  }
-];
 
-const completed = new Set();
+/**
+ * 設定
+ */
 
-document.getElementById("today").textContent =
-  new Date().toLocaleDateString("ja-JP", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    weekday: "long"
+const CONFIG = {
+
+  GOOGLE_CLIENT_ID:
+    '940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googleusercontent.com',
+
+  API_URL:
+    'https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec'
+
+};
+
+
+/**
+ * 状態管理
+ */
+
+let idToken = '';
+
+let exercises = [];
+
+let completed = new Set();
+
+let requestCounter = 0;
+
+
+/**
+ * 日付表示
+ */
+
+document.getElementById('today').textContent =
+  new Date().toLocaleDateString('ja-JP', {
+
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    weekday: 'long'
+
   });
+
+
+/**
+ * Googleログイン初期化
+ */
+
+window.onload = function() {
+
+  if (!window.google || !google.accounts) {
+
+    showLoginStatus(
+      'Googleログインを読み込めませんでした。',
+      true
+    );
+
+    return;
+  }
+
+  google.accounts.id.initialize({
+
+    client_id: CONFIG.GOOGLE_CLIENT_ID,
+
+    callback: handleGoogleLogin
+
+  });
+
+  google.accounts.id.renderButton(
+
+    document.getElementById('googleButton'),
+
+    {
+      theme: 'outline',
+      size: 'large',
+      text: 'signin_with',
+      shape: 'rectangular',
+      width: 260
+    }
+
+  );
+
+  showLoginStatus(
+    'Googleアカウントでログインしてください。'
+  );
+
+};
+
+
+/**
+ * Googleログイン成功
+ */
+
+function handleGoogleLogin(response) {
+
+  idToken = response.credential;
+
+  showLoginStatus(
+    'ログイン情報を確認しています。'
+  );
+
+  requestAPI({
+
+    action: 'getProgram'
+
+  });
+
+}
+
+
+/**
+ * API通信
+ *
+ * HTMLフォームとiframeを使用し、
+ * クロスオリジン通信を行う
+ */
+
+function requestAPI(data) {
+
+  const requestId =
+    'request_' + Date.now() + '_' + (++requestCounter);
+
+  const iframeName =
+    'api_frame_' + requestCounter;
+
+  const iframe = document.createElement('iframe');
+
+  iframe.name = iframeName;
+  iframe.style.display = 'none';
+
+  document.body.appendChild(iframe);
+
+  const form = document.createElement('form');
+
+  form.method = 'POST';
+
+  form.action = CONFIG.API_URL;
+
+  form.target = iframeName;
+
+  form.style.display = 'none';
+
+
+  const payload = {
+
+    ...data,
+
+    idToken: idToken,
+
+    requestId: requestId
+
+  };
+
+
+  const input = document.createElement('input');
+
+  input.type = 'hidden';
+
+  input.name = 'payload';
+
+  input.value = JSON.stringify(payload);
+
+  form.appendChild(input);
+
+  document.body.appendChild(form);
+
+
+  const timeout = setTimeout(() => {
+
+    window.removeEventListener(
+      'message',
+      messageHandler
+    );
+
+    form.remove();
+
+    iframe.remove();
+
+    showGlobalStatus(
+      '通信がタイムアウトしました。再度お試しください。',
+      true
+    );
+
+  }, 30000);
+
+
+  function messageHandler(event) {
+
+    let result;
+
+    try {
+
+      result = JSON.parse(event.data);
+
+    } catch (error) {
+
+      return;
+    }
+
+    if (result.requestId !== requestId) {
+      return;
+    }
+
+    clearTimeout(timeout);
+
+    window.removeEventListener(
+      'message',
+      messageHandler
+    );
+
+    form.remove();
+
+    iframe.remove();
+
+
+    if (!result.success) {
+
+      showGlobalStatus(
+        result.message || 'エラーが発生しました。',
+        true
+      );
+
+      if (data.action === 'getProgram') {
+        showLoginStatus(
+          result.message || 'ログインできませんでした。',
+          true
+        );
+      }
+
+      return;
+    }
+
+
+    showGlobalStatus('');
+
+    if (data.action === 'getProgram') {
+
+      handleProgramResponse(result.data);
+
+    }
+
+    if (data.action === 'setCompletion') {
+
+      handleCompletionResponse(
+        result.data,
+        data
+      );
+
+    }
+
+  }
+
+
+  window.addEventListener(
+    'message',
+    messageHandler
+  );
+
+
+  form.submit();
+
+}
+
+
+/**
+ * プログラム取得後の処理
+ */
+
+function handleProgramResponse(data) {
+
+  exercises = data.exercises || [];
+
+  completed = new Set(
+    (data.completed || []).map(Number)
+  );
+
+  document.getElementById(
+    'userName'
+  ).textContent =
+    data.user.name + ' さんのプログラム';
+
+
+  document.getElementById(
+    'loginSection'
+  ).classList.add('hidden');
+
+
+  document.getElementById(
+    'programSection'
+  ).classList.remove('hidden');
+
+
+  renderExercises();
+
+}
+
+
+/**
+ * 種目一覧表示
+ */
 
 function renderExercises() {
 
-  const list = document.getElementById("exerciseList");
+  const list = document.getElementById(
+    'exerciseList'
+  );
 
-  list.innerHTML = exercises.map((exercise, index) => {
+  list.innerHTML = exercises.map(exercise => {
 
-    const done = completed.has(index);
+    const done = completed.has(
+      Number(exercise.id)
+    );
 
     return `
+
       <div class="exercise">
 
         <div class="exercise-info">
+
+          <div class="exercise-category">
+            ${escapeHTML(exercise.category || '')}
+          </div>
+
           <div class="exercise-name">
-            ${exercise.name}
+            ${escapeHTML(exercise.name)}
           </div>
 
           <div class="exercise-detail">
-            ${exercise.detail}
+            ${escapeHTML(exercise.prescription || '')}
           </div>
+
+          <div class="exercise-note">
+            ${escapeHTML(exercise.note || '')}
+          </div>
+
         </div>
 
         <button
-          class="complete-button ${done ? "done" : ""}"
-          onclick="toggleComplete(${index})">
+          class="complete-button ${done ? 'done' : ''}"
+          onclick="toggleComplete(${Number(exercise.id)})">
 
-          ${done ? "✓ 完了" : "完了する"}
+          ${done ? '✓ 完了' : '完了する'}
 
         </button>
 
       </div>
+
     `;
 
-  }).join("");
+  }).join('');
+
 
   updateProgress();
+
 }
 
-function toggleComplete(index) {
 
-  if (completed.has(index)) {
-    completed.delete(index);
+/**
+ * HTML表示用エスケープ
+ */
+
+function escapeHTML(value) {
+
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+
+}
+
+
+/**
+ * 完了・解除
+ */
+
+function toggleComplete(id) {
+
+  const exercise = exercises.find(
+    item => Number(item.id) === Number(id)
+  );
+
+  if (!exercise) {
+    return;
+  }
+
+  const button = Array.from(
+    document.querySelectorAll('.complete-button')
+  ).find(item =>
+    item.getAttribute('onclick') ===
+    `toggleComplete(${id})`
+  );
+
+  if (button) {
+    button.disabled = true;
+  }
+
+  const nextState = !completed.has(Number(id));
+
+
+  requestAPI({
+
+    action: 'setCompletion',
+
+    exerciseId: id,
+
+    completed: nextState
+
+  });
+
+}
+
+
+/**
+ * 完了記録保存後
+ */
+
+function handleCompletionResponse(result, requestData) {
+
+  const id = Number(requestData.exerciseId);
+
+  if (result.completed) {
+
+    completed.add(id);
+
   } else {
-    completed.add(index);
+
+    completed.delete(id);
+
   }
 
   renderExercises();
+
 }
+
+
+/**
+ * 進捗表示
+ */
 
 function updateProgress() {
 
   const total = exercises.length;
+
   const count = completed.size;
 
-  document.getElementById("progressText").textContent =
+  document.getElementById(
+    'progressText'
+  ).textContent =
     `${count} / ${total}`;
 
-  document.getElementById("progressFill").style.width =
-    `${(count / total) * 100}%`;
+  document.getElementById(
+    'progressFill'
+  ).style.width =
+    total > 0
+      ? `${(count / total) * 100}%`
+      : '0%';
+
 }
 
-renderExercises();
+
+/**
+ * ログアウト
+ */
+
+function logout() {
+
+  idToken = '';
+
+  exercises = [];
+
+  completed.clear();
+
+  document.getElementById(
+    'programSection'
+  ).classList.add('hidden');
+
+  document.getElementById(
+    'loginSection'
+  ).classList.remove('hidden');
+
+  if (window.google && google.accounts) {
+    google.accounts.id.disableAutoSelect();
+  }
+
+  showLoginStatus(
+    'ログアウトしました。'
+  );
+
+}
+
+
+/**
+ * メッセージ表示
+ */
+
+function showLoginStatus(message, error = false) {
+
+  const element = document.getElementById(
+    'loginStatus'
+  );
+
+  element.textContent = message;
+
+  element.className =
+    error ? 'status error' : 'status';
+
+}
+
+
+function showGlobalStatus(message, error = false) {
+
+  const element = document.getElementById(
+    'globalStatus'
+  );
+
+  element.textContent = message;
+
+  element.className =
+    error ? 'status error' : 'status';
+
+}
 
 </script>
 
 </body>
+
 </html>
