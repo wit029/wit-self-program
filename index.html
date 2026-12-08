@@ -1,893 +1,379 @@
 <!DOCTYPE html>
 <html lang="ja">
-
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WIT SELF PROGRAM</title>
 
-<meta charset="UTF-8">
+  <script src="https://accounts.google.com/gsi/client"
+          async defer
+          onload="initializeGoogleLogin()"></script>
 
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
+  <style>
+    * { box-sizing: border-box; }
 
-<meta name="theme-color"
-content="#ffffff">
+    body {
+      margin: 0;
+      font-family: Arial, "Noto Sans JP", sans-serif;
+      color: #263746;
+      background: #f4f6f8;
+    }
 
-<title>WIT Self Program</title>
+    header {
+      height: 100px;
+      padding: 22px max(calc((100% - 900px) / 2), 24px);
+      background: #fff;
+      border-bottom: 1px solid #e5e9ed;
+    }
 
-<script src="https://accounts.google.com/gsi/client"
-async defer></script>
+    .logo {
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
 
-<style>
+    .subtitle {
+      margin-top: 4px;
+      color: #929ba3;
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+    main {
+      max-width: 760px;
+      margin: 65px auto;
+      padding: 0 20px;
+    }
 
-body {
-  font-family:
-    -apple-system,
-    BlinkMacSystemFont,
-    "Noto Sans JP",
-    sans-serif;
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 38px;
+      box-shadow: 0 3px 18px rgba(0,0,0,.035);
+    }
 
-  background: #f5f7f9;
-  color: #263442;
-  line-height: 1.6;
-}
+    h1 {
+      text-align: center;
+      font-size: 24px;
+      margin: 0 0 18px;
+    }
 
-header {
-  background: #fff;
-  padding: 20px;
-  border-bottom: 1px solid #e8edf1;
-}
+    .message {
+      text-align: center;
+      color: #929ba3;
+      margin: 18px 0;
+      line-height: 1.7;
+    }
 
-.header-inner {
-  max-width: 650px;
-  margin: auto;
-}
+    #googleButton {
+      display: flex;
+      justify-content: center;
+      margin: 25px 0;
+    }
 
-.logo {
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: 1px;
-}
+    #programArea { display: none; }
 
-.logo span {
-  color: #368b83;
-}
+    .user-name {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 24px;
+    }
 
-.subtitle {
-  font-size: 11px;
-  color: #89949e;
-  letter-spacing: 2px;
-}
+    .exercise {
+      border: 1px solid #e5e9ed;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 12px;
+    }
 
-main {
-  max-width: 650px;
-  margin: auto;
-  padding: 24px 18px 50px;
-}
+    .exercise h3 {
+      margin: 0 0 10px;
+      font-size: 17px;
+    }
 
-.login-card,
-.progress-card,
-.exercise {
-  background: #fff;
-  border: 1px solid #e9eef1;
-  border-radius: 14px;
-}
+    .exercise p {
+      margin: 6px 0;
+      color: #687782;
+      font-size: 14px;
+      line-height: 1.6;
+    }
 
-.login-card {
-  padding: 28px 20px;
-  text-align: center;
-  margin-top: 30px;
-}
+    .complete-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 15px;
+      font-size: 14px;
+      cursor: pointer;
+    }
 
-.login-card h1 {
-  font-size: 21px;
-  margin-bottom: 10px;
-}
+    .complete-label input {
+      width: 19px;
+      height: 19px;
+    }
 
-.login-card p {
-  font-size: 13px;
-  color: #89949e;
-  margin-bottom: 22px;
-}
+    .error {
+      color: #c0392b;
+      text-align: center;
+      line-height: 1.7;
+    }
 
-#googleButton {
-  display: flex;
-  justify-content: center;
-}
+    footer {
+      text-align: center;
+      color: #a0a8ae;
+      font-size: 12px;
+      line-height: 1.8;
+      margin: 80px 10px 30px;
+    }
 
-.status {
-  font-size: 13px;
-  margin-top: 18px;
-  color: #89949e;
-  text-align: center;
-}
-
-.error {
-  color: #d9534f;
-}
-
-.hidden {
-  display: none !important;
-}
-
-.date {
-  font-size: 13px;
-  color: #89949e;
-  margin-bottom: 8px;
-}
-
-h1 {
-  font-size: 23px;
-  margin-bottom: 5px;
-}
-
-.description {
-  font-size: 13px;
-  color: #89949e;
-}
-
-.progress-card {
-  padding: 20px;
-  margin: 24px 0;
-}
-
-.progress-title {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.progress-number {
-  color: #368b83;
-}
-
-.progress-bar {
-  height: 8px;
-  background: #edf1f3;
-  border-radius: 10px;
-  margin-top: 14px;
-  overflow: hidden;
-}
-
-.progress-fill {
-  width: 0%;
-  height: 100%;
-  background: #368b83;
-  transition: width .3s;
-}
-
-.section-title {
-  font-size: 16px;
-  font-weight: 700;
-  margin: 28px 0 14px;
-}
-
-.exercise {
-  padding: 17px;
-  margin-bottom: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.exercise-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.exercise-category {
-  font-size: 10px;
-  color: #368b83;
-  margin-bottom: 3px;
-}
-
-.exercise-name {
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.exercise-detail {
-  font-size: 12px;
-  color: #89949e;
-  margin-top: 5px;
-}
-
-.exercise-note {
-  font-size: 12px;
-  color: #89949e;
-  margin-top: 4px;
-}
-
-.complete-button {
-  border: 1px solid #368b83;
-  background: #fff;
-  color: #368b83;
-  border-radius: 8px;
-  padding: 9px 13px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.complete-button.done {
-  background: #368b83;
-  color: white;
-}
-
-.complete-button:disabled {
-  opacity: .5;
-  cursor: wait;
-}
-
-.logout-button {
-  display: block;
-  margin: 25px auto 0;
-  padding: 10px 18px;
-  background: transparent;
-  border: 1px solid #dce3e8;
-  border-radius: 8px;
-  color: #89949e;
-  cursor: pointer;
-}
-
-footer {
-  text-align: center;
-  font-size: 11px;
-  color: #a0aab2;
-  padding: 25px;
-}
-
-</style>
-
+    @media (max-width: 600px) {
+      main { margin: 30px auto; }
+      .card { padding: 25px 18px; }
+      header { height: 85px; }
+    }
+  </style>
 </head>
-
 
 <body>
 
 <header>
-
-  <div class="header-inner">
-
-    <div class="logo">
-      WIT<span>.</span>
-    </div>
-
-    <div class="subtitle">
-      HEALTH & SPORTS SCIENCE CENTER
-    </div>
-
-  </div>
-
+  <div class="logo">WIT.</div>
+  <div class="subtitle">HEALTH & SPORTS SCIENCE CENTER</div>
 </header>
 
-
 <main>
-
-  <!-- ログイン画面 -->
-
-  <section id="loginSection"
-  class="login-card">
-
+  <section class="card" id="loginArea">
     <h1>WIT SELF PROGRAM</h1>
 
-    <p>
+    <p class="message">
       Googleアカウントでログインしてください。
     </p>
 
     <div id="googleButton"></div>
 
-    <div id="loginStatus"
-    class="status">
-      Googleログインを準備しています。
-    </div>
-
+    <p class="message" id="status">
+      Googleアカウントでログインしてください。
+    </p>
   </section>
 
-
-  <!-- プログラム画面 -->
-
-  <section id="programSection"
-  class="hidden">
-
-    <div class="date"
-    id="today"></div>
-
+  <section class="card" id="programArea">
     <h1>MY PROGRAM</h1>
 
-    <p class="description"
-    id="userName">
-      今日のトレーニングプログラム
+    <div class="user-name" id="userName"></div>
+
+    <p class="message">
+      今日のプログラムを確認し、実施した種目にチェックを入れてください。
     </p>
 
-
-    <section class="progress-card">
-
-      <div class="progress-title">
-
-        <span>TODAY'S PROGRESS</span>
-
-        <span class="progress-number"
-        id="progressText">
-          0 / 0
-        </span>
-
-      </div>
-
-      <div class="progress-bar">
-
-        <div class="progress-fill"
-        id="progressFill">
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <div class="section-title">
-      PROGRAM MENU
-    </div>
-
     <div id="exerciseList"></div>
-
-    <button class="logout-button"
-    onclick="logout()">
-      ログアウト
-    </button>
-
   </section>
-
-
-  <div id="globalStatus"
-  class="status"></div>
-
 </main>
 
-
 <footer>
-
   WIT HEALTH & SPORTS SCIENCE CENTER<br>
-
   TRAINING · RECOVERY · PERFORMANCE
-
 </footer>
 
+<iframe
+  name="apiFrame"
+  id="apiFrame"
+  style="display:none">
+</iframe>
+
+<form
+  id="apiForm"
+  method="POST"
+  target="apiFrame"
+  action="https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec">
+
+  <input type="hidden" name="payload" id="payload">
+</form>
 
 <script>
-
-
-/**
- * 設定
- */
-
-const CONFIG = {
-
-  GOOGLE_CLIENT_ID:
-    '940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googleusercontent.com',
-
-  API_URL:
-    'https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec'
-
-};
-
-
-/**
- * 状態管理
- */
-
-let idToken = '';
-
-let exercises = [];
-
-let completed = new Set();
-
-let requestCounter = 0;
-
-
-/**
- * 日付表示
- */
-
-document.getElementById('today').textContent =
-  new Date().toLocaleDateString('ja-JP', {
-
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    weekday: 'long'
-
-  });
-
-
-/**
- * Googleログイン初期化
- */
-
-window.onload = function() {
-
-  if (!window.google || !google.accounts) {
-
-    showLoginStatus(
-      'Googleログインを読み込めませんでした。',
-      true
-    );
-
-    return;
-  }
-
-  google.accounts.id.initialize({
-
-    client_id: CONFIG.GOOGLE_CLIENT_ID,
-
-    callback: handleGoogleLogin
-
-  });
-
-  google.accounts.id.renderButton(
-
-    document.getElementById('googleButton'),
-
-    {
-      theme: 'outline',
-      size: 'large',
-      text: 'signin_with',
-      shape: 'rectangular',
-      width: 260
-    }
-
-  );
-
-  showLoginStatus(
-    'Googleアカウントでログインしてください。'
-  );
-
-};
-
-
-/**
- * Googleログイン成功
- */
-
-function handleGoogleLogin(response) {
-
-  idToken = response.credential;
-
-  showLoginStatus(
-    'ログイン情報を確認しています。'
-  );
-
-  requestAPI({
-
-    action: 'getProgram'
-
-  });
-
-}
-
-
-/**
- * API通信
- *
- * HTMLフォームとiframeを使用し、
- * クロスオリジン通信を行う
- */
-
-function requestAPI(data) {
-
-  const requestId =
-    'request_' + Date.now() + '_' + (++requestCounter);
-
-  const iframeName =
-    'api_frame_' + requestCounter;
-
-  const iframe = document.createElement('iframe');
-
-  iframe.name = iframeName;
-  iframe.style.display = 'none';
-
-  document.body.appendChild(iframe);
-
-  const form = document.createElement('form');
-
-  form.method = 'POST';
-
-  form.action = CONFIG.API_URL;
-
-  form.target = iframeName;
-
-  form.style.display = 'none';
-
-
-  const payload = {
-
-    ...data,
-
-    idToken: idToken,
-
-    requestId: requestId
-
-  };
-
-
-  const input = document.createElement('input');
-
-  input.type = 'hidden';
-
-  input.name = 'payload';
-
-  input.value = JSON.stringify(payload);
-
-  form.appendChild(input);
-
-  document.body.appendChild(form);
-
-
-  const timeout = setTimeout(() => {
-
-    window.removeEventListener(
-      'message',
-      messageHandler
-    );
-
-    form.remove();
-
-    iframe.remove();
-
-    showGlobalStatus(
-      '通信がタイムアウトしました。再度お試しください。',
-      true
-    );
-
-  }, 30000);
-
-
-  function messageHandler(event) {
-
-    let result;
-
-    try {
-
-      result = JSON.parse(event.data);
-
-    } catch (error) {
-
+  const GOOGLE_CLIENT_ID =
+    '940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googleusercontent.com';
+
+  let idToken = null;
+  let waiting = false;
+
+  /**
+   * Googleログインの初期化
+   */
+  function initializeGoogleLogin() {
+    if (!window.google || !google.accounts) {
+      document.getElementById('status').textContent =
+        'Googleログインを読み込めませんでした。ページを再読み込みしてください。';
       return;
     }
 
-    if (result.requestId !== requestId) {
-      return;
-    }
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: handleCredentialResponse
+    });
 
-    clearTimeout(timeout);
-
-    window.removeEventListener(
-      'message',
-      messageHandler
-    );
-
-    form.remove();
-
-    iframe.remove();
-
-
-    if (!result.success) {
-
-      showGlobalStatus(
-        result.message || 'エラーが発生しました。',
-        true
-      );
-
-      if (data.action === 'getProgram') {
-        showLoginStatus(
-          result.message || 'ログインできませんでした。',
-          true
-        );
+    google.accounts.id.renderButton(
+      document.getElementById('googleButton'),
+      {
+        theme: 'outline',
+        size: 'large',
+        width: 300,
+        text: 'signin_with',
+        locale: 'ja'
       }
+    );
+  }
 
+  /**
+   * Googleログイン成功時
+   */
+  function handleCredentialResponse(response) {
+    idToken = response.credential;
+
+    document.getElementById('status').textContent =
+      'ログイン情報を確認しています。';
+
+    sendToServer({
+      action: 'getProgram',
+      idToken: idToken
+    });
+  }
+
+  /**
+   * Apps Scriptへフォーム送信
+   */
+  function sendToServer(data) {
+    if (waiting) return;
+
+    waiting = true;
+
+    document.getElementById('payload').value =
+      JSON.stringify(data);
+
+    document.getElementById('apiForm').submit();
+
+    setTimeout(() => {
+      if (waiting) {
+        waiting = false;
+
+        document.getElementById('status').textContent =
+          'サーバーから応答がありません。時間をおいて再度お試しください。';
+      }
+    }, 20000);
+  }
+
+  /**
+   * Apps Scriptからの応答を受信
+   */
+  window.addEventListener('message', function(event) {
+    const frame = document.getElementById('apiFrame');
+
+    if (event.source !== frame.contentWindow) return;
+
+    waiting = false;
+
+    const data = event.data;
+
+    if (!data || typeof data !== 'object') {
+      showError('サーバーから正しい応答を受け取れませんでした。');
       return;
     }
 
-
-    showGlobalStatus('');
-
-    if (data.action === 'getProgram') {
-
-      handleProgramResponse(result.data);
-
+    if (!data.success) {
+      showError(data.message || '処理に失敗しました。');
+      return;
     }
 
-    if (data.action === 'setCompletion') {
-
-      handleCompletionResponse(
-        result.data,
-        data
-      );
-
+    if (Array.isArray(data.exercises)) {
+      showProgram(data);
+      return;
     }
 
-  }
-
-
-  window.addEventListener(
-    'message',
-    messageHandler
-  );
-
-
-  form.submit();
-
-}
-
-
-/**
- * プログラム取得後の処理
- */
-
-function handleProgramResponse(data) {
-
-  exercises = data.exercises || [];
-
-  completed = new Set(
-    (data.completed || []).map(Number)
-  );
-
-  document.getElementById(
-    'userName'
-  ).textContent =
-    data.user.name + ' さんのプログラム';
-
-
-  document.getElementById(
-    'loginSection'
-  ).classList.add('hidden');
-
-
-  document.getElementById(
-    'programSection'
-  ).classList.remove('hidden');
-
-
-  renderExercises();
-
-}
-
-
-/**
- * 種目一覧表示
- */
-
-function renderExercises() {
-
-  const list = document.getElementById(
-    'exerciseList'
-  );
-
-  list.innerHTML = exercises.map(exercise => {
-
-    const done = completed.has(
-      Number(exercise.id)
-    );
-
-    return `
-
-      <div class="exercise">
-
-        <div class="exercise-info">
-
-          <div class="exercise-category">
-            ${escapeHTML(exercise.category || '')}
-          </div>
-
-          <div class="exercise-name">
-            ${escapeHTML(exercise.name)}
-          </div>
-
-          <div class="exercise-detail">
-            ${escapeHTML(exercise.prescription || '')}
-          </div>
-
-          <div class="exercise-note">
-            ${escapeHTML(exercise.note || '')}
-          </div>
-
-        </div>
-
-        <button
-          class="complete-button ${done ? 'done' : ''}"
-          onclick="toggleComplete(${Number(exercise.id)})">
-
-          ${done ? '✓ 完了' : '完了する'}
-
-        </button>
-
-      </div>
-
-    `;
-
-  }).join('');
-
-
-  updateProgress();
-
-}
-
-
-/**
- * HTML表示用エスケープ
- */
-
-function escapeHTML(value) {
-
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-
-}
-
-
-/**
- * 完了・解除
- */
-
-function toggleComplete(id) {
-
-  const exercise = exercises.find(
-    item => Number(item.id) === Number(id)
-  );
-
-  if (!exercise) {
-    return;
-  }
-
-  const button = Array.from(
-    document.querySelectorAll('.complete-button')
-  ).find(item =>
-    item.getAttribute('onclick') ===
-    `toggleComplete(${id})`
-  );
-
-  if (button) {
-    button.disabled = true;
-  }
-
-  const nextState = !completed.has(Number(id));
-
-
-  requestAPI({
-
-    action: 'setCompletion',
-
-    exerciseId: id,
-
-    completed: nextState
-
+    if (data.message) {
+      alert(data.message);
+    }
   });
 
-}
+  /**
+   * プログラム表示
+   */
+  function showProgram(data) {
+    document.getElementById('loginArea').style.display = 'none';
+    document.getElementById('programArea').style.display = 'block';
 
+    document.getElementById('userName').textContent =
+      data.user.name || '利用者';
 
-/**
- * 完了記録保存後
- */
+    const list = document.getElementById('exerciseList');
+    list.innerHTML = '';
 
-function handleCompletionResponse(result, requestData) {
+    if (!data.exercises.length) {
+      list.textContent = '現在、登録されている種目はありません。';
+      return;
+    }
 
-  const id = Number(requestData.exerciseId);
+    data.exercises.forEach(exercise => {
+      const box = document.createElement('div');
+      box.className = 'exercise';
 
-  if (result.completed) {
+      const title = document.createElement('h3');
+      title.textContent = exercise.name;
 
-    completed.add(id);
+      const category = document.createElement('p');
+      category.textContent = exercise.category || '';
 
-  } else {
+      const prescription = document.createElement('p');
+      prescription.textContent = exercise.prescription || '';
 
-    completed.delete(id);
+      const note = document.createElement('p');
+      note.textContent = exercise.note || '';
 
+      const label = document.createElement('label');
+      label.className = 'complete-label';
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+
+      checkbox.addEventListener('change', function() {
+        if (!checkbox.checked) return;
+
+        checkbox.disabled = true;
+
+        sendToServer({
+          action: 'saveCompletion',
+          idToken: idToken,
+          exerciseId: exercise.id
+        });
+      });
+
+      const labelText = document.createElement('span');
+      labelText.textContent = '実施完了';
+
+      label.appendChild(checkbox);
+      label.appendChild(labelText);
+
+      box.appendChild(title);
+      box.appendChild(category);
+      box.appendChild(prescription);
+      box.appendChild(note);
+      box.appendChild(label);
+
+      list.appendChild(box);
+    });
   }
 
-  renderExercises();
+  /**
+   * エラー表示
+   */
+  function showError(message) {
+    const status = document.getElementById('status');
 
-}
+    document.getElementById('loginArea').style.display = 'block';
+    document.getElementById('programArea').style.display = 'none';
 
-
-/**
- * 進捗表示
- */
-
-function updateProgress() {
-
-  const total = exercises.length;
-
-  const count = completed.size;
-
-  document.getElementById(
-    'progressText'
-  ).textContent =
-    `${count} / ${total}`;
-
-  document.getElementById(
-    'progressFill'
-  ).style.width =
-    total > 0
-      ? `${(count / total) * 100}%`
-      : '0%';
-
-}
-
-
-/**
- * ログアウト
- */
-
-function logout() {
-
-  idToken = '';
-
-  exercises = [];
-
-  completed.clear();
-
-  document.getElementById(
-    'programSection'
-  ).classList.add('hidden');
-
-  document.getElementById(
-    'loginSection'
-  ).classList.remove('hidden');
-
-  if (window.google && google.accounts) {
-    google.accounts.id.disableAutoSelect();
+    status.className = 'message error';
+    status.textContent = message;
   }
-
-  showLoginStatus(
-    'ログアウトしました。'
-  );
-
-}
-
-
-/**
- * メッセージ表示
- */
-
-function showLoginStatus(message, error = false) {
-
-  const element = document.getElementById(
-    'loginStatus'
-  );
-
-  element.textContent = message;
-
-  element.className =
-    error ? 'status error' : 'status';
-
-}
-
-
-function showGlobalStatus(message, error = false) {
-
-  const element = document.getElementById(
-    'globalStatus'
-  );
-
-  element.textContent = message;
-
-  element.className =
-    error ? 'status error' : 'status';
-
-}
-
 </script>
 
 </body>
-
 </html>
