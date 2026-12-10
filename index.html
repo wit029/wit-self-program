@@ -5,10 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WIT SELF PROGRAM</title>
 
-  <script src="https://accounts.google.com/gsi/client"
-          async defer
-          onload="initializeGoogleLogin()"></script>
-
   <style>
     * { box-sizing: border-box; }
 
@@ -65,10 +61,21 @@
       line-height: 1.7;
     }
 
-    #googleButton {
+    #loginButton {
+      display: inline-block;
+      margin: 25px auto;
+      padding: 15px 28px;
+      border-radius: 8px;
+      background: #263746;
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .login-button-wrap {
       display: flex;
       justify-content: center;
-      margin: 25px 0;
     }
 
     #programArea { display: none; }
@@ -149,7 +156,11 @@
       Googleアカウントでログインしてください。
     </p>
 
-    <div id="googleButton"></div>
+    <div class="login-button-wrap">
+      <a id="loginButton" href="#">
+        Googleアカウントでログイン
+      </a>
+    </div>
 
     <p class="message" id="status">
       Googleアカウントでログインしてください。
@@ -197,7 +208,7 @@
   const expectedUserId =
     new URLSearchParams(window.location.search).get('userId');
 
-  let idToken = null;
+  let sessionToken = null;
   let waiting = false;
   let pendingRequestId = null;
   let pendingAction = null;
@@ -222,46 +233,73 @@
 
 
   /**
-   * Googleログインの初期化
+   * OAuthログインURLを設定
    */
-  function initializeGoogleLogin() {
-    if (!window.google || !google.accounts) {
-      document.getElementById('status').textContent =
-        'Googleログインを読み込めませんでした。ページを再読み込みしてください。';
-      return;
+  function initializeOAuthLogin() {
+    const loginButton = document.getElementById('loginButton');
+
+    const oauthUrl = new URL(
+      'https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec'
+    );
+
+    oauthUrl.searchParams.set('action', 'oauthStart');
+
+    if (expectedUserId) {
+      oauthUrl.searchParams.set('userId', expectedUserId);
     }
 
-    google.accounts.id.initialize({
-      client_id: GOOGLE_CLIENT_ID,
-      callback: handleCredentialResponse
-    });
-
-    google.accounts.id.renderButton(
-      document.getElementById('googleButton'),
-      {
-        theme: 'outline',
-        size: 'large',
-        width: 300,
-        text: 'signin_with',
-        locale: 'ja'
-      }
-    );
+    loginButton.href = oauthUrl.toString();
   }
 
 
   /**
-   * Googleログイン成功時
+   * OAuthコールバックから戻ったセッション情報を取得
    */
-  function handleCredentialResponse(response) {
-    idToken = response.credential;
+  function restoreOAuthSession() {
+    const hash = window.location.hash;
+
+    if (!hash || hash.length < 2) return false;
+
+    const params = new URLSearchParams(hash.substring(1));
+
+    const returnedSession = params.get('session');
+    const returnedUserId = params.get('userId');
+
+    // URLフラグメントに認証情報を残さない
+    window.history.replaceState(
+      null,
+      document.title,
+      window.location.pathname + window.location.search
+    );
+
+    if (!returnedSession || !returnedUserId) {
+      showError(
+        'ログイン情報を確認できませんでした。もう一度ログインしてください。'
+      );
+      return true;
+    }
+
+    if (
+      expectedUserId &&
+      String(expectedUserId) !== String(returnedUserId)
+    ) {
+      showError(
+        'このQRコードは別の利用者用です。正しいQRコードをご利用ください。'
+      );
+      return true;
+    }
+
+    sessionToken = returnedSession;
 
     document.getElementById('status').textContent =
       'ログイン情報を確認しています。';
 
     sendToServer({
       action: 'getProgram',
-      idToken: idToken
+      sessionToken: sessionToken
     });
+
+    return true;
   }
 
 
@@ -291,7 +329,9 @@
         pendingRequestId = null;
 
         if (pendingAction === 'saveCompletion') {
-          alert('記録の保存を確認できませんでした。ページを再読み込みしてください。');
+          alert(
+            '記録の保存を確認できませんでした。ページを再読み込みしてください。'
+          );
         } else {
           document.getElementById('status').textContent =
             'サーバーから応答がありません。時間をおいて再度お試しください。';
@@ -432,7 +472,7 @@
 
         sendToServer({
           action: 'saveCompletion',
-          idToken: idToken,
+          sessionToken: sessionToken,
           exerciseId: exercise.id
         });
       });
@@ -466,6 +506,11 @@
     status.className = 'message error';
     status.textContent = message;
   }
+
+
+  // ページ初期化
+  initializeOAuthLogin();
+  restoreOAuthSession();
 
 </script>
 
