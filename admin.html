@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>WIT ADMIN</title>
 
 <script
@@ -27,7 +29,7 @@ body {
 
 header {
   background: #fff;
-  padding: 22px max(calc((100% - 1000px) / 2), 24px);
+  padding: 22px max(calc((100% - 1100px) / 2), 24px);
   border-bottom: 1px solid #e5e9ed;
 }
 
@@ -44,42 +46,56 @@ header {
 }
 
 main {
-  max-width: 1000px;
-  margin: 45px auto;
+  max-width: 1100px;
+  margin: 40px auto;
   padding: 0 20px;
 }
 
 .card {
   background: #fff;
-  padding: 30px;
+  padding: 28px;
   border-radius: 14px;
-  margin-bottom: 25px;
+  margin-bottom: 22px;
   box-shadow: 0 3px 18px rgba(0,0,0,.035);
 }
 
 h1 {
-  margin: 0 0 25px;
   font-size: 24px;
+  margin: 0 0 20px;
 }
 
 h2 {
   font-size: 19px;
-  margin-top: 0;
+  margin: 0 0 18px;
 }
 
-input {
+label {
+  display: block;
+  font-size: 14px;
+  margin: 12px 0 6px;
+}
+
+input,
+select,
+textarea {
   width: 100%;
-  padding: 13px;
+  padding: 11px;
   border: 1px solid #dce2e6;
   border-radius: 7px;
-  margin: 8px 0 18px;
-  font-size: 14px;
+  font: inherit;
+  color: #263746;
+  background: #fff;
+}
+
+textarea {
+  min-height: 72px;
+  resize: vertical;
 }
 
 button {
-  border: none;
+  border: 0;
   border-radius: 7px;
-  padding: 12px 18px;
+  padding: 11px 16px;
   cursor: pointer;
   font-size: 14px;
 }
@@ -104,7 +120,8 @@ button {
   color: #24743b;
 }
 
-#adminArea {
+#adminArea,
+#editorArea {
   display: none;
 }
 
@@ -115,7 +132,7 @@ button {
 #googleButton {
   display: flex;
   justify-content: center;
-  margin: 25px 0;
+  margin: 24px;
 }
 
 #status {
@@ -133,9 +150,10 @@ table {
   font-size: 14px;
 }
 
-th, td {
+th,
+td {
   text-align: left;
-  padding: 13px 10px;
+  padding: 12px 9px;
   border-bottom: 1px solid #e9edf0;
   white-space: nowrap;
 }
@@ -162,8 +180,35 @@ th {
   color: #b23b32;
 }
 
-#message {
-  margin-top: 15px;
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.exercise-row {
+  border: 1px solid #e5e9ed;
+  border-radius: 10px;
+  padding: 16px;
+  margin: 14px 0;
+}
+
+.row-title {
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #687782;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+#message,
+#editorMessage {
+  margin-top: 12px;
   font-size: 14px;
   line-height: 1.6;
 }
@@ -176,39 +221,67 @@ th {
   color: #24743b;
 }
 
-@media(max-width:600px) {
+.small-note {
+  color: #87939b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media(max-width:650px) {
 
   .card {
-    padding: 22px 16px;
+    padding: 20px 15px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  main {
+    margin: 24px auto;
   }
 
 }
 
 </style>
+
 </head>
 
 <body>
 
 <header>
+
   <div class="logo">WIT.</div>
-  <div class="subtitle">ADMIN MANAGEMENT SYSTEM</div>
+
+  <div class="subtitle">
+    ADMIN MANAGEMENT SYSTEM
+  </div>
+
 </header>
 
 
 <main>
 
+<!-- ログイン -->
+
 <section class="card" id="loginArea">
 
   <h1>WIT ADMIN</h1>
 
-  <p>管理者アカウントでログインしてください。</p>
+  <p>
+    管理者アカウントでログインしてください。
+  </p>
 
   <div id="googleButton"></div>
 
-  <p id="status">Google認証をお待ちしています。</p>
+  <p id="status">
+    Google認証をお待ちしています。
+  </p>
 
 </section>
 
+
+<!-- 管理画面 -->
 
 <section id="adminArea">
 
@@ -218,39 +291,59 @@ th {
 
     <p id="adminEmail"></p>
 
-    <button class="secondary" onclick="loadUsers()">
-      利用者一覧を更新
-    </button>
+    <div class="actions">
+
+      <button
+        class="secondary"
+        onclick="loadUsers()">
+        利用者一覧を更新
+      </button>
+
+    </div>
 
   </div>
 
+
+  <!-- 新規登録 -->
 
   <div class="card">
 
     <h2>新規利用者登録</h2>
 
-    <label>Googleアカウント（メールアドレス）</label>
+    <label>
+      Googleアカウント（メールアドレス）
+    </label>
 
     <input
       id="newEmail"
       type="email"
       placeholder="example@gmail.com">
 
-    <label>プログラムファイルID</label>
+    <label>
+      プログラムファイルID
+    </label>
 
     <input
       id="newProgramFileId"
       type="text"
       placeholder="GoogleスプレッドシートのID">
 
-    <button class="primary" onclick="addUser()">
-      利用者を登録
-    </button>
+    <div class="actions">
+
+      <button
+        class="primary"
+        onclick="addUser()">
+        利用者を登録
+      </button>
+
+    </div>
 
     <div id="message"></div>
 
   </div>
 
+
+  <!-- 利用者一覧 -->
 
   <div class="card">
 
@@ -261,12 +354,15 @@ th {
       <table>
 
         <thead>
+
           <tr>
             <th>利用者ID</th>
             <th>メールアドレス</th>
             <th>利用状態</th>
+            <th>プログラム</th>
             <th>操作</th>
           </tr>
+
         </thead>
 
         <tbody id="userTable"></tbody>
@@ -279,8 +375,50 @@ th {
 
 </section>
 
+
+<!-- プログラム編集 -->
+
+<section class="card" id="editorArea">
+
+  <h2>プログラム編集</h2>
+
+  <p
+    id="selectedUser"
+    class="small-note">
+  </p>
+
+  <p class="small-note">
+    カルテシート13〜28行の16枠を編集します。
+    空欄の枠に入力すると種目を追加できます。
+    削除する場合は、その枠の4項目をすべて空欄にしてください。
+  </p>
+
+  <div id="programEditor"></div>
+
+  <div class="actions">
+
+    <button
+      class="primary"
+      onclick="saveProgram()">
+      プログラムを保存
+    </button>
+
+    <button
+      class="secondary"
+      onclick="closeEditor()">
+      閉じる
+    </button>
+
+  </div>
+
+  <div id="editorMessage"></div>
+
+</section>
+
 </main>
 
+
+<!-- API通信 -->
 
 <iframe
   name="apiFrame"
@@ -312,16 +450,21 @@ let idToken = null;
 let waiting = false;
 let pendingRequestId = null;
 let currentAction = null;
+let currentUserId = null;
+let currentRows = [];
 
 
-/**
- * Googleログイン
- */
+/* =====================================
+   Googleログイン
+===================================== */
+
 function initializeGoogleLogin() {
 
   if (!window.google || !google.accounts) {
+
     document.getElementById('status').textContent =
       'Googleログインを読み込めませんでした。';
+
     return;
   }
 
@@ -350,30 +493,34 @@ function initializeGoogleLogin() {
 }
 
 
-/**
- * ログイン成功
- */
 function handleCredentialResponse(response) {
 
   idToken = response.credential;
 
-  setMessage('status', '管理者権限を確認しています。', '');
+  document.getElementById('status').textContent =
+    '管理者権限を確認しています。';
 
   sendRequest({
+
     action: 'adminGetUsers',
+
     idToken: idToken
+
   });
 
 }
 
 
-/**
- * API送信
- */
+/* =====================================
+   API通信
+===================================== */
+
 function sendRequest(data) {
 
   if (waiting) {
-    alert('処理中です。少しお待ちください。');
+
+    alert('別の処理を実行中です。少しお待ちください。');
+
     return;
   }
 
@@ -397,8 +544,13 @@ function sendRequest(data) {
       waiting = false;
       pendingRequestId = null;
 
+      const target =
+        currentAction === 'adminGetProgram'
+          ? 'editorMessage'
+          : 'message';
+
       setMessage(
-        'message',
+        target,
         'サーバーから応答がありません。',
         'error'
       );
@@ -410,9 +562,10 @@ function sendRequest(data) {
 }
 
 
-/**
- * API応答
- */
+/* =====================================
+   API応答
+===================================== */
+
 window.addEventListener('message', function(event) {
 
   const allowedOrigin =
@@ -435,26 +588,22 @@ window.addEventListener('message', function(event) {
 
   if (!data.success) {
 
-    if (currentAction === 'adminGetUsers') {
+    const target =
+      currentAction === 'adminGetUsers'
+        ? 'status'
+        : currentAction === 'adminGetProgram'
+          ? 'editorMessage'
+          : 'message';
 
-      setMessage(
-        'status',
-        data.message,
-        'error'
-      );
-
-    } else {
-
-      setMessage(
-        'message',
-        data.message,
-        'error'
-      );
-
-    }
+    setMessage(
+      target,
+      data.message || '処理に失敗しました。',
+      'error'
+    );
 
     return;
   }
+
 
   if (currentAction === 'adminGetUsers') {
 
@@ -465,13 +614,14 @@ window.addEventListener('message', function(event) {
       'block';
 
     document.getElementById('adminEmail').textContent =
-      '管理者：' + 'wit.kirinoha@gmail.com';
+      '管理者：wit.kirinoha@gmail.com';
 
     renderUsers(data.users || []);
 
   }
 
-  if (currentAction === 'adminAddUser') {
+
+  else if (currentAction === 'adminAddUser') {
 
     setMessage(
       'message',
@@ -480,13 +630,15 @@ window.addEventListener('message', function(event) {
     );
 
     document.getElementById('newEmail').value = '';
+
     document.getElementById('newProgramFileId').value = '';
 
     loadUsers();
 
   }
 
-  if (currentAction === 'adminSetStatus') {
+
+  else if (currentAction === 'adminSetStatus') {
 
     setMessage(
       'message',
@@ -498,12 +650,48 @@ window.addEventListener('message', function(event) {
 
   }
 
+
+  else if (currentAction === 'adminGetProgram') {
+
+    currentRows = data.rows || [];
+
+    currentUserId = data.userId;
+
+    document.getElementById('selectedUser').textContent =
+      (data.userName || data.userId) + ' / ' + data.email;
+
+    renderProgramEditor(currentRows);
+
+    document.getElementById('editorArea').style.display =
+      'block';
+
+    document.getElementById('editorArea')
+      .scrollIntoView({ behavior: 'smooth' });
+
+    setMessage('editorMessage', '', '');
+
+  }
+
+
+  else if (currentAction === 'adminSaveProgram') {
+
+    setMessage(
+      'editorMessage',
+      data.message,
+      'success'
+    );
+
+    loadUsers();
+
+  }
+
 });
 
 
-/**
- * 利用者一覧取得
- */
+/* =====================================
+   利用者管理
+===================================== */
+
 function loadUsers() {
 
   sendRequest({
@@ -517,9 +705,6 @@ function loadUsers() {
 }
 
 
-/**
- * 新規利用者登録
- */
 function addUser() {
 
   const email =
@@ -539,9 +724,7 @@ function addUser() {
     return;
   }
 
-  if (!confirm(
-    'この内容で新しい利用者を登録しますか？'
-  )) {
+  if (!confirm('この内容で新しい利用者を登録しますか？')) {
     return;
   }
 
@@ -560,19 +743,14 @@ function addUser() {
 }
 
 
-/**
- * 利用状態変更
- */
 function changeStatus(userId, status) {
 
-  const message =
+  const prompt =
     status === '停止'
       ? 'この利用者を停止しますか？'
       : 'この利用者の利用を再開しますか？';
 
-  if (!confirm(message)) {
-    return;
-  }
+  if (!confirm(prompt)) return;
 
   sendRequest({
 
@@ -589,9 +767,10 @@ function changeStatus(userId, status) {
 }
 
 
-/**
- * 利用者一覧表示
- */
+/* =====================================
+   利用者一覧表示
+===================================== */
+
 function renderUsers(users) {
 
   const table =
@@ -602,7 +781,7 @@ function renderUsers(users) {
   if (!users.length) {
 
     table.innerHTML =
-      '<tr><td colspan="4">登録利用者はいません。</td></tr>';
+      '<tr><td colspan="5">登録利用者はいません。</td></tr>';
 
     return;
   }
@@ -622,13 +801,23 @@ function renderUsers(users) {
     const badge = document.createElement('span');
 
     badge.className =
-      user.status === '有効'
-        ? 'badge active'
-        : 'badge inactive';
+      'badge ' +
+      (user.status === '有効' ? 'active' : 'inactive');
 
     badge.textContent = user.status;
 
     status.appendChild(badge);
+
+    const program = document.createElement('td');
+
+    const edit = document.createElement('button');
+
+    edit.className = 'secondary';
+    edit.textContent = '編集';
+
+    edit.onclick = () => openProgram(user.userId);
+
+    program.appendChild(edit);
 
     const action = document.createElement('td');
 
@@ -654,10 +843,7 @@ function renderUsers(users) {
 
     action.appendChild(button);
 
-    tr.appendChild(id);
-    tr.appendChild(email);
-    tr.appendChild(status);
-    tr.appendChild(action);
+    tr.append(id, email, status, program, action);
 
     table.appendChild(tr);
 
@@ -666,17 +852,192 @@ function renderUsers(users) {
 }
 
 
-/**
- * メッセージ表示
- */
-function setMessage(elementId, message, type) {
+/* =====================================
+   プログラム取得
+===================================== */
 
-  const element =
-    document.getElementById(elementId);
+function openProgram(userId) {
+
+  currentUserId = userId;
+
+  setMessage(
+    'editorMessage',
+    'プログラムを読み込んでいます。',
+    ''
+  );
+
+  document.getElementById('editorArea').style.display =
+    'block';
+
+  document.getElementById('programEditor').innerHTML = '';
+
+  document.getElementById('editorArea')
+    .scrollIntoView({ behavior: 'smooth' });
+
+  sendRequest({
+
+    action: 'adminGetProgram',
+
+    idToken: idToken,
+
+    userId: userId
+
+  });
+
+}
+
+
+/* =====================================
+   プログラム編集画面
+===================================== */
+
+function renderProgramEditor(rows) {
+
+  const container =
+    document.getElementById('programEditor');
+
+  container.innerHTML = '';
+
+  rows.forEach((row, index) => {
+
+    const block = document.createElement('div');
+
+    block.className = 'exercise-row';
+
+    const title = document.createElement('div');
+
+    title.className = 'row-title';
+
+    title.textContent =
+      '種目枠 ' + (index + 1) +
+      '（カルテ ' + row.rowNumber + '行目）';
+
+    const grid = document.createElement('div');
+
+    grid.className = 'form-grid';
+
+    const fields = [
+      ['category', 'カテゴリー', row.category, false],
+      ['name', '種目名', row.name, false],
+      ['prescription', '回数・セット数など', row.prescription, false],
+      ['note', '指導内容・備考', row.note, true]
+    ];
+
+    fields.forEach(([key, label, value, isTextarea]) => {
+
+      const wrap = document.createElement('div');
+
+      const lab = document.createElement('label');
+
+      lab.textContent = label;
+
+      const input = isTextarea
+        ? document.createElement('textarea')
+        : document.createElement('input');
+
+      input.value = value || '';
+
+      input.dataset.row = index;
+      input.dataset.field = key;
+
+      wrap.append(lab, input);
+
+      grid.appendChild(wrap);
+
+    });
+
+    block.append(title, grid);
+
+    container.appendChild(block);
+
+  });
+
+}
+
+
+/* =====================================
+   プログラム保存
+===================================== */
+
+function saveProgram() {
+
+  if (!currentUserId || currentRows.length !== 16) {
+
+    setMessage(
+      'editorMessage',
+      '編集対象のプログラムが読み込まれていません。',
+      'error'
+    );
+
+    return;
+  }
+
+  const rows = currentRows.map((row, index) => {
+
+    const result = {
+      rowNumber: row.rowNumber
+    };
+
+    document
+      .querySelectorAll('[data-row="' + index + '"]')
+      .forEach(input => {
+
+        result[input.dataset.field] = input.value;
+
+      });
+
+    return result;
+
+  });
+
+  if (!confirm('この内容でプログラムを保存しますか？')) {
+    return;
+  }
+
+  sendRequest({
+
+    action: 'adminSaveProgram',
+
+    idToken: idToken,
+
+    userId: currentUserId,
+
+    rows: rows
+
+  });
+
+}
+
+
+/* =====================================
+   編集画面を閉じる
+===================================== */
+
+function closeEditor() {
+
+  document.getElementById('editorArea').style.display =
+    'none';
+
+  currentUserId = null;
+
+  currentRows = [];
+
+}
+
+
+/* =====================================
+   メッセージ表示
+===================================== */
+
+function setMessage(id, message, type) {
+
+  const element = document.getElementById(id);
+
+  if (!element) return;
 
   element.textContent = message;
 
-  element.className = type;
+  element.className = type || '';
 
 }
 
