@@ -174,6 +174,8 @@
       line-height: 1.7;
     }
 
+    /* 種目BOX */
+
     .exercise {
       padding: 19px;
       margin-bottom: 12px;
@@ -190,15 +192,37 @@
 
     .exercise h3 {
       margin: 0 0 9px;
-      font-size: 16px;
+      font-size: 17px;
       line-height: 1.5;
     }
 
-    .exercise p {
-      margin: 5px 0;
-      color: var(--muted);
+    .exercise-field {
+      margin-top: 11px;
+      padding: 11px 12px;
+      border-radius: 9px;
+      background: #f5f8fa;
+    }
+
+    .exercise-field-label {
+      display: block;
+      margin-bottom: 4px;
+      color: #71818d;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+
+    .exercise-field-value {
+      color: #263746;
       font-size: 13px;
       line-height: 1.65;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .exercise-empty {
+      color: #9aa6ae;
+      font-size: 12px;
     }
 
     .complete-label {
@@ -226,6 +250,8 @@
       font-weight: 700;
     }
 
+    /* 履歴・集計 */
+
     .analytics-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -234,17 +260,107 @@
     }
 
     .analytics-card {
+      width: 100%;
       padding: 17px 13px;
       background: #f5f8fa;
       border: 1px solid var(--line);
       border-radius: 14px;
       text-align: center;
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .analytics-card:active { transform: scale(.98); }
+
+    .analytics-card.selected {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(21, 155, 210, .12);
     }
 
     .analytics-card.primary {
       color: var(--white);
       background: linear-gradient(135deg, #0b82b9, #1aa7d6);
       border: 0;
+    }
+
+    .analytics-card.primary .analytics-label {
+      color: rgba(255,255,255,.86);
+    }
+
+    .analytics-hint {
+      margin-top: 7px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .analytics-card.primary .analytics-hint {
+      color: rgba(255,255,255,.78);
+    }
+
+    .analytics-detail {
+      margin: 0 0 22px;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    .analytics-detail[hidden] { display: none; }
+
+    .analytics-detail-title {
+      margin: 0 0 13px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #edf1f4;
+      font-size: 13px;
+    }
+
+    .detail-row:last-child { border-bottom: 0; }
+
+    .detail-row strong {
+      color: var(--blue-dark);
+      white-space: nowrap;
+    }
+
+    .detail-bars {
+      display: grid;
+      gap: 11px;
+    }
+
+    .detail-bar-row {
+      display: grid;
+      grid-template-columns: 76px 1fr 35px;
+      align-items: center;
+      gap: 9px;
+      font-size: 12px;
+    }
+
+    .detail-bar-track {
+      height: 9px;
+      background: #edf2f5;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .detail-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #159bd2, #58bfdc);
+      border-radius: inherit;
+    }
+
+    .detail-bar-value {
+      text-align: right;
+      font-weight: 700;
+      color: var(--blue-dark);
     }
 
     .analytics-value {
@@ -259,10 +375,6 @@
       color: var(--muted);
       font-size: 12px;
       line-height: 1.5;
-    }
-
-    .analytics-card.primary .analytics-label {
-      color: rgba(255,255,255,.86);
     }
 
     .milestone-card {
@@ -312,39 +424,6 @@
       color: var(--muted);
       font-size: 12px;
       line-height: 1.6;
-    }
-
-    .exercise-stats-title {
-      margin: 22px 0 11px;
-      font-size: 16px;
-    }
-
-    .exercise-stat {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 13px 14px;
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      margin-bottom: 8px;
-      background: var(--white);
-      font-size: 13px;
-    }
-
-    .exercise-stat-name {
-      min-width: 0;
-      overflow-wrap: anywhere;
-      font-weight: 700;
-    }
-
-    .exercise-stat-count {
-      flex-shrink: 0;
-      color: var(--blue-dark);
-      text-align: right;
-      line-height: 1.5;
-      font-size: 12px;
-      font-weight: 700;
     }
 
     .history-date {
@@ -413,11 +492,16 @@
     }
 
     @media (max-width: 380px) {
-      .current-date { max-width: 95px; white-space: normal; text-align: right; line-height: 1.5; }
+      .current-date {
+        max-width: 95px;
+        white-space: normal;
+        text-align: right;
+        line-height: 1.5;
+      }
+
       .analytics-grid { gap: 7px; }
       .analytics-card { padding: 14px 8px; }
       .analytics-value { font-size: 22px; }
-      .exercise-stat { padding: 11px 10px; }
     }
   </style>
 </head>
@@ -426,11 +510,13 @@
 
 <header>
   <div class="header-inner">
-   <img class="brand-logo" src="./WIT_logo.png" alt="WITロゴ">
+    <img class="brand-logo" src="./WIT_logo.png" alt="WITロゴ">
+
     <div class="brand-copy">
       <div class="brand-name">WIT</div>
       <div class="subtitle">健康・スポーツ科学センターWIT</div>
     </div>
+
     <div class="current-date" id="currentDate"></div>
   </div>
 </header>
@@ -469,7 +555,7 @@
       <button
         class="tab-button active"
         data-tab="today">
-        今日のプログラム
+        プログラム
       </button>
 
       <button
@@ -487,20 +573,16 @@
     </div>
 
 
-    <!-- 今日のプログラム -->
-
     <div class="tab-panel active" id="today">
 
       <p class="today-intro">
-        今日のプログラムです。実施した種目にチェックを入れて、日々の積み重ねを記録しましょう。
+        プログラム内容を確認し、実施した種目にチェックを入れて記録しましょう。
       </p>
 
       <div id="exerciseList"></div>
 
     </div>
 
-
-    <!-- 過去1週間 -->
 
     <div class="tab-panel" id="week">
 
@@ -510,8 +592,6 @@
 
     </div>
 
-
-    <!-- 過去1か月 -->
 
     <div class="tab-panel" id="month">
 
@@ -558,21 +638,13 @@
   const expectedUserId =
     new URLSearchParams(window.location.search).get('userId');
 
-
   let sessionToken = null;
-
   let waiting = false;
-
   let pendingRequestId = null;
-
   let pendingAction = null;
-
   let pendingExerciseId = null;
-
   let requestTimer = null;
-
   let currentProgram = null;
-
   let currentHistory = [];
 
 
@@ -703,14 +775,12 @@
     const returnedUserId =
       params.get('userId');
 
-
     window.history.replaceState(
       null,
       document.title,
       window.location.pathname +
       window.location.search
     );
-
 
     if (
       !returnedSession ||
@@ -724,7 +794,6 @@
       return true;
 
     }
-
 
     if (
       expectedUserId &&
@@ -740,21 +809,17 @@
 
     }
 
-
     sessionToken = returnedSession;
 
     document.getElementById('status').textContent =
       'ログイン情報を確認しています。';
 
-
     sendToServer({
 
       action: 'getProgram',
-
       sessionToken: sessionToken
 
     });
-
 
     return true;
 
@@ -777,28 +842,21 @@
 
     data.requestId = pendingRequestId;
 
-
     document.getElementById('payload').value =
       JSON.stringify(data);
 
-
     document.getElementById('apiForm').submit();
 
-
     clearTimeout(requestTimer);
-
 
     requestTimer = setTimeout(() => {
 
       if (waiting) {
 
         waiting = false;
-
         pendingRequestId = null;
 
-        if (
-          pendingAction === 'saveCompletion'
-        ) {
+        if (pendingAction === 'saveCompletion') {
 
           alert(
             '記録の保存を確認できませんでした。'
@@ -818,13 +876,7 @@
     }, 30000);
 
   }
-    /* =====================================
-     サーバー応答
-  ===================================== */
-
-  window.addEventListener('message', function(event) {
-
-    const allowedOrigin =
+      const allowedOrigin =
       event.origin === 'https://script.google.com' ||
       event.origin.endsWith('.googleusercontent.com');
 
@@ -840,10 +892,15 @@
       }
     }
 
-    if (!data || typeof data !== 'object') return;
+    if (!data || typeof data !== 'object') {
+      return;
+    }
+
     if (!waiting) return;
 
-    if (data.requestId !== pendingRequestId) return;
+    if (data.requestId !== pendingRequestId) {
+      return;
+    }
 
     waiting = false;
     clearTimeout(requestTimer);
@@ -853,9 +910,7 @@
     pendingAction = null;
 
     if (!data.success) {
-
       if (completedAction === 'saveCompletion') {
-
         alert(
           data.message ||
           '記録の保存に失敗しました。'
@@ -871,21 +926,17 @@
         }
 
         pendingExerciseId = null;
-
       } else {
-
         showError(
           data.message ||
           '処理に失敗しました。'
         );
-
       }
 
       return;
     }
 
     if (Array.isArray(data.exercises)) {
-
       if (
         expectedUserId &&
         String(data.user.id) !== String(expectedUserId)
@@ -901,7 +952,6 @@
     }
 
     if (completedAction === 'saveCompletion') {
-
       alert(
         data.message ||
         '実施記録を保存しました。'
@@ -911,7 +961,6 @@
       pendingExerciseId = null;
       return;
     }
-
   });
 
 
@@ -920,7 +969,6 @@
   ===================================== */
 
   function showProgram(data) {
-
     currentProgram = data;
 
     currentHistory = Array.isArray(data.history)
@@ -938,7 +986,6 @@
 
     renderExercises(data.exercises);
     renderHistory();
-
   }
 
 
@@ -947,19 +994,15 @@
   ===================================== */
 
   function isCompletedToday(exerciseId) {
-
     const today = getTodayString();
 
     return currentHistory.some(item => {
-
       return (
         String(item.exerciseId) === String(exerciseId) &&
         item.date === today &&
         item.status === '完了'
       );
-
     });
-
   }
 
 
@@ -968,7 +1011,6 @@
   ===================================== */
 
   function renderExercises(exercises) {
-
     const list =
       document.getElementById('exerciseList');
 
@@ -981,22 +1023,50 @@
     }
 
     exercises.forEach(exercise => {
-
       const box = document.createElement('div');
       box.className = 'exercise';
 
       const title = document.createElement('h3');
       title.textContent = exercise.name;
 
-      const category = document.createElement('p');
-      category.textContent = exercise.category || '';
+      function createExerciseField(labelText, valueText) {
+        const field = document.createElement('div');
+        field.className = 'exercise-field';
 
-      const prescription = document.createElement('p');
-      prescription.textContent =
-        exercise.prescription || '';
+        const fieldLabel = document.createElement('span');
+        fieldLabel.className = 'exercise-field-label';
+        fieldLabel.textContent = labelText;
 
-      const note = document.createElement('p');
-      note.textContent = exercise.note || '';
+        const fieldValue = document.createElement('div');
+        fieldValue.className = 'exercise-field-value';
+
+        if (valueText && String(valueText).trim()) {
+          fieldValue.textContent = valueText;
+        } else {
+          fieldValue.textContent = '未設定';
+          fieldValue.classList.add('exercise-empty');
+        }
+
+        field.appendChild(fieldLabel);
+        field.appendChild(fieldValue);
+
+        return field;
+      }
+
+      const purposeField = createExerciseField(
+        '目的・カテゴリー',
+        exercise.category
+      );
+
+      const prescriptionField = createExerciseField(
+        '重量・回数・セット数',
+        exercise.prescription
+      );
+
+      const pointField = createExerciseField(
+        'ポイント',
+        exercise.note
+      );
 
       const label = document.createElement('label');
       label.className = 'complete-label';
@@ -1017,7 +1087,6 @@
       label.appendChild(labelText);
 
       if (completed) {
-
         const completedText =
           document.createElement('div');
 
@@ -1025,11 +1094,9 @@
         completedText.textContent = '✓ 本日実施済み';
 
         box.appendChild(completedText);
-
       }
 
       checkbox.addEventListener('change', function() {
-
         if (!checkbox.checked) return;
 
         if (waiting) {
@@ -1041,25 +1108,20 @@
         pendingExerciseId = exercise.id;
 
         sendToServer({
-
           action: 'saveCompletion',
           sessionToken: sessionToken,
           exerciseId: exercise.id
-
         });
-
       });
 
       box.appendChild(title);
-      box.appendChild(category);
-      box.appendChild(prescription);
-      box.appendChild(note);
+      box.appendChild(purposeField);
+      box.appendChild(prescriptionField);
+      box.appendChild(pointField);
       box.appendChild(label);
 
       list.appendChild(box);
-
     });
-
   }
 
 
@@ -1068,12 +1130,12 @@
   ===================================== */
 
   function updateLocalHistory(exerciseId) {
-
     if (!currentProgram) return;
 
     const exercise =
       currentProgram.exercises.find(
-        item => String(item.id) === String(exerciseId)
+        item =>
+          String(item.id) === String(exerciseId)
       );
 
     if (!exercise) return;
@@ -1081,31 +1143,24 @@
     const today = getTodayString();
 
     const exists = currentHistory.some(item => {
-
       return (
         String(item.exerciseId) === String(exerciseId) &&
         item.date === today &&
         item.status === '完了'
       );
-
     });
 
     if (!exists) {
-
       currentHistory.push({
-
         date: today,
         exerciseId: exercise.id,
         exerciseName: exercise.name,
         status: '完了'
-
       });
-
     }
 
     renderExercises(currentProgram.exercises);
     renderHistory();
-
   }
 
 
@@ -1114,15 +1169,12 @@
   ===================================== */
 
   function renderHistory() {
-
     renderHistoryPeriod('weekHistory', 7);
     renderHistoryPeriod('monthHistory', 30);
-
   }
 
 
   function renderHistoryPeriod(elementId, days) {
-
     const container =
       document.getElementById(elementId);
 
@@ -1135,13 +1187,10 @@
       : new Date(today);
 
     if (elementId !== 'monthHistory') {
-      startDate.setDate(
-        startDate.getDate() - (days - 1)
-      );
+      startDate.setDate(startDate.getDate() - (days - 1));
     }
 
     const filtered = currentHistory.filter(item => {
-
       const date = parseDate(item.date);
 
       if (!date) return false;
@@ -1151,17 +1200,14 @@
         date <= today &&
         item.status === '完了'
       );
-
     });
 
     filtered.sort((a, b) => {
       return b.date.localeCompare(a.date);
     });
 
-
-    // 全期間・今月の来室回数
-    // 1日に1種目以上の記録があれば1日としてカウント
-
+    // 全期間・今月の記録日数
+    // 1日に1種目以上の記録があれば1日として数える
     const allCompleted = currentHistory.filter(
       item => item.status === '完了' && parseDate(item.date)
     );
@@ -1184,60 +1230,6 @@
         .map(item => item.date)
     );
 
-
-    // 種目ごとの実施日数
-
-    const exerciseStats = new Map();
-
-    allCompleted.forEach(item => {
-
-      const key = String(
-        item.exerciseId ||
-        item.exerciseName ||
-        'unknown'
-      );
-
-      if (!exerciseStats.has(key)) {
-
-        exerciseStats.set(key, {
-
-          name: item.exerciseName || '種目',
-          allDates: new Set(),
-          monthDates: new Set(),
-          periodDates: new Set()
-
-        });
-
-      }
-
-      const stat = exerciseStats.get(key);
-
-      stat.allDates.add(item.date);
-
-      const itemDate = parseDate(item.date);
-
-      if (
-        itemDate &&
-        itemDate >= startDate &&
-        itemDate <= today
-      ) {
-        stat.periodDates.add(item.date);
-      }
-
-      if (
-        String(item.date).startsWith(currentMonthPrefix)
-      ) {
-        stat.monthDates.add(item.date);
-      }
-
-    });
-
-
-    // 集計カード
-
-    const summary = document.createElement('div');
-    summary.className = 'analytics-grid';
-
     const periodVisitDates = new Set(
       filtered.map(item => item.date)
     );
@@ -1245,38 +1237,49 @@
     const periodName =
       elementId === 'weekHistory' ? '今週' : '今月';
 
-    const cards = [
+    const periodRecordCount = filtered.length;
+    const totalRecordCount = allCompleted.length;
 
+    const summary = document.createElement('div');
+    summary.className = 'analytics-grid';
+
+    const cards = [
       {
+        id: 'total-days',
         value: allVisitDates.size,
-        label: '累計来室日数',
+        label: '累計記録日数',
+        hint: 'これまでの積み重ね',
         primary: true
       },
-
       {
+        id: 'period-days',
         value: periodVisitDates.size,
-        label: periodName + 'の来室日数'
+        label: periodName + 'の記録日数',
+        hint: 'この期間の活動日数'
       },
-
       {
-        value: filtered.length,
-        label: 'この期間の実施記録数'
+        id: 'total-records',
+        value: totalRecordCount,
+        label: '累計実施記録数',
+        hint: 'これまでに記録した種目数'
       },
-
       {
-        value: periodVisitDates.size,
-        label: 'この期間の実施日数'
+        id: 'period-records',
+        value: periodRecordCount,
+        label: periodName + 'の実施記録数',
+        hint: 'この期間の取り組み量'
       }
-
     ];
 
     cards.forEach(item => {
-
-      const card = document.createElement('div');
-
+      const card = document.createElement('button');
+      card.type = 'button';
       card.className = item.primary
         ? 'analytics-card primary'
         : 'analytics-card';
+
+      card.dataset.detail = item.id;
+      card.setAttribute('aria-expanded', 'false');
 
       const value = document.createElement('div');
       value.className = 'analytics-value';
@@ -1286,18 +1289,222 @@
       label.className = 'analytics-label';
       label.textContent = item.label;
 
+      const hint = document.createElement('div');
+      hint.className = 'analytics-hint';
+      hint.textContent = 'タップして詳細を見る';
+
       card.appendChild(value);
       card.appendChild(label);
+      card.appendChild(hint);
 
       summary.appendChild(card);
-
     });
 
     container.appendChild(summary);
 
+    const detailPanel = document.createElement('div');
+    detailPanel.className = 'analytics-detail';
+    detailPanel.hidden = true;
+    detailPanel.setAttribute('aria-live', 'polite');
 
-    // 累計来室日数に応じた次の目標
+    container.appendChild(detailPanel);
 
+    const periodDates =
+      Array.from(periodVisitDates).sort();
+
+    const recordsByDate = {};
+
+    filtered.forEach(item => {
+      recordsByDate[item.date] =
+        (recordsByDate[item.date] || 0) + 1;
+    });
+
+    const monthCounts = {};
+
+    allCompleted.forEach(item => {
+      const monthKey = String(item.date).slice(0, 7);
+
+      monthCounts[monthKey] =
+        (monthCounts[monthKey] || 0) + 1;
+    });
+
+    function addDetailRow(parent, labelText, valueText) {
+      const row = document.createElement('div');
+      row.className = 'detail-row';
+
+      const label = document.createElement('span');
+      label.textContent = labelText;
+
+      const value = document.createElement('strong');
+      value.textContent = valueText;
+
+      row.appendChild(label);
+      row.appendChild(value);
+
+      parent.appendChild(row);
+    }
+
+    function renderDetail(detailId) {
+      detailPanel.innerHTML = '';
+      detailPanel.hidden = false;
+
+      let titleText = '';
+      const body = document.createElement('div');
+
+      if (detailId === 'total-days') {
+        titleText = '累計記録日数の内訳';
+
+        addDetailRow(
+          body,
+          'これまでの記録日数',
+          allVisitDates.size + '日'
+        );
+
+        addDetailRow(
+          body,
+          '今月の記録日数',
+          monthVisitDates.size + '日'
+        );
+
+        addDetailRow(
+          body,
+          '最初の記録日',
+          allVisitDates.size
+            ? formatDate(Array.from(allVisitDates).sort()[0])
+            : '記録なし'
+        );
+
+        addDetailRow(
+          body,
+          '直近の記録日',
+          allVisitDates.size
+            ? formatDate(Array.from(allVisitDates).sort().pop())
+            : '記録なし'
+        );
+
+      } else if (detailId === 'period-days') {
+        titleText = periodName + 'の活動日';
+
+        if (!periodDates.length) {
+          body.textContent =
+            'この期間の記録日はまだありません。';
+        } else {
+          periodDates.slice().reverse().forEach(date => {
+            addDetailRow(
+              body,
+              formatDate(date),
+              (recordsByDate[date] || 0) + '件'
+            );
+          });
+        }
+
+      } else if (detailId === 'total-records') {
+        titleText = '累計実施記録数の推移';
+
+        const months =
+          Object.keys(monthCounts).sort().slice(-6);
+
+        if (!months.length) {
+          body.textContent = '実施記録はまだありません。';
+        } else {
+          const bars = document.createElement('div');
+          bars.className = 'detail-bars';
+
+          const maxCount = Math.max(
+            ...months.map(month => monthCounts[month]),
+            1
+          );
+
+          months.forEach(month => {
+            const row = document.createElement('div');
+            row.className = 'detail-bar-row';
+
+            const label = document.createElement('span');
+            label.textContent = month.replace('-', '年') + '月';
+
+            const track = document.createElement('div');
+            track.className = 'detail-bar-track';
+
+            const fill = document.createElement('div');
+            fill.className = 'detail-bar-fill';
+
+            fill.style.width =
+              (monthCounts[month] / maxCount * 100) + '%';
+
+            track.appendChild(fill);
+
+            const value = document.createElement('span');
+            value.className = 'detail-bar-value';
+            value.textContent = monthCounts[month];
+
+            row.appendChild(label);
+            row.appendChild(track);
+            row.appendChild(value);
+
+            bars.appendChild(row);
+          });
+
+          body.appendChild(bars);
+        }
+
+      } else if (detailId === 'period-records') {
+        titleText = periodName + 'の実施記録';
+
+        const dates =
+          Object.keys(recordsByDate).sort().reverse();
+
+        if (!dates.length) {
+          body.textContent =
+            'この期間の実施記録はまだありません。';
+        } else {
+          dates.forEach(date => {
+            addDetailRow(
+              body,
+              formatDate(date),
+              recordsByDate[date] + '件'
+            );
+          });
+
+          addDetailRow(
+            body,
+            '期間合計',
+            periodRecordCount + '件'
+          );
+        }
+      }
+
+      const title = document.createElement('h3');
+      title.className = 'analytics-detail-title';
+      title.textContent = titleText;
+
+      detailPanel.appendChild(title);
+      detailPanel.appendChild(body);
+    }
+
+    summary.querySelectorAll('.analytics-card').forEach(card => {
+      card.addEventListener('click', function() {
+        const wasSelected =
+          this.classList.contains('selected');
+
+        summary.querySelectorAll('.analytics-card').forEach(other => {
+          other.classList.remove('selected');
+          other.setAttribute('aria-expanded', 'false');
+        });
+
+        if (wasSelected) {
+          detailPanel.hidden = true;
+          detailPanel.innerHTML = '';
+          return;
+        }
+
+        this.classList.add('selected');
+        this.setAttribute('aria-expanded', 'true');
+
+        renderDetail(this.dataset.detail);
+      });
+    });
+
+    // 累計記録日数に応じた次の目標
     const milestones = [
       5, 10, 20, 30, 50, 75, 100, 150, 200
     ];
@@ -1316,13 +1523,10 @@
     const progressPercent = Math.min(
       100,
       Math.round(
-        (
-          (totalVisits - previousMilestone) /
-          (milestoneTarget - previousMilestone)
-        ) * 100
+        ((totalVisits - previousMilestone) /
+        (milestoneTarget - previousMilestone)) * 100
       )
     );
-
 
     const milestone = document.createElement('div');
     milestone.className = 'milestone-card';
@@ -1345,7 +1549,6 @@
     milestoneTop.appendChild(milestoneTitle);
     milestoneTop.appendChild(milestoneCaption);
 
-
     const track = document.createElement('div');
     track.className = 'progress-track';
 
@@ -1355,13 +1558,12 @@
 
     track.appendChild(fill);
 
-
     const milestoneNote = document.createElement('div');
     milestoneNote.className = 'milestone-note';
 
     milestoneNote.textContent = totalVisits === 0
       ? 'まずは1日。ここから自分の記録を積み重ねていきましょう。'
-      : 'これまでの来室 ' + totalVisits +
+      : 'これまでの記録 ' + totalVisits +
         '日。続けてきた日々が、あなたの記録になります。';
 
     milestone.appendChild(milestoneTop);
@@ -1370,102 +1572,29 @@
 
     container.appendChild(milestone);
 
-
-    // 種目別の実施状況
-
-    const exerciseTitle = document.createElement('h3');
-    exerciseTitle.className = 'exercise-stats-title';
-    exerciseTitle.textContent = '種目別の実施状況';
-
-    container.appendChild(exerciseTitle);
-
-    const sortedExerciseStats =
-      Array.from(exerciseStats.values())
-        .sort((a, b) => b.allDates.size - a.allDates.size);
-
-
-    if (!sortedExerciseStats.length) {
-
-      const noStats = document.createElement('div');
-      noStats.className = 'empty-history';
-      noStats.textContent = '種目別の実施記録はありません。';
-
-      container.appendChild(noStats);
-
-    } else {
-
-      sortedExerciseStats.forEach(stat => {
-
-        const row = document.createElement('div');
-        row.className = 'exercise-stat';
-
-        const name = document.createElement('span');
-        name.className = 'exercise-stat-name';
-        name.textContent = stat.name;
-
-        const count = document.createElement('span');
-        count.className = 'exercise-stat-count';
-
-        const periodCount =
-          elementId === 'weekHistory'
-            ? stat.periodDates.size
-            : stat.monthDates.size;
-
-        const periodLabel =
-          elementId === 'weekHistory'
-            ? '週 '
-            : '今月 ';
-
-        count.textContent =
-          '累計 ' + stat.allDates.size +
-          '日 / ' + periodLabel + periodCount + '日';
-
-        row.appendChild(name);
-        row.appendChild(count);
-
-        container.appendChild(row);
-
-      });
-
-    }
-
-
-    // 履歴がない場合
-
     if (!filtered.length) {
-
       const empty = document.createElement('div');
       empty.className = 'empty-history';
-
       empty.textContent =
         'この期間の実施履歴はありません。';
 
       container.appendChild(empty);
-
       return;
-
     }
-
-
-    // 日付ごとにグループ化
 
     const grouped = {};
 
     filtered.forEach(item => {
-
       if (!grouped[item.date]) {
         grouped[item.date] = [];
       }
 
       grouped[item.date].push(item);
-
     });
-
 
     Object.keys(grouped)
       .sort((a, b) => b.localeCompare(a))
       .forEach(date => {
-
         const dateTitle =
           document.createElement('div');
 
@@ -1474,23 +1603,14 @@
 
         container.appendChild(dateTitle);
 
-
         grouped[date].forEach(item => {
-
-          const row =
-            document.createElement('div');
-
+          const row = document.createElement('div');
           row.className = 'history-item';
 
-          const name =
-            document.createElement('span');
+          const name = document.createElement('span');
+          name.textContent = item.exerciseName || '種目';
 
-          name.textContent =
-            item.exerciseName || '種目';
-
-          const status =
-            document.createElement('span');
-
+          const status = document.createElement('span');
           status.className = 'history-status';
           status.textContent = '✓ 完了';
 
@@ -1498,11 +1618,8 @@
           row.appendChild(status);
 
           container.appendChild(row);
-
         });
-
       });
-
   }
 
 
@@ -1512,9 +1629,7 @@
 
   document.querySelectorAll('.tab-button')
     .forEach(button => {
-
       button.addEventListener('click', function() {
-
         const target = this.dataset.tab;
 
         document.querySelectorAll('.tab-button')
@@ -1531,9 +1646,7 @@
 
         document.getElementById(target)
           .classList.add('active');
-
       });
-
     });
 
 
@@ -1542,7 +1655,6 @@
   ===================================== */
 
   function showError(message) {
-
     const status =
       document.getElementById('status');
 
@@ -1554,7 +1666,6 @@
 
     status.className = 'message error';
     status.textContent = message;
-
   }
 
 
@@ -1563,7 +1674,6 @@
   ===================================== */
 
   function renderCurrentDate() {
-
     const now = new Date();
 
     const weekdays = [
@@ -1578,7 +1688,6 @@
 
     document.getElementById('currentDate').textContent =
       dateText;
-
   }
 
   renderCurrentDate();
