@@ -6,7 +6,7 @@
   <style>
     :root {
       --ink: #172b3a;
-      --muted: #71818d;
+      --muted: #718171;
       --line: #e5ebf0;
       --paper: #f4f7fa;
       --white: #ffffff;
@@ -478,6 +478,35 @@
     .history-empty-note { padding:18px 14px; border-radius:12px; background:#f5f8fa; color:var(--muted); font-size:12px; line-height:1.7; }
     @media (max-width:380px) { .summary-metric { padding:11px; } .summary-metric-value { font-size:21px; } }
 
+
+    .actual-entry {
+      margin-top: 14px;
+      padding: 13px;
+      border: 1px solid #dce8ee;
+      border-radius: 11px;
+      background: #f7fafc;
+    }
+    .actual-entry-title { margin: 0 0 9px; font-size: 12px; font-weight: 800; color: var(--ink); }
+    .actual-entry-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .actual-entry-field label { display:block; margin-bottom:5px; color:var(--muted); font-size:11px; font-weight:700; }
+    .actual-entry-field input {
+      width:100%; min-width:0; padding:10px 7px; border:1px solid #d7e1e8;
+      border-radius:8px; background:#fff; color:var(--ink); font:inherit; font-size:14px;
+    }
+    .actual-entry-field input:focus { outline:2px solid rgba(21,155,210,.2); border-color:var(--blue); }
+    .actual-entry-unit { margin-top:4px; color:var(--muted); font-size:10px; }
+    .actual-save-button {
+      width:100%; margin-top:11px; padding:12px; border:0; border-radius:9px;
+      background:var(--ink); color:#fff; font-size:13px; font-weight:800; cursor:pointer;
+    }
+    .actual-save-button:disabled { background:#aab7bf; cursor:default; }
+    .actual-saved-note { margin-top:9px; color:var(--green); font-size:12px; font-weight:700; }
+    .baseline-text { margin:0 0 10px; color:#536875; font-size:12px; line-height:1.6; }
+    @media (max-width:380px) {
+      .actual-entry-fields { gap:6px; }
+      .actual-entry-field input { padding:9px 5px; font-size:13px; }
+    }
+
     .error {
       color: #c0392b;
       text-align: center;
@@ -844,12 +873,17 @@
         pendingRequestId = null;
 
         if (
-          pendingAction === 'saveCompletion'
+          ['saveCompletion', 'saveTrainingRecord'].includes(pendingAction)
         ) {
 
           alert(
-            '記録の保存を確認できませんでした。'
+            '記録の保存を確認できませんでした。通信状況を確認し、履歴を再読み込みしてください。'
           );
+          const pendingButton = document.querySelector(
+            '.actual-save-button[data-exercise-id="' + pendingExerciseId + '"]'
+          );
+          if (pendingButton) pendingButton.disabled = false;
+          pendingExerciseId = null;
 
         } else {
 
@@ -927,7 +961,7 @@
     if (!data.success) {
 
       if (
-        completedAction === 'saveCompletion'
+        ['saveCompletion', 'saveTrainingRecord'].includes(completedAction)
       ) {
 
         alert(
@@ -935,13 +969,10 @@
           '記録の保存に失敗しました。'
         );
 
-        const failedCheckbox = document.querySelector(
-          '.exercise input[data-exercise-id="' + pendingExerciseId + '"]'
+        const failedButton = document.querySelector(
+          '.actual-save-button[data-exercise-id="' + pendingExerciseId + '"]'
         );
-        if (failedCheckbox) {
-          failedCheckbox.checked = false;
-          failedCheckbox.disabled = false;
-        }
+        if (failedButton) failedButton.disabled = false;
         pendingExerciseId = null;
 
       } else {
@@ -981,23 +1012,19 @@
     }
 
 
-    if (
-      completedAction === 'saveCompletion'
-    ) {
-
-      alert(
-        data.message ||
-        '実施記録を保存しました。'
-      );
-
-      updateLocalHistory(
-        pendingExerciseId
-      );
-
+    if (completedAction === 'saveTrainingRecord') {
+      const savedExerciseId = pendingExerciseId;
+      const savedValues = data.savedValues || {};
+      updateLocalHistory(savedExerciseId, savedValues);
       pendingExerciseId = null;
-
       return;
+    }
 
+    if (completedAction === 'saveCompletion') {
+      alert(data.message || '実施記録を保存しました。');
+      updateLocalHistory(pendingExerciseId, {});
+      pendingExerciseId = null;
+      return;
     }
 
   });
@@ -1060,45 +1087,50 @@
      種目表示
   ===================================== */
 
+  function parsePrescriptionValues(text) {
+    const source = String(text || '');
+    const weightMatch = source.match(/(\d+(?:\.\d+)?)\s*(?:kg|ＫＧ|キロ)/i);
+    const repsMatch = source.match(/(\d+)\s*(?:回|rep(?:s)?)/i);
+    const setsMatch = source.match(/(\d+)\s*(?:セット|set(?:s)?)/i);
+    return {
+      weight: weightMatch ? weightMatch[1] : '',
+      reps: repsMatch ? repsMatch[1] : '',
+      sets: setsMatch ? setsMatch[1] : ''
+    };
+  }
+
+  function isDetailedRecordToday(exerciseId) {
+    const today = getTodayString();
+    return currentHistory.some(item =>
+      String(item.exerciseId) === String(exerciseId) &&
+      item.date === today &&
+      item.status === '完了' &&
+      (item.actualWeight !== undefined || item.actualReps !== undefined || item.actualSets !== undefined)
+    );
+  }
+
   function renderExercises(exercises) {
-
-    const list =
-      document.getElementById('exerciseList');
-
+    const list = document.getElementById('exerciseList');
     list.innerHTML = '';
 
-
     if (!exercises.length) {
-
-      list.textContent =
-        '現在、登録されている種目はありません。';
-
+      list.textContent = '現在、登録されている種目はありません。';
       return;
-
     }
 
-
     exercises.forEach(exercise => {
-
       const box = document.createElement('div');
-
       box.className = 'exercise';
 
-
       const title = document.createElement('h3');
-
       title.textContent = exercise.name;
 
-
       function createExerciseField(labelText, valueText) {
-
         const field = document.createElement('div');
         field.className = 'exercise-field';
-
         const fieldLabel = document.createElement('span');
         fieldLabel.className = 'exercise-field-label';
         fieldLabel.textContent = labelText;
-
         const fieldValue = document.createElement('div');
         fieldValue.className = 'exercise-field-value';
 
@@ -1111,112 +1143,127 @@
 
         field.appendChild(fieldLabel);
         field.appendChild(fieldValue);
-
         return field;
-
       }
 
-      const purposeField = createExerciseField(
-        '目的・カテゴリー',
-        exercise.category
+      box.appendChild(title);
+      box.appendChild(createExerciseField('目的・カテゴリー', exercise.category));
+      box.appendChild(createExerciseField('トレーナー設定の基準値', exercise.prescription));
+      box.appendChild(createExerciseField('ポイント', exercise.note));
+
+      const baseline = parsePrescriptionValues(exercise.prescription);
+      const existingToday = currentHistory.find(item =>
+        String(item.exerciseId) === String(exercise.id) &&
+        item.date === getTodayString() &&
+        item.status === '完了'
       );
+      const alreadyDetailed = isDetailedRecordToday(exercise.id);
 
-      const prescriptionField = createExerciseField(
-        '重量・回数・セット数',
-        exercise.prescription
-      );
+      const entry = document.createElement('div');
+      entry.className = 'actual-entry';
 
-      const pointField = createExerciseField(
-        'ポイント',
-        exercise.note
-      );
+      const entryTitle = document.createElement('div');
+      entryTitle.className = 'actual-entry-title';
+      entryTitle.textContent = '今日の実施内容';
+      entry.appendChild(entryTitle);
 
+      const fields = document.createElement('div');
+      fields.className = 'actual-entry-fields';
 
-      const label = document.createElement('label');
+      const inputSpecs = [
+        { key: 'weight', label: '重量', unit: 'kg', value: existingToday && existingToday.actualWeight !== undefined ? existingToday.actualWeight : baseline.weight, step: '0.1' },
+        { key: 'reps', label: '回数', unit: '回', value: existingToday && existingToday.actualReps !== undefined ? existingToday.actualReps : baseline.reps, step: '1' },
+        { key: 'sets', label: 'セット数', unit: 'セット', value: existingToday && existingToday.actualSets !== undefined ? existingToday.actualSets : baseline.sets, step: '1' }
+      ];
 
-      label.className = 'complete-label';
+      const inputs = {};
+      inputSpecs.forEach(spec => {
+        const field = document.createElement('div');
+        field.className = 'actual-entry-field';
+        const label = document.createElement('label');
+        label.textContent = spec.label;
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = '0';
+        input.step = spec.step;
+        input.inputMode = 'decimal';
+        input.placeholder = '—';
+        input.value = spec.value === undefined || spec.value === null ? '' : spec.value;
+        input.setAttribute('aria-label', spec.label);
+        const unit = document.createElement('div');
+        unit.className = 'actual-entry-unit';
+        unit.textContent = spec.unit;
+        field.appendChild(label);
+        field.appendChild(input);
+        field.appendChild(unit);
+        fields.appendChild(field);
+        inputs[spec.key] = input;
+      });
 
+      entry.appendChild(fields);
 
-      const checkbox = document.createElement('input');
+      const saveButton = document.createElement('button');
+      saveButton.type = 'button';
+      saveButton.className = 'actual-save-button';
+      saveButton.dataset.exerciseId = exercise.id;
+      saveButton.textContent = alreadyDetailed ? '本日の実施内容を記録済み' : '実施内容を記録する';
+      saveButton.disabled = alreadyDetailed;
 
-      checkbox.type = 'checkbox';
-      checkbox.dataset.exerciseId = exercise.id;
-
-
-      const completed = isCompletedToday(exercise.id);
-
-
-      checkbox.checked = completed;
-
-      checkbox.disabled = completed;
-
-
-      const labelText = document.createElement('span');
-
-      labelText.textContent = '実施完了';
-
-
-      label.appendChild(checkbox);
-
-      label.appendChild(labelText);
-
-
-      if (completed) {
-
-        const completedText =
-          document.createElement('div');
-
-        completedText.className =
-          'completed-text';
-
-        completedText.textContent =
-          '✓ 本日実施済み';
-
-        box.appendChild(completedText);
-
+      if (alreadyDetailed) {
+        const note = document.createElement('div');
+        note.className = 'actual-saved-note';
+        note.textContent = '✓ 本日の実施内容を保存しました';
+        entry.appendChild(note);
+      } else if (existingToday) {
+        const note = document.createElement('div');
+        note.className = 'actual-saved-note';
+        note.textContent = '本日の完了記録があります。実施内容を追加できます。';
+        entry.appendChild(note);
       }
 
+      saveButton.addEventListener('click', function() {
+        if (waiting) return;
 
-      checkbox.addEventListener('change', function() {
+        const actual = {
+          actualWeight: inputs.weight.value.trim(),
+          actualReps: inputs.reps.value.trim(),
+          actualSets: inputs.sets.value.trim()
+        };
 
-        if (!checkbox.checked) return;
-
-        if (waiting) {
-          checkbox.checked = false;
+        if (!actual.actualWeight || !actual.actualReps || !actual.actualSets) {
+          alert('重量・回数・セット数を入力してください。');
           return;
         }
 
-        checkbox.disabled = true;
+        if (
+          !Number.isFinite(Number(actual.actualWeight)) ||
+          !Number.isInteger(Number(actual.actualReps)) ||
+          !Number.isInteger(Number(actual.actualSets)) ||
+          Number(actual.actualWeight) < 0 ||
+          Number(actual.actualReps) <= 0 ||
+          Number(actual.actualSets) <= 0
+        ) {
+          alert('重量・回数・セット数を正しく入力してください。');
+          return;
+        }
+
+        saveButton.disabled = true;
         pendingExerciseId = exercise.id;
 
         sendToServer({
-
-          action: 'saveCompletion',
-
+          action: 'saveTrainingRecord',
           sessionToken: sessionToken,
-
-          exerciseId: exercise.id
-
+          exerciseId: exercise.id,
+          actualWeight: Number(actual.actualWeight),
+          actualReps: Number(actual.actualReps),
+          actualSets: Number(actual.actualSets)
         });
-
       });
 
-
-      box.appendChild(title);
-
-      box.appendChild(category);
-
-      box.appendChild(prescription);
-
-      box.appendChild(note);
-
-      box.appendChild(label);
-
-
+      entry.appendChild(saveButton);
+      box.appendChild(entry);
       list.appendChild(box);
-
     });
-
   }
 
 
@@ -1224,55 +1271,42 @@
      保存後のローカル履歴更新
   ===================================== */
 
-  function updateLocalHistory(exerciseId) {
-
+  function updateLocalHistory(exerciseId, actualValues) {
     if (!currentProgram) return;
 
-    const exercise =
-      currentProgram.exercises.find(
-        item =>
-          String(item.id) === String(exerciseId)
-      );
-
+    const exercise = currentProgram.exercises.find(
+      item => String(item.id) === String(exerciseId)
+    );
     if (!exercise) return;
 
-
     const today = getTodayString();
+    const existingIndex = currentHistory.findIndex(item =>
+      String(item.exerciseId) === String(exerciseId) &&
+      item.date === today &&
+      item.status === '完了'
+    );
 
+    const historyItem = {
+      date: today,
+      exerciseId: exercise.id,
+      exerciseName: exercise.name,
+      status: '完了',
+      actualWeight: actualValues.actualWeight,
+      actualReps: actualValues.actualReps,
+      actualSets: actualValues.actualSets
+    };
 
-    const exists = currentHistory.some(item => {
-
-      return (
-        String(item.exerciseId) ===
-        String(exerciseId) &&
-        item.date === today &&
-        item.status === '完了'
-      );
-
-    });
-
-
-    if (!exists) {
-
-      currentHistory.push({
-
-        date: today,
-
-        exerciseId: exercise.id,
-
-        exerciseName: exercise.name,
-
-        status: '完了'
-
-      });
-
+    if (existingIndex >= 0) {
+      currentHistory[existingIndex] = {
+        ...currentHistory[existingIndex],
+        ...historyItem
+      };
+    } else {
+      currentHistory.push(historyItem);
     }
 
-
     renderExercises(currentProgram.exercises);
-
     renderHistory();
-
   }
 
 
@@ -1447,7 +1481,11 @@
         name.textContent = item.exerciseName || '種目';
         const status = document.createElement('span');
         status.className = 'history-status';
-        status.textContent = '✓ 完了';
+        const hasActual = item.actualWeight !== undefined &&
+          item.actualReps !== undefined && item.actualSets !== undefined;
+        status.textContent = hasActual
+          ? item.actualWeight + 'kg × ' + item.actualReps + '回 × ' + item.actualSets + 'セット'
+          : '✓ 完了';
         row.appendChild(name);
         row.appendChild(status);
         detail.appendChild(row);
