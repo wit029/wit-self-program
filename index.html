@@ -44,7 +44,7 @@
 
     main {
       max-width: 760px;
-      margin: 65px auto;
+      margin: 50px auto;
       padding: 0 20px;
     }
 
@@ -53,12 +53,18 @@
       border-radius: 14px;
       padding: 38px;
       box-shadow: 0 3px 18px rgba(0,0,0,.035);
+      margin-bottom: 24px;
     }
 
     h1 {
       text-align: center;
       font-size: 24px;
       margin: 0 0 18px;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin: 0 0 22px;
     }
 
     .message {
@@ -115,6 +121,41 @@
     .complete-label input {
       width: 19px;
       height: 19px;
+    }
+
+    .completed {
+      background: #f2f8f4;
+      border-color: #b8d9c2;
+    }
+
+    .history-date {
+      font-weight: bold;
+      font-size: 16px;
+      margin: 24px 0 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e5e9ed;
+    }
+
+    .history-item {
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: #f7f9fa;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .history-count {
+      color: #82909a;
+      font-size: 13px;
+      margin-left: 8px;
+      font-weight: normal;
+    }
+
+    .empty-history {
+      text-align: center;
+      color: #929ba3;
+      padding: 20px 0;
+      font-size: 14px;
     }
 
     .error {
@@ -174,6 +215,15 @@
     </p>
 
     <div id="exerciseList"></div>
+
+  </section>
+
+
+  <section class="card" id="historyArea" style="display:none">
+
+    <h2>実施履歴</h2>
+
+    <div id="historyList"></div>
 
   </section>
 
@@ -290,8 +340,7 @@ function sendToServer(data, checkbox = null) {
 
   waiting = true;
 
-  pendingRequestId =
-    crypto.randomUUID();
+  pendingRequestId = crypto.randomUUID();
 
   pendingCheckbox = checkbox;
 
@@ -308,10 +357,14 @@ function sendToServer(data, checkbox = null) {
 
       waiting = false;
 
+      pendingRequestId = null;
+
       if (pendingCheckbox) {
         pendingCheckbox.disabled = false;
         pendingCheckbox.checked = false;
       }
+
+      pendingCheckbox = null;
 
       showError(
         'サーバーから応答がありません。通信を確認してください。'
@@ -362,9 +415,9 @@ window.addEventListener('message', function(event) {
 
   if (Array.isArray(data.exercises)) {
 
-    pendingCheckbox = null;
-
     showProgram(data);
+
+    renderHistory(data.history || []);
 
     return;
   }
@@ -372,13 +425,25 @@ window.addEventListener('message', function(event) {
   if (data.message) {
 
     if (pendingCheckbox) {
+
       pendingCheckbox.checked = true;
       pendingCheckbox.disabled = true;
+
+      const exerciseBox =
+        pendingCheckbox.closest('.exercise');
+
+      if (exerciseBox) {
+        exerciseBox.classList.add('completed');
+      }
+
     }
 
     pendingCheckbox = null;
 
     alert(data.message);
+
+    // 保存後、履歴を再取得
+    refreshHistory();
 
   }
 
@@ -403,6 +468,14 @@ function showProgram(data) {
     document.getElementById('exerciseList');
 
   list.innerHTML = '';
+
+  const today = getTodayString();
+
+  const completedToday = new Set(
+    (data.history || [])
+      .filter(item => item.date === today)
+      .map(item => String(item.exerciseId))
+  );
 
   if (!data.exercises.length) {
 
@@ -445,6 +518,14 @@ function showProgram(data) {
 
     checkbox.type = 'checkbox';
 
+    if (completedToday.has(String(exercise.id))) {
+
+      checkbox.checked = true;
+      checkbox.disabled = true;
+      box.classList.add('completed');
+
+    }
+
     checkbox.addEventListener('change', function() {
 
       if (!checkbox.checked) return;
@@ -484,6 +565,144 @@ function showProgram(data) {
     list.appendChild(box);
 
   });
+
+}
+
+
+/**
+ * 実施履歴表示
+ */
+function renderHistory(history) {
+
+  const area =
+    document.getElementById('historyArea');
+
+  const list =
+    document.getElementById('historyList');
+
+  area.style.display = 'block';
+
+  list.innerHTML = '';
+
+  if (!history.length) {
+
+    list.innerHTML =
+      '<div class="empty-history">まだ実施履歴はありません。</div>';
+
+    return;
+  }
+
+  const grouped = {};
+
+  history.forEach(item => {
+
+    if (!grouped[item.date]) {
+      grouped[item.date] = [];
+    }
+
+    grouped[item.date].push(item);
+
+  });
+
+  const dates = Object.keys(grouped).sort(
+    (a, b) => b.localeCompare(a)
+  );
+
+  dates.forEach(date => {
+
+    const heading =
+      document.createElement('div');
+
+    heading.className = 'history-date';
+
+    const count = grouped[date].length;
+
+    heading.textContent =
+      formatDate(date);
+
+    const countLabel =
+      document.createElement('span');
+
+    countLabel.className = 'history-count';
+
+    countLabel.textContent =
+      count + '種目完了';
+
+    heading.appendChild(countLabel);
+
+    list.appendChild(heading);
+
+    grouped[date].forEach(item => {
+
+      const row =
+        document.createElement('div');
+
+      row.className = 'history-item';
+
+      row.textContent =
+        '✓ ' + item.exerciseName;
+
+      list.appendChild(row);
+
+    });
+
+  });
+
+}
+
+
+/**
+ * 履歴再取得
+ */
+function refreshHistory() {
+
+  sendToServer({
+
+    action: 'getProgram',
+
+    idToken: idToken
+
+  });
+
+}
+
+
+/**
+ * 今日の日付
+ */
+function getTodayString() {
+
+  const now = new Date();
+
+  const year = now.getFullYear();
+
+  const month = String(
+    now.getMonth() + 1
+  ).padStart(2, '0');
+
+  const day = String(
+    now.getDate()
+  ).padStart(2, '0');
+
+  return year + '-' + month + '-' + day;
+
+}
+
+
+/**
+ * 日付表示
+ */
+function formatDate(dateString) {
+
+  const parts = dateString.split('-');
+
+  if (parts.length !== 3) {
+    return dateString;
+  }
+
+  return parts[0] + '年' +
+    Number(parts[1]) + '月' +
+    Number(parts[2]) + '日';
 
 }
 
