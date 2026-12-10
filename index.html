@@ -5,12 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WIT SELF PROGRAM</title>
 
-  <script
-    src="https://accounts.google.com/gsi/client"
-    async
-    defer
-    onload="initializeGoogleLogin()">
-  </script>
+  <script src="https://accounts.google.com/gsi/client"
+          async defer
+          onload="initializeGoogleLogin()"></script>
 
   <style>
     * { box-sizing: border-box; }
@@ -44,7 +41,7 @@
 
     main {
       max-width: 760px;
-      margin: 50px auto;
+      margin: 65px auto;
       padding: 0 20px;
     }
 
@@ -53,18 +50,12 @@
       border-radius: 14px;
       padding: 38px;
       box-shadow: 0 3px 18px rgba(0,0,0,.035);
-      margin-bottom: 24px;
     }
 
     h1 {
       text-align: center;
       font-size: 24px;
       margin: 0 0 18px;
-    }
-
-    h2 {
-      font-size: 20px;
-      margin: 0 0 22px;
     }
 
     .message {
@@ -80,9 +71,7 @@
       margin: 25px 0;
     }
 
-    #programArea {
-      display: none;
-    }
+    #programArea { display: none; }
 
     .user-name {
       font-size: 20px;
@@ -123,43 +112,10 @@
       height: 19px;
     }
 
-    .completed {
-      background: #f2f8f4;
-      border-color: #b8d9c2;
-    }
-
-    .history-date {
-      font-weight: bold;
-      font-size: 16px;
-      margin: 24px 0 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #e5e9ed;
-    }
-
-    .history-item {
-      padding: 10px 14px;
-      margin-bottom: 8px;
-      background: #f7f9fa;
-      border-radius: 8px;
-      font-size: 14px;
-    }
-
-    .history-count {
-      color: #82909a;
-      font-size: 13px;
-      margin-left: 8px;
-      font-weight: normal;
-    }
-
-    .empty-history {
-      text-align: center;
-      color: #929ba3;
-      padding: 20px 0;
-      font-size: 14px;
-    }
-
     .error {
       color: #c0392b;
+      text-align: center;
+      line-height: 1.7;
     }
 
     footer {
@@ -186,9 +142,7 @@
 </header>
 
 <main>
-
   <section class="card" id="loginArea">
-
     <h1>WIT SELF PROGRAM</h1>
 
     <p class="message">
@@ -200,12 +154,9 @@
     <p class="message" id="status">
       Googleアカウントでログインしてください。
     </p>
-
   </section>
 
-
   <section class="card" id="programArea">
-
     <h1>MY PROGRAM</h1>
 
     <div class="user-name" id="userName"></div>
@@ -215,18 +166,7 @@
     </p>
 
     <div id="exerciseList"></div>
-
   </section>
-
-
-  <section class="card" id="historyArea" style="display:none">
-
-    <h2>実施履歴</h2>
-
-    <div id="historyList"></div>
-
-  </section>
-
 </main>
 
 <footer>
@@ -234,13 +174,11 @@
   TRAINING · RECOVERY · PERFORMANCE
 </footer>
 
-
 <iframe
   name="apiFrame"
   id="apiFrame"
   style="display:none">
 </iframe>
-
 
 <form
   id="apiForm"
@@ -248,484 +186,286 @@
   target="apiFrame"
   action="https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec">
 
-  <input
-    type="hidden"
-    name="payload"
-    id="payload">
-
+  <input type="hidden" name="payload" id="payload">
 </form>
 
-
 <script>
+  const GOOGLE_CLIENT_ID =
+    '940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googleusercontent.com';
 
-const GOOGLE_CLIENT_ID =
-  '940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googleusercontent.com';
+  // QRコードから取得する利用者ID
+  const expectedUserId =
+    new URLSearchParams(window.location.search).get('userId');
 
-let idToken = null;
-let pendingRequestId = null;
-let waiting = false;
-let pendingCheckbox = null;
+  let idToken = null;
+  let waiting = false;
+  let pendingRequestId = null;
+  let pendingAction = null;
+  let requestTimer = null;
 
 
-/**
- * Googleログイン初期化
- */
-function initializeGoogleLogin() {
+  /**
+   * リクエストIDを生成
+   */
+  function createRequestId() {
+    if (window.crypto && window.crypto.randomUUID) {
+      return window.crypto.randomUUID();
+    }
 
-  if (!window.google || !google.accounts) {
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+
+    return Array.from(bytes)
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+
+
+  /**
+   * Googleログインの初期化
+   */
+  function initializeGoogleLogin() {
+    if (!window.google || !google.accounts) {
+      document.getElementById('status').textContent =
+        'Googleログインを読み込めませんでした。ページを再読み込みしてください。';
+      return;
+    }
+
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: handleCredentialResponse
+    });
+
+    google.accounts.id.renderButton(
+      document.getElementById('googleButton'),
+      {
+        theme: 'outline',
+        size: 'large',
+        width: 300,
+        text: 'signin_with',
+        locale: 'ja'
+      }
+    );
+  }
+
+
+  /**
+   * Googleログイン成功時
+   */
+  function handleCredentialResponse(response) {
+    idToken = response.credential;
 
     document.getElementById('status').textContent =
-      'Googleログインを読み込めませんでした。';
+      'ログイン情報を確認しています。';
 
-    return;
+    sendToServer({
+      action: 'getProgram',
+      idToken: idToken
+    });
   }
 
-  google.accounts.id.initialize({
 
-    client_id: GOOGLE_CLIENT_ID,
+  /**
+   * Apps Scriptへフォーム送信
+   */
+  function sendToServer(data) {
+    if (waiting) return;
 
-    callback: handleCredentialResponse
+    waiting = true;
 
-  });
+    pendingRequestId = createRequestId();
+    pendingAction = data.action;
 
-  google.accounts.id.renderButton(
+    data.requestId = pendingRequestId;
 
-    document.getElementById('googleButton'),
+    document.getElementById('payload').value =
+      JSON.stringify(data);
 
-    {
-      theme: 'outline',
-      size: 'large',
-      width: 300,
-      text: 'signin_with',
-      locale: 'ja'
-    }
+    document.getElementById('apiForm').submit();
 
-  );
-}
+    clearTimeout(requestTimer);
 
+    requestTimer = setTimeout(() => {
+      if (waiting) {
+        waiting = false;
+        pendingRequestId = null;
 
-/**
- * Googleログイン成功
- */
-function handleCredentialResponse(response) {
+        if (pendingAction === 'saveCompletion') {
+          alert('記録の保存を確認できませんでした。ページを再読み込みしてください。');
+        } else {
+          document.getElementById('status').textContent =
+            'サーバーから応答がありません。時間をおいて再度お試しください。';
+        }
 
-  idToken = response.credential;
-
-  document.getElementById('status').textContent =
-    'ログイン情報を確認しています。';
-
-  sendToServer({
-
-    action: 'getProgram',
-
-    idToken: idToken
-
-  });
-}
-
-
-/**
- * サーバーへ送信
- */
-function sendToServer(data, checkbox = null) {
-
-  if (waiting) {
-
-    if (checkbox) {
-      checkbox.checked = false;
-    }
-
-    return;
+        pendingAction = null;
+      }
+    }, 20000);
   }
 
-  waiting = true;
 
-  pendingRequestId = crypto.randomUUID();
+  /**
+   * Apps Scriptからの応答を受信
+   */
+  window.addEventListener('message', function(event) {
 
-  pendingCheckbox = checkbox;
+    // Apps Scriptからのメッセージか確認
+    const allowedOrigin =
+      event.origin === 'https://script.google.com' ||
+      event.origin.endsWith('.googleusercontent.com');
 
-  data.requestId = pendingRequestId;
+    if (!allowedOrigin) return;
 
-  document.getElementById('payload').value =
-    JSON.stringify(data);
+    let data = event.data;
 
-  document.getElementById('apiForm').submit();
+    // JSON文字列で届いた場合にも対応
+    if (typeof data === 'string') {
+      try {
+        data = JSON.parse(data);
+      } catch (error) {
+        return;
+      }
+    }
 
-  setTimeout(() => {
+    if (!data || typeof data !== 'object') return;
 
-    if (waiting) {
+    // 現在待っているリクエストと一致するか確認
+    if (!waiting) return;
 
-      waiting = false;
+    if (data.requestId !== pendingRequestId) return;
 
-      pendingRequestId = null;
+    waiting = false;
+    clearTimeout(requestTimer);
 
-      if (pendingCheckbox) {
-        pendingCheckbox.disabled = false;
-        pendingCheckbox.checked = false;
+    pendingRequestId = null;
+
+    const completedAction = pendingAction;
+    pendingAction = null;
+
+
+    // エラー処理
+    if (!data.success) {
+      if (completedAction === 'saveCompletion') {
+        alert(data.message || '記録の保存に失敗しました。');
+      } else {
+        showError(data.message || '処理に失敗しました。');
+      }
+      return;
+    }
+
+
+    // プログラム取得時
+    if (Array.isArray(data.exercises)) {
+
+      // QRコードの利用者IDとログイン利用者IDを照合
+      if (
+        expectedUserId &&
+        String(data.user.id) !== String(expectedUserId)
+      ) {
+        showError(
+          'このQRコードは別の利用者用です。正しいQRコードをご利用ください。'
+        );
+        return;
       }
 
-      pendingCheckbox = null;
-
-      showError(
-        'サーバーから応答がありません。通信を確認してください。'
-      );
-
+      showProgram(data);
+      return;
     }
 
-  }, 30000);
-}
 
-
-/**
- * Apps Scriptからの返信
- */
-window.addEventListener('message', function(event) {
-
-  const allowedOrigin =
-    event.origin === 'https://script.google.com' ||
-    event.origin.endsWith('.googleusercontent.com');
-
-  if (!allowedOrigin) return;
-
-  const data = event.data;
-
-  if (!data || typeof data !== 'object') return;
-
-  if (!waiting) return;
-
-  if (data.requestId !== pendingRequestId) return;
-
-  waiting = false;
-
-  pendingRequestId = null;
-
-  if (!data.success) {
-
-    if (pendingCheckbox) {
-      pendingCheckbox.disabled = false;
-      pendingCheckbox.checked = false;
+    // 実施記録保存時
+    if (completedAction === 'saveCompletion') {
+      alert(data.message || '実施記録を保存しました。');
+      return;
     }
 
-    pendingCheckbox = null;
-
-    showError(data.message || '処理に失敗しました。');
-
-    return;
-  }
-
-  if (Array.isArray(data.exercises)) {
-
-    showProgram(data);
-
-    renderHistory(data.history || []);
-
-    return;
-  }
-
-  if (data.message) {
-
-    if (pendingCheckbox) {
-
-      pendingCheckbox.checked = true;
-      pendingCheckbox.disabled = true;
-
-      const exerciseBox =
-        pendingCheckbox.closest('.exercise');
-
-      if (exerciseBox) {
-        exerciseBox.classList.add('completed');
-      }
-
+    if (data.message) {
+      alert(data.message);
     }
 
-    pendingCheckbox = null;
-
-    alert(data.message);
-
-    // 保存後、履歴を再取得
-    refreshHistory();
-
-  }
-
-});
+  });
 
 
-/**
- * プログラム表示
- */
-function showProgram(data) {
+  /**
+   * プログラム表示
+   */
+  function showProgram(data) {
+    document.getElementById('loginArea').style.display = 'none';
+    document.getElementById('programArea').style.display = 'block';
 
-  document.getElementById('loginArea').style.display =
-    'none';
+    document.getElementById('userName').textContent =
+      data.user.name || '利用者';
 
-  document.getElementById('programArea').style.display =
-    'block';
+    const list = document.getElementById('exerciseList');
+    list.innerHTML = '';
 
-  document.getElementById('userName').textContent =
-    data.user.name || '利用者';
-
-  const list =
-    document.getElementById('exerciseList');
-
-  list.innerHTML = '';
-
-  const today = getTodayString();
-
-  const completedToday = new Set(
-    (data.history || [])
-      .filter(item => item.date === today)
-      .map(item => String(item.exerciseId))
-  );
-
-  if (!data.exercises.length) {
-
-    list.textContent =
-      '現在、登録されている種目はありません。';
-
-    return;
-  }
-
-  data.exercises.forEach(exercise => {
-
-    const box = document.createElement('div');
-
-    box.className = 'exercise';
-
-    const title = document.createElement('h3');
-
-    title.textContent = exercise.name;
-
-    const category = document.createElement('p');
-
-    category.textContent =
-      exercise.category || '';
-
-    const prescription = document.createElement('p');
-
-    prescription.textContent =
-      exercise.prescription || '';
-
-    const note = document.createElement('p');
-
-    note.textContent =
-      exercise.note || '';
-
-    const label = document.createElement('label');
-
-    label.className = 'complete-label';
-
-    const checkbox = document.createElement('input');
-
-    checkbox.type = 'checkbox';
-
-    if (completedToday.has(String(exercise.id))) {
-
-      checkbox.checked = true;
-      checkbox.disabled = true;
-      box.classList.add('completed');
-
+    if (!data.exercises.length) {
+      list.textContent = '現在、登録されている種目はありません。';
+      return;
     }
 
-    checkbox.addEventListener('change', function() {
+    data.exercises.forEach(exercise => {
+      const box = document.createElement('div');
+      box.className = 'exercise';
 
-      if (!checkbox.checked) return;
+      const title = document.createElement('h3');
+      title.textContent = exercise.name;
 
-      checkbox.disabled = true;
+      const category = document.createElement('p');
+      category.textContent = exercise.category || '';
 
-      sendToServer({
+      const prescription = document.createElement('p');
+      prescription.textContent = exercise.prescription || '';
 
-        action: 'saveCompletion',
+      const note = document.createElement('p');
+      note.textContent = exercise.note || '';
 
-        idToken: idToken,
+      const label = document.createElement('label');
+      label.className = 'complete-label';
 
-        exerciseId: exercise.id
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
 
-      }, checkbox);
+      checkbox.addEventListener('change', function() {
+        if (!checkbox.checked) return;
 
+        checkbox.disabled = true;
+
+        sendToServer({
+          action: 'saveCompletion',
+          idToken: idToken,
+          exerciseId: exercise.id
+        });
+      });
+
+      const labelText = document.createElement('span');
+      labelText.textContent = '実施完了';
+
+      label.appendChild(checkbox);
+      label.appendChild(labelText);
+
+      box.appendChild(title);
+      box.appendChild(category);
+      box.appendChild(prescription);
+      box.appendChild(note);
+      box.appendChild(label);
+
+      list.appendChild(box);
     });
-
-    const labelText = document.createElement('span');
-
-    labelText.textContent = '実施完了';
-
-    label.appendChild(checkbox);
-
-    label.appendChild(labelText);
-
-    box.appendChild(title);
-
-    box.appendChild(category);
-
-    box.appendChild(prescription);
-
-    box.appendChild(note);
-
-    box.appendChild(label);
-
-    list.appendChild(box);
-
-  });
-
-}
-
-
-/**
- * 実施履歴表示
- */
-function renderHistory(history) {
-
-  const area =
-    document.getElementById('historyArea');
-
-  const list =
-    document.getElementById('historyList');
-
-  area.style.display = 'block';
-
-  list.innerHTML = '';
-
-  if (!history.length) {
-
-    list.innerHTML =
-      '<div class="empty-history">まだ実施履歴はありません。</div>';
-
-    return;
   }
 
-  const grouped = {};
 
-  history.forEach(item => {
+  /**
+   * エラー表示
+   */
+  function showError(message) {
+    const status = document.getElementById('status');
 
-    if (!grouped[item.date]) {
-      grouped[item.date] = [];
-    }
+    document.getElementById('loginArea').style.display = 'block';
+    document.getElementById('programArea').style.display = 'none';
 
-    grouped[item.date].push(item);
-
-  });
-
-  const dates = Object.keys(grouped).sort(
-    (a, b) => b.localeCompare(a)
-  );
-
-  dates.forEach(date => {
-
-    const heading =
-      document.createElement('div');
-
-    heading.className = 'history-date';
-
-    const count = grouped[date].length;
-
-    heading.textContent =
-      formatDate(date);
-
-    const countLabel =
-      document.createElement('span');
-
-    countLabel.className = 'history-count';
-
-    countLabel.textContent =
-      count + '種目完了';
-
-    heading.appendChild(countLabel);
-
-    list.appendChild(heading);
-
-    grouped[date].forEach(item => {
-
-      const row =
-        document.createElement('div');
-
-      row.className = 'history-item';
-
-      row.textContent =
-        '✓ ' + item.exerciseName;
-
-      list.appendChild(row);
-
-    });
-
-  });
-
-}
-
-
-/**
- * 履歴再取得
- */
-function refreshHistory() {
-
-  sendToServer({
-
-    action: 'getProgram',
-
-    idToken: idToken
-
-  });
-
-}
-
-
-/**
- * 今日の日付
- */
-function getTodayString() {
-
-  const now = new Date();
-
-  const year = now.getFullYear();
-
-  const month = String(
-    now.getMonth() + 1
-  ).padStart(2, '0');
-
-  const day = String(
-    now.getDate()
-  ).padStart(2, '0');
-
-  return year + '-' + month + '-' + day;
-
-}
-
-
-/**
- * 日付表示
- */
-function formatDate(dateString) {
-
-  const parts = dateString.split('-');
-
-  if (parts.length !== 3) {
-    return dateString;
+    status.className = 'message error';
+    status.textContent = message;
   }
-
-  return parts[0] + '年' +
-    Number(parts[1]) + '月' +
-    Number(parts[2]) + '日';
-
-}
-
-
-/**
- * エラー表示
- */
-function showError(message) {
-
-  const status =
-    document.getElementById('status');
-
-  document.getElementById('loginArea').style.display =
-    'block';
-
-  document.getElementById('programArea').style.display =
-    'none';
-
-  status.className = 'message error';
-
-  status.textContent = message;
-
-}
 
 </script>
 
