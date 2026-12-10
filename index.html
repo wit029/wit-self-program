@@ -217,6 +217,72 @@
       font-size: 14px;
     }
 
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0 22px;
+    }
+
+    .analytics-card {
+      padding: 14px 10px;
+      background: #f4f6f8;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .analytics-value {
+      font-size: 24px;
+      font-weight: bold;
+      line-height: 1.3;
+    }
+
+    .analytics-label {
+      margin-top: 5px;
+      color: #687782;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .exercise-stats-title {
+      margin: 22px 0 10px;
+      font-size: 16px;
+    }
+
+    .exercise-stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid #e5e9ed;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .exercise-stat-name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-weight: bold;
+    }
+
+    .exercise-stat-count {
+      flex-shrink: 0;
+      color: #27845b;
+      text-align: right;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 380px) {
+      .analytics-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+      }
+      .analytics-value { font-size: 21px; }
+      .exercise-stat { padding: 10px; }
+    }
+
     .error {
       color: #c0392b;
       text-align: center;
@@ -390,6 +456,8 @@
   let pendingRequestId = null;
 
   let pendingAction = null;
+
+  let pendingExerciseId = null;
 
   let requestTimer = null;
 
@@ -640,9 +708,7 @@
     }, 30000);
 
   }
-
-
-  /* =====================================
+    /* =====================================
      サーバー応答
   ===================================== */
 
@@ -710,6 +776,15 @@
           '記録の保存に失敗しました。'
         );
 
+        const failedCheckbox = document.querySelector(
+          '.exercise input[data-exercise-id="' + pendingExerciseId + '"]'
+        );
+        if (failedCheckbox) {
+          failedCheckbox.checked = false;
+          failedCheckbox.disabled = false;
+        }
+        pendingExerciseId = null;
+
       } else {
 
         showError(
@@ -757,8 +832,10 @@
       );
 
       updateLocalHistory(
-        data.exerciseId
+        pendingExerciseId
       );
+
+      pendingExerciseId = null;
 
       return;
 
@@ -880,6 +957,7 @@
       const checkbox = document.createElement('input');
 
       checkbox.type = 'checkbox';
+      checkbox.dataset.exerciseId = exercise.id;
 
 
       const completed = isCompletedToday(exercise.id);
@@ -920,7 +998,13 @@
 
         if (!checkbox.checked) return;
 
+        if (waiting) {
+          checkbox.checked = false;
+          return;
+        }
+
         checkbox.disabled = true;
+        pendingExerciseId = exercise.id;
 
         sendToServer({
 
@@ -1068,39 +1152,110 @@
     });
 
 
-    const uniqueDates = new Set(
-      filtered.map(item => item.date)
+    // 全期間・今月の来室回数（1日に1種目以上の記録があれば1回）
+    const allCompleted = currentHistory.filter(
+      item => item.status === '完了' && parseDate(item.date)
     );
 
+    const allVisitDates = new Set(
+      allCompleted.map(item => item.date)
+    );
 
-    const summary =
-      document.createElement('div');
+    const now = new Date();
+    const currentMonthPrefix =
+      now.getFullYear() + '-' +
+      String(now.getMonth() + 1).padStart(2, '0');
 
-    summary.className = 'history-summary';
+    const monthVisitDates = new Set(
+      allCompleted
+        .filter(item => String(item.date).startsWith(currentMonthPrefix))
+        .map(item => item.date)
+    );
 
+    // 種目ごとの実施日数。同じ種目を同じ日に複数記録しても1日として数える。
+    const exerciseStats = new Map();
 
-    const count =
-      document.createElement('div');
+    allCompleted.forEach(item => {
+      const key = String(item.exerciseId || item.exerciseName || 'unknown');
 
-    count.className = 'history-count';
+      if (!exerciseStats.has(key)) {
+        exerciseStats.set(key, {
+          name: item.exerciseName || '種目',
+          allDates: new Set(),
+          monthDates: new Set()
+        });
+      }
 
-    count.textContent = filtered.length;
+      const stat = exerciseStats.get(key);
+      stat.allDates.add(item.date);
 
+      if (String(item.date).startsWith(currentMonthPrefix)) {
+        stat.monthDates.add(item.date);
+      }
+    });
 
-    const countLabel =
-      document.createElement('div');
+    const summary = document.createElement('div');
+    summary.className = 'analytics-grid';
 
-    countLabel.className = 'history-count-label';
+    const cards = [
+      { value: allVisitDates.size, label: '累計来室回数' },
+      { value: monthVisitDates.size, label: '今月の来室回数' },
+      { value: filtered.length, label: 'この期間の実施記録数' },
+      { value: new Set(filtered.map(item => item.date)).size, label: 'この期間の実施日数' }
+    ];
 
-    countLabel.textContent =
-      '実施記録数';
+    cards.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'analytics-card';
 
+      const value = document.createElement('div');
+      value.className = 'analytics-value';
+      value.textContent = item.value;
 
-    summary.appendChild(count);
+      const label = document.createElement('div');
+      label.className = 'analytics-label';
+      label.textContent = item.label;
 
-    summary.appendChild(countLabel);
+      card.appendChild(value);
+      card.appendChild(label);
+      summary.appendChild(card);
+    });
 
     container.appendChild(summary);
+
+    const exerciseTitle = document.createElement('h3');
+    exerciseTitle.className = 'exercise-stats-title';
+    exerciseTitle.textContent = '種目別の実施状況';
+    container.appendChild(exerciseTitle);
+
+    const sortedExerciseStats = Array.from(exerciseStats.values())
+      .sort((a, b) => b.allDates.size - a.allDates.size);
+
+    if (!sortedExerciseStats.length) {
+      const noStats = document.createElement('div');
+      noStats.className = 'empty-history';
+      noStats.textContent = '種目別の実施記録はありません。';
+      container.appendChild(noStats);
+    } else {
+      sortedExerciseStats.forEach(stat => {
+        const row = document.createElement('div');
+        row.className = 'exercise-stat';
+
+        const name = document.createElement('span');
+        name.className = 'exercise-stat-name';
+        name.textContent = stat.name;
+
+        const count = document.createElement('span');
+        count.className = 'exercise-stat-count';
+        count.textContent =
+          '累計 ' + stat.allDates.size + '日 / 今月 ' +
+          stat.monthDates.size + '日';
+
+        row.appendChild(name);
+        row.appendChild(count);
+        container.appendChild(row);
+      });
+    }
 
 
     if (!filtered.length) {
