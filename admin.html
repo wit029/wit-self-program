@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WIT ADMIN</title>
 <script src="https://accounts.google.com/gsi/client" async defer onload="initializeGoogleLogin()"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{--navy:#183247;--blue:#159bd2;--blue-dark:#0878ad;--ink:#203443;--muted:#788994;--line:#e4ebef;--paper:#f3f7f9;--white:#fff;--green:#23845d;--red:#b94a43;--shadow:0 10px 30px rgba(27,55,73,.06)}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
 header{background:var(--white);border-bottom:1px solid var(--line);padding:16px 24px}
 .header-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px}
-.logo-mark{width:44px;height:44px;border-radius:12px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:900;letter-spacing:.03em}
+.logo-mark{width:52px;height:52px;object-fit:contain;flex:0 0 auto}
 .brand-name{font-size:22px;font-weight:850;letter-spacing:.06em;line-height:1.1}.subtitle{font-size:10px;color:var(--muted);letter-spacing:.16em;margin-top:5px}
 .header-tag{margin-left:auto;padding:7px 11px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.05em}
 main{max-width:1180px;margin:34px auto 64px;padding:0 22px}
@@ -22,7 +23,7 @@ h1{font-size:24px;letter-spacing:.01em;margin:0 0 8px}h2{font-size:18px;letter-s
 .section-description{font-size:13px;color:var(--muted);line-height:1.7;margin:7px 0 0}
 #adminArea,#editorArea{display:none}
 #loginArea{max-width:520px;margin:70px auto;text-align:center;padding:38px 28px}
-#loginArea h1{font-size:25px}.login-mark{width:58px;height:58px;margin:0 auto 18px;border-radius:17px;background:var(--navy);color:white;display:grid;place-items:center;font-size:25px;font-weight:900}
+#loginArea h1{font-size:25px}.login-mark{width:64px;height:64px;object-fit:contain;margin:0 auto 18px;display:block}
 #googleButton{display:flex;justify-content:center;margin:24px auto 18px}#status{color:var(--muted);font-size:13px;line-height:1.7}
 .dashboard-hero{padding:26px 28px;background:linear-gradient(120deg,#183247,#24536d);color:#fff;border:0;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .dashboard-hero h1{font-size:23px;margin:0 0 8px}.dashboard-hero p{margin:0;color:rgba(255,255,255,.76);font-size:13px;line-height:1.7}
@@ -52,21 +53,33 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
 .editor-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 #selectedUser{padding:10px 12px;background:#f2f7fa;border-radius:9px;color:#35556a;font-weight:700}
 #editorArea{scroll-margin-top:20px}
+
+.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:7px;background:#eaf0f3;border-radius:12px}
+.admin-tab{background:transparent;color:#526978;padding:11px 18px;border-radius:8px}
+.admin-tab.active{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(20,50,70,.08)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.qr-layout{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(260px,1.2fr);gap:22px;align-items:start}
+.qr-preview{border:1px dashed #cbd8df;border-radius:14px;min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:#fbfdfe;text-align:center}
+#qrCanvas img,#qrCanvas canvas{max-width:100%;height:auto!important;margin:auto}
+.qr-placeholder{color:var(--muted);font-size:13px;line-height:1.8}
+.qr-user-title{font-size:16px;font-weight:800;color:var(--navy);margin:14px 0 4px}
+.qr-user-sub{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:700px){.qr-layout{grid-template-columns:1fr}.admin-tabs{display:grid;grid-template-columns:1fr 1fr}.admin-tab{padding:10px 8px;font-size:12px}}
 @media(max-width:850px){.dashboard-grid{grid-template-columns:1fr}.dashboard-hero{align-items:flex-start;flex-direction:column}}
-@media(max-width:600px){header{padding:13px 16px}.header-inner{gap:10px}.logo-mark{width:39px;height:39px;border-radius:11px;font-size:18px}.brand-name{font-size:20px}.header-tag{font-size:9px;padding:6px 8px}main{margin:20px auto 42px;padding:0 12px}.card{padding:20px 16px;border-radius:14px}.dashboard-hero{padding:22px 19px}.dashboard-hero h1{font-size:20px}#loginArea{margin:35px auto;padding:30px 18px}.form-grid{grid-template-columns:1fr}.section-heading{margin-bottom:16px}}
+@media(max-width:600px){header{padding:13px 16px}.header-inner{gap:10px}.logo-mark{width:46px;height:46px}.brand-name{font-size:20px}.header-tag{font-size:9px;padding:6px 8px}main{margin:20px auto 42px;padding:0 12px}.card{padding:20px 16px;border-radius:14px}.dashboard-hero{padding:22px 19px}.dashboard-hero h1{font-size:20px}#loginArea{margin:35px auto;padding:30px 18px}.form-grid{grid-template-columns:1fr}.section-heading{margin-bottom:16px}}
 </style>
 </head>
 <body>
 <header>
   <div class="header-inner">
-    <div class="logo-mark">W</div>
+    <img class="logo-mark" src="./WIT_logo.png" alt="WITロゴ">
     <div><div class="brand-name">WIT</div><div class="subtitle">ADMIN MANAGEMENT SYSTEM</div></div>
     <div class="header-tag">STAFF PORTAL</div>
   </div>
 </header>
 <main>
 <section class="card" id="loginArea">
-  <div class="login-mark">W</div>
+  <img class="login-mark" src="./WIT_logo.png" alt="WITロゴ">
   <div class="section-kicker">WIT ADMINISTRATION</div>
   <h1>管理者ログイン</h1>
   <p class="section-description">管理者アカウントでログインしてください。</p>
@@ -85,6 +98,12 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
     <button class="secondary" onclick="loadUsers()">↻　利用者一覧を更新</button>
   </div>
 
+  <nav class="admin-tabs" aria-label="管理メニュー">
+    <button class="admin-tab active" type="button" onclick="switchAdminTab('members',this)">利用者管理</button>
+    <button class="admin-tab" type="button" onclick="switchAdminTab('qr',this)">QRコード発行</button>
+  </nav>
+
+  <div id="membersTab" class="tab-panel active">
   <div class="dashboard-grid">
     <section class="card">
       <div class="section-heading"><div><div class="section-kicker">NEW MEMBER</div><h2>新規利用者登録</h2><p class="section-description">利用者のGoogleアカウントと個人プログラムを紐づけます。</p></div></div>
@@ -108,6 +127,21 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
       </div>
     </section>
   </div>
+  </div><!-- /membersTab -->
+
+  <section id="qrTab" class="tab-panel card">
+    <div class="section-heading"><div><div class="section-kicker">MEMBER QR CODE</div><h2>利用者QRコード発行</h2><p class="section-description">利用者ごとのログイン用QRコードを発行します。読み取り後、登録されたGoogleアカウントでログインしてください。</p></div></div>
+    <div class="qr-layout">
+      <div>
+        <label for="qrUserSelect">利用者を選択</label>
+        <select id="qrUserSelect" onchange="generateMemberQR()"><option value="">利用者を選択してください</option></select>
+        <p class="small-note">QRコードは利用者IDを含む専用URLです。別のGoogleアカウントでログインした場合は利用できません。</p>
+        <div class="actions"><button class="primary" type="button" onclick="generateMemberQR()">QRコードを発行</button><button class="secondary" type="button" onclick="copyQrUrl()">URLをコピー</button><button class="secondary" type="button" onclick="downloadQr()">画像を保存</button></div>
+        <div id="qrMessage" class="small-note" aria-live="polite"></div>
+      </div>
+      <div class="qr-preview"><div id="qrCanvas"></div><div id="qrPlaceholder" class="qr-placeholder">利用者を選択すると<br>QRコードが表示されます。</div><div id="qrUserTitle" class="qr-user-title"></div><div id="qrUserSub" class="qr-user-sub"></div></div>
+    </div>
+  </section>
 </section>
 
 <section class="card" id="editorArea">
@@ -133,7 +167,7 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
 
 <script>
 const GOOGLE_CLIENT_ID='940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googleusercontent.com';
-let idToken=null,waiting=false,pendingRequestId=null,currentAction=null,currentUserId=null,currentRows=[];
+let idToken=null,waiting=false,pendingRequestId=null,currentAction=null,currentUserId=null,currentRows=[],usersCache=[],currentQrUrl="";
 
 function initializeGoogleLogin(){
   if(!window.google||!google.accounts){document.getElementById('status').textContent='Googleログインを読み込めませんでした。';return;}
@@ -181,7 +215,9 @@ window.addEventListener('message',event=>{
     document.getElementById('loginArea').style.display='none';
     document.getElementById('adminArea').style.display='block';
     document.getElementById('adminEmail').textContent='管理者：wit.kirinoha@gmail.com';
-    renderUsers(data.users||[]);
+    usersCache=data.users||[];
+    renderUsers(usersCache);
+    populateQrUsers(usersCache);
   }else if(currentAction==='adminAddUser'){
     setMessage('message','利用者を登録しました。利用者ID：'+data.userId,'success');
     document.getElementById('newEmail').value='';
@@ -203,6 +239,68 @@ window.addEventListener('message',event=>{
     loadUsers();
   }
 });
+
+function switchAdminTab(tab,button){
+  document.querySelectorAll('.admin-tab').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(el=>el.classList.remove('active'));
+  if(button)button.classList.add('active');
+  document.getElementById(tab==='qr'?'qrTab':'membersTab').classList.add('active');
+}
+
+function populateQrUsers(users){
+  const select=document.getElementById('qrUserSelect');
+  const previous=select.value;
+  select.innerHTML='<option value="">利用者を選択してください</option>';
+  users.forEach(user=>{
+    const option=document.createElement('option');
+    option.value=user.userId;
+    option.textContent=user.userId+' ／ '+user.email+'（'+user.status+'）';
+    select.appendChild(option);
+  });
+  if(users.some(user=>user.userId===previous))select.value=previous;
+  if(select.value)generateMemberQR();
+}
+
+function generateMemberQR(){
+  const select=document.getElementById('qrUserSelect');
+  const user=usersCache.find(item=>item.userId===select.value);
+  const canvas=document.getElementById('qrCanvas');
+  canvas.innerHTML='';currentQrUrl='';
+  document.getElementById('qrUserTitle').textContent='';
+  document.getElementById('qrUserSub').textContent='';
+  document.getElementById('qrPlaceholder').style.display='block';
+  document.getElementById('qrMessage').textContent='';
+  if(!user)return;
+  if(user.status!=='有効'){
+    document.getElementById('qrMessage').textContent='利用停止中のアカウントです。利用再開後に発行してください。';
+    return;
+  }
+  if(typeof QRCode==='undefined'){
+    document.getElementById('qrMessage').textContent='QRコード生成ライブラリを読み込めませんでした。ページを再読み込みしてください。';
+    return;
+  }
+  currentQrUrl='https://wit029.github.io/wit-self-program/?userId='+encodeURIComponent(user.userId);
+  new QRCode(canvas,{text:currentQrUrl,width:220,height:220,colorDark:'#183247',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  document.getElementById('qrPlaceholder').style.display='none';
+  document.getElementById('qrUserTitle').textContent=user.userId;
+  document.getElementById('qrUserSub').textContent=user.email;
+}
+
+async function copyQrUrl(){
+  if(!currentQrUrl){document.getElementById('qrMessage').textContent='先に利用者を選択してください。';return;}
+  try{await navigator.clipboard.writeText(currentQrUrl);document.getElementById('qrMessage').textContent='ログイン用URLをコピーしました。';}
+  catch(e){document.getElementById('qrMessage').textContent='URLをコピーできませんでした。';}
+}
+
+function downloadQr(){
+  if(!currentQrUrl){document.getElementById('qrMessage').textContent='先に利用者を選択してください。';return;}
+  const canvas=document.querySelector('#qrCanvas canvas');
+  const img=document.querySelector('#qrCanvas img');
+  const source=canvas?canvas.toDataURL('image/png'):(img?img.src:'');
+  if(!source){document.getElementById('qrMessage').textContent='QRコードを生成できませんでした。';return;}
+  const userId=document.getElementById('qrUserSelect').value;
+  const a=document.createElement('a');a.href=source;a.download='WIT_QR_'+userId+'.png';a.click();
+}
 
 function loadUsers(){sendRequest({action:'adminGetUsers',idToken:idToken});}
 
