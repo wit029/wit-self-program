@@ -479,40 +479,21 @@
     @media (max-width:380px) { .summary-metric { padding:11px; } .summary-metric-value { font-size:21px; } }
 
 
-    .actual-entry {
-      margin-top: 14px;
-      padding: 13px;
-      border: 1px solid #dce8ee;
-      border-radius: 11px;
-      background: #f7fafc;
-    }
-    .actual-entry-title { margin: 0 0 9px; font-size: 12px; font-weight: 800; color: var(--ink); }
-    .actual-entry-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .actual-entry-field label { display:block; margin-bottom:5px; color:var(--muted); font-size:11px; font-weight:700; }
-    .actual-entry-field input {
-      width:100%; min-width:0; padding:10px 7px; border:1px solid #d7e1e8;
-      border-radius:8px; background:#fff; color:var(--ink); font:inherit; font-size:14px;
-    }
-    .actual-entry-field input:focus { outline:2px solid rgba(21,155,210,.2); border-color:var(--blue); }
-    .actual-entry-unit { margin-top:4px; color:var(--muted); font-size:10px; }
-    .actual-save-button {
-      width:100%; margin-top:11px; padding:12px; border:0; border-radius:9px;
-      background:var(--ink); color:#fff; font-size:13px; font-weight:800; cursor:pointer;
-    }
-    .actual-save-button:disabled { background:#aab7bf; cursor:default; }
-    .actual-edit-button {
-      display:block; margin:8px 0 0 auto; padding:7px 2px; border:0;
-      background:transparent; color:var(--blue-dark); font-size:12px;
-      font-weight:700; text-decoration:underline; cursor:pointer;
-    }
-    .actual-edit-button:disabled { color:#9aa6ae; text-decoration:none; cursor:default; }
-    .actual-entry-fields[hidden] { display:none; }
-    .actual-saved-note { margin-top:9px; color:var(--green); font-size:12px; font-weight:700; }
-    .baseline-text { margin:0 0 10px; color:#536875; font-size:12px; line-height:1.6; }
-    @media (max-width:380px) {
-      .actual-entry-fields { gap:6px; }
-      .actual-entry-field input { padding:9px 5px; font-size:13px; }
-    }
+    .prescription-line { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; padding:10px 12px; border-radius:9px; background:#f5f8fa; }
+    .prescription-line-main { min-width:0; }
+    .prescription-line-label { display:block; margin-bottom:3px; color:var(--muted); font-size:11px; font-weight:700; }
+    .prescription-line-value { color:#263746; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+    .actual-edit-button { flex:0 0 auto; padding:5px 9px; border:1px solid #d7e5ec; border-radius:7px; background:#fff; color:var(--blue-dark); font-size:11px; font-weight:700; cursor:pointer; }
+    .actual-edit-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:9px; padding:11px; border:1px solid #e2eaf0; border-radius:9px; background:#fbfdfe; }
+    .actual-edit-fields[hidden] { display:none; }
+    .actual-edit-field label { display:block; margin-bottom:5px; color:var(--muted); font-size:11px; font-weight:700; }
+    .actual-edit-field input { width:100%; min-width:0; padding:9px 6px; border:1px solid #d7e1e8; border-radius:7px; background:#fff; color:var(--ink); font:inherit; font-size:13px; }
+    .actual-edit-help { grid-column:1/-1; margin:0; color:var(--muted); font-size:10px; line-height:1.5; }
+    .complete-label { display:flex; align-items:center; gap:10px; margin-top:13px; padding-top:12px; border-top:1px solid #edf1f4; font-size:14px; font-weight:700; cursor:pointer; }
+    .complete-label input { width:20px; height:20px; accent-color:var(--green); }
+    .completed-text { margin:0 0 8px; color:var(--green); font-size:12px; font-weight:700; }
+    .actual-saved-note { margin-top:7px; color:var(--green); font-size:11px; font-weight:700; }
+    @media(max-width:380px){ .actual-edit-fields{gap:6px;padding:9px}.actual-edit-field input{padding:8px 4px;font-size:12px}.prescription-line{padding:9px 10px} }
 
     .error {
       color: #c0392b;
@@ -887,7 +868,7 @@
             '記録の保存を確認できませんでした。通信状況を確認し、履歴を再読み込みしてください。'
           );
           const pendingButton = document.querySelector(
-            '.actual-save-button[data-exercise-id="' + pendingExerciseId + '"]'
+            '.complete-checkbox[data-exercise-id="' + pendingExerciseId + '"]'
           );
           if (pendingButton) pendingButton.disabled = false;
           pendingExerciseId = null;
@@ -977,7 +958,7 @@
         );
 
         const failedButton = document.querySelector(
-          '.actual-save-button[data-exercise-id="' + pendingExerciseId + '"]'
+          '.complete-checkbox[data-exercise-id="' + pendingExerciseId + '"]'
         );
         if (failedButton) failedButton.disabled = false;
         pendingExerciseId = null;
@@ -1155,14 +1136,12 @@
 
       box.appendChild(title);
       box.appendChild(createExerciseField('目的・カテゴリー', exercise.category));
-      box.appendChild(createExerciseField('トレーナー設定の基準値', exercise.prescription));
       box.appendChild(createExerciseField('ポイント', exercise.note));
 
       const baseline = parsePrescriptionValues(exercise.prescription);
       const existingToday = currentHistory.find(item =>
         String(item.exerciseId) === String(exercise.id) &&
-        item.date === getTodayString() &&
-        item.status === '完了'
+        item.date === getTodayString() && item.status === '完了'
       );
       const alreadyDetailed = isDetailedRecordToday(exercise.id);
       const initialValues = {
@@ -1171,141 +1150,116 @@
         sets: existingToday && existingToday.actualSets !== undefined ? existingToday.actualSets : baseline.sets
       };
 
-      const entry = document.createElement('div');
-      entry.className = 'actual-entry';
-
-      const entryTitle = document.createElement('div');
-      entryTitle.className = 'actual-entry-title';
-      entryTitle.textContent = '今日の実施内容';
-      entry.appendChild(entryTitle);
-
-      const currentValues = document.createElement('p');
-      currentValues.className = 'baseline-text';
-      const valueText = (weight, reps, sets) => {
-        const parts = [];
-        if (weight !== '') parts.push(weight + 'kg');
-        if (reps !== '') parts.push(reps + '回');
-        if (sets !== '') parts.push(sets + 'セット');
-        return parts.length ? parts.join(' × ') : '基準値が未設定です';
-      };
-      currentValues.textContent = alreadyDetailed
-        ? '実施記録：' + valueText(initialValues.weight, initialValues.reps, initialValues.sets)
-        : '実施予定：' + valueText(initialValues.weight, initialValues.reps, initialValues.sets);
-      entry.appendChild(currentValues);
+      const prescriptionLine = document.createElement('div');
+      prescriptionLine.className = 'prescription-line';
+      const prescriptionMain = document.createElement('div');
+      prescriptionMain.className = 'prescription-line-main';
+      const prescriptionLabel = document.createElement('span');
+      prescriptionLabel.className = 'prescription-line-label';
+      prescriptionLabel.textContent = '重量・回数・セット数';
+      const prescriptionValue = document.createElement('div');
+      prescriptionValue.className = 'prescription-line-value';
+      prescriptionValue.textContent = exercise.prescription || '未設定';
+      prescriptionMain.append(prescriptionLabel, prescriptionValue);
 
       const fields = document.createElement('div');
-      fields.className = 'actual-entry-fields';
+      fields.className = 'actual-edit-fields';
       fields.hidden = true;
-
       const inputSpecs = [
-        { key: 'weight', label: '重量', unit: 'kg', value: initialValues.weight, step: '0.1' },
-        { key: 'reps', label: '回数', unit: '回', value: initialValues.reps, step: '1' },
-        { key: 'sets', label: 'セット数', unit: 'セット', value: initialValues.sets, step: '1' }
+        { key: 'weight', label: '重量（kg）', value: initialValues.weight, step: '0.1' },
+        { key: 'reps', label: '回数', value: initialValues.reps, step: '1' },
+        { key: 'sets', label: 'セット数', value: initialValues.sets, step: '1' }
       ];
-
       const inputs = {};
       inputSpecs.forEach(spec => {
         const field = document.createElement('div');
-        field.className = 'actual-entry-field';
+        field.className = 'actual-edit-field';
         const label = document.createElement('label');
         label.textContent = spec.label;
         const input = document.createElement('input');
-        input.type = 'number';
-        input.min = '0';
-        input.step = spec.step;
-        input.inputMode = 'decimal';
-        input.placeholder = '—';
+        input.type = 'number'; input.min = '0'; input.step = spec.step;
+        input.inputMode = 'decimal'; input.placeholder = '変更する場合のみ入力';
         input.value = spec.value === undefined || spec.value === null ? '' : spec.value;
         input.setAttribute('aria-label', spec.label);
-        const unit = document.createElement('div');
-        unit.className = 'actual-entry-unit';
-        unit.textContent = spec.unit;
-        field.appendChild(label);
-        field.appendChild(input);
-        field.appendChild(unit);
-        fields.appendChild(field);
-        inputs[spec.key] = input;
+        field.append(label, input); fields.appendChild(field); inputs[spec.key] = input;
       });
-      entry.appendChild(fields);
+      const help = document.createElement('p');
+      help.className = 'actual-edit-help';
+      help.textContent = '変更したい項目だけ数値を修正してください。空欄の項目は基準値のまま記録します。';
+      fields.appendChild(help);
 
       const editButton = document.createElement('button');
-      editButton.type = 'button';
-      editButton.className = 'actual-edit-button';
-      editButton.textContent = '数値を変更する';
-      editButton.disabled = alreadyDetailed;
+      editButton.type = 'button'; editButton.className = 'actual-edit-button';
+      editButton.textContent = '変更';
       editButton.addEventListener('click', function() {
         fields.hidden = !fields.hidden;
-        editButton.textContent = fields.hidden ? '数値を変更する' : '変更を閉じる';
+        editButton.textContent = fields.hidden ? '変更' : '閉じる';
       });
-      entry.appendChild(editButton);
+      prescriptionLine.append(prescriptionMain, editButton);
+      box.append(prescriptionLine, fields);
 
-      const saveButton = document.createElement('button');
-      saveButton.type = 'button';
-      saveButton.className = 'actual-save-button';
-      saveButton.dataset.exerciseId = exercise.id;
-      saveButton.textContent = alreadyDetailed ? '本日の実施内容を記録済み' : '基準値のまま記録する';
-      saveButton.disabled = alreadyDetailed;
+      const label = document.createElement('label');
+      label.className = 'complete-label';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'complete-checkbox';
+      checkbox.dataset.exerciseId = exercise.id;
+      checkbox.checked = !!existingToday;
+      checkbox.disabled = !!existingToday;
+      const labelText = document.createElement('span');
+      labelText.textContent = existingToday ? '実施済み' : '実施完了';
+      label.append(checkbox, labelText);
+
+      if (existingToday) {
+        const completedText = document.createElement('div');
+        completedText.className = 'completed-text';
+        completedText.textContent = '✓ 本日実施済み';
+        box.appendChild(completedText);
+      }
 
       if (alreadyDetailed) {
         const note = document.createElement('div');
         note.className = 'actual-saved-note';
-        note.textContent = '✓ 本日の実施内容を保存しました';
-        entry.appendChild(note);
-      } else if (existingToday) {
-        const note = document.createElement('div');
-        note.className = 'actual-saved-note';
-        note.textContent = '本日の完了記録があります。実施内容を追加できます。';
-        entry.appendChild(note);
+        note.textContent = '✓ 実施内容も保存済み';
+        box.appendChild(note);
       }
 
-      fields.addEventListener('input', function() {
-        saveButton.textContent = '変更した内容で記録する';
-      });
-
-      saveButton.addEventListener('click', function() {
-        if (waiting) return;
+      checkbox.addEventListener('change', function() {
+        if (!checkbox.checked) return;
+        if (waiting) { checkbox.checked = false; return; }
 
         const actual = {
-          actualWeight: inputs.weight.value.trim(),
-          actualReps: inputs.reps.value.trim(),
-          actualSets: inputs.sets.value.trim()
+          actualWeight: inputs.weight.value.trim() || String(baseline.weight || ''),
+          actualReps: inputs.reps.value.trim() || String(baseline.reps || ''),
+          actualSets: inputs.sets.value.trim() || String(baseline.sets || '')
         };
-
-        if (!actual.actualWeight || !actual.actualReps || !actual.actualSets) {
-          alert('重量・回数・セット数を入力してください。基準値がない項目は入力が必要です。');
+        const invalid = Object.entries(actual).some(([key, value]) => {
+          if (value === '') return false;
+          const n = Number(value);
+          return !Number.isFinite(n) || n < 0 ||
+            ((key === 'actualReps' || key === 'actualSets') && (!Number.isInteger(n) || n <= 0));
+        });
+        if (invalid) {
+          alert('変更した数値を確認してください。回数・セット数は1以上の整数で入力してください。');
+          checkbox.checked = false;
           fields.hidden = false;
-          editButton.textContent = '変更を閉じる';
+          editButton.textContent = '閉じる';
           return;
         }
 
-        if (
-          !Number.isFinite(Number(actual.actualWeight)) ||
-          !Number.isInteger(Number(actual.actualReps)) ||
-          !Number.isInteger(Number(actual.actualSets)) ||
-          Number(actual.actualWeight) < 0 ||
-          Number(actual.actualReps) <= 0 ||
-          Number(actual.actualSets) <= 0
-        ) {
-          alert('重量・回数・セット数を正しく入力してください。');
-          return;
-        }
-
-        saveButton.disabled = true;
-        editButton.disabled = true;
+        checkbox.disabled = true;
         pendingExerciseId = exercise.id;
-
         sendToServer({
           action: 'saveTrainingRecord',
           sessionToken: sessionToken,
           exerciseId: exercise.id,
-          actualWeight: Number(actual.actualWeight),
-          actualReps: Number(actual.actualReps),
-          actualSets: Number(actual.actualSets)
+          actualWeight: actual.actualWeight === '' ? '' : Number(actual.actualWeight),
+          actualReps: actual.actualReps === '' ? '' : Number(actual.actualReps),
+          actualSets: actual.actualSets === '' ? '' : Number(actual.actualSets)
         });
       });
 
-      entry.appendChild(saveButton);
-      box.appendChild(entry);
+      box.appendChild(label);
       list.appendChild(box);
     });
   }
