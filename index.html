@@ -37,14 +37,14 @@
 
     main {
       max-width: 760px;
-      margin: 65px auto;
+      margin: 45px auto;
       padding: 0 20px;
     }
 
     .card {
       background: #fff;
       border-radius: 14px;
-      padding: 38px;
+      padding: 30px;
       box-shadow: 0 3px 18px rgba(0,0,0,.035);
     }
 
@@ -78,13 +78,51 @@
       justify-content: center;
     }
 
-    #programArea { display: none; }
+    #programArea {
+      display: none;
+    }
 
     .user-name {
       font-size: 20px;
       font-weight: bold;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
+
+    /* タブ */
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin: 25px 0;
+      border-bottom: 1px solid #e5e9ed;
+    }
+
+    .tab-button {
+      flex: 1;
+      padding: 13px 5px;
+      border: none;
+      background: #f4f6f8;
+      color: #687782;
+      font-size: 13px;
+      font-weight: bold;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+    }
+
+    .tab-button.active {
+      background: #263746;
+      color: #fff;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* 種目 */
 
     .exercise {
       border: 1px solid #e5e9ed;
@@ -119,6 +157,66 @@
       height: 19px;
     }
 
+    .completed-text {
+      margin-top: 12px;
+      color: #27845b;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    /* 履歴 */
+
+    .history-summary {
+      margin-bottom: 18px;
+      padding: 15px;
+      background: #f4f6f8;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .history-count {
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .history-count-label {
+      color: #929ba3;
+      font-size: 12px;
+    }
+
+    .history-date {
+      margin: 20px 0 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e5e9ed;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid #e5e9ed;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .history-status {
+      color: #27845b;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .empty-history {
+      text-align: center;
+      padding: 35px 10px;
+      color: #929ba3;
+      font-size: 14px;
+    }
+
     .error {
       color: #c0392b;
       text-align: center;
@@ -134,9 +232,21 @@
     }
 
     @media (max-width: 600px) {
-      main { margin: 30px auto; }
-      .card { padding: 25px 18px; }
-      header { height: 85px; }
+      main {
+        margin: 25px auto;
+      }
+
+      .card {
+        padding: 22px 16px;
+      }
+
+      header {
+        height: 85px;
+      }
+
+      .tab-button {
+        font-size: 12px;
+      }
     }
   </style>
 </head>
@@ -149,7 +259,9 @@
 </header>
 
 <main>
+
   <section class="card" id="loginArea">
+
     <h1>WIT SELF PROGRAM</h1>
 
     <p class="message">
@@ -165,25 +277,84 @@
     <p class="message" id="status">
       Googleアカウントでログインしてください。
     </p>
+
   </section>
 
+
   <section class="card" id="programArea">
+
     <h1>MY PROGRAM</h1>
 
     <div class="user-name" id="userName"></div>
 
-    <p class="message">
-      今日のプログラムを確認し、実施した種目にチェックを入れてください。
-    </p>
+    <div class="tabs">
 
-    <div id="exerciseList"></div>
+      <button
+        class="tab-button active"
+        data-tab="today">
+        今日のプログラム
+      </button>
+
+      <button
+        class="tab-button"
+        data-tab="week">
+        1週間
+      </button>
+
+      <button
+        class="tab-button"
+        data-tab="month">
+        1か月
+      </button>
+
+    </div>
+
+
+    <!-- 今日のプログラム -->
+
+    <div class="tab-panel active" id="today">
+
+      <p class="message">
+        今日のプログラムを確認し、
+        実施した種目にチェックを入れてください。
+      </p>
+
+      <div id="exerciseList"></div>
+
+    </div>
+
+
+    <!-- 過去1週間 -->
+
+    <div class="tab-panel" id="week">
+
+      <h2>過去1週間の実施履歴</h2>
+
+      <div id="weekHistory"></div>
+
+    </div>
+
+
+    <!-- 過去1か月 -->
+
+    <div class="tab-panel" id="month">
+
+      <h2>過去1か月の実施履歴</h2>
+
+      <div id="monthHistory"></div>
+
+    </div>
+
   </section>
+
 </main>
+
 
 <footer>
   WIT HEALTH & SPORTS SCIENCE CENTER<br>
   TRAINING · RECOVERY · PERFORMANCE
 </footer>
+
 
 <iframe
   name="apiFrame"
@@ -191,325 +362,899 @@
   style="display:none">
 </iframe>
 
+
 <form
   id="apiForm"
   method="POST"
   target="apiFrame"
   action="https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec">
 
-  <input type="hidden" name="payload" id="payload">
+  <input
+    type="hidden"
+    name="payload"
+    id="payload">
+
 </form>
 
-<script>
-  const GOOGLE_CLIENT_ID =
-    '940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googleusercontent.com';
 
-  // QRコードから取得する利用者ID
+<script>
+
   const expectedUserId =
     new URLSearchParams(window.location.search).get('userId');
 
+
   let sessionToken = null;
+
   let waiting = false;
+
   let pendingRequestId = null;
+
   let pendingAction = null;
+
   let requestTimer = null;
 
+  let currentProgram = null;
 
-  /**
-   * リクエストIDを生成
-   */
+  let currentHistory = [];
+
+
+  /* =====================================
+     日付処理
+  ===================================== */
+
+  function getTodayString() {
+
+    const now = new Date();
+
+    return [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, '0'),
+      String(now.getDate()).padStart(2, '0')
+    ].join('-');
+
+  }
+
+
+  function parseDate(dateString) {
+
+    if (!dateString) return null;
+
+    const parts = String(dateString).split('-');
+
+    if (parts.length !== 3) return null;
+
+    return new Date(
+      Number(parts[0]),
+      Number(parts[1]) - 1,
+      Number(parts[2])
+    );
+
+  }
+
+
+  function formatDate(dateString) {
+
+    const date = parseDate(dateString);
+
+    if (!date) return dateString;
+
+    return (
+      date.getFullYear() + '年' +
+      (date.getMonth() + 1) + '月' +
+      date.getDate() + '日'
+    );
+
+  }
+
+
+  /* =====================================
+     リクエストID生成
+  ===================================== */
+
   function createRequestId() {
-    if (window.crypto && window.crypto.randomUUID) {
+
+    if (
+      window.crypto &&
+      window.crypto.randomUUID
+    ) {
       return window.crypto.randomUUID();
     }
 
     const bytes = new Uint8Array(16);
+
     window.crypto.getRandomValues(bytes);
 
     return Array.from(bytes)
       .map(b => b.toString(16).padStart(2, '0'))
       .join('');
+
   }
 
 
-  /**
-   * OAuthログインURLを設定
-   */
+  /* =====================================
+     OAuthログイン
+  ===================================== */
+
   function initializeOAuthLogin() {
-    const loginButton = document.getElementById('loginButton');
+
+    const loginButton =
+      document.getElementById('loginButton');
 
     const oauthUrl = new URL(
       'https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec'
     );
 
-    oauthUrl.searchParams.set('action', 'oauthStart');
+    oauthUrl.searchParams.set(
+      'action',
+      'oauthStart'
+    );
 
     if (expectedUserId) {
-      oauthUrl.searchParams.set('userId', expectedUserId);
+
+      oauthUrl.searchParams.set(
+        'userId',
+        expectedUserId
+      );
+
     }
 
     loginButton.href = oauthUrl.toString();
+
   }
 
 
-  /**
-   * OAuthコールバックから戻ったセッション情報を取得
-   */
+  /* =====================================
+     OAuthセッション復元
+  ===================================== */
+
   function restoreOAuthSession() {
+
     const hash = window.location.hash;
 
-    if (!hash || hash.length < 2) return false;
+    if (!hash || hash.length < 2) {
+      return false;
+    }
 
-    const params = new URLSearchParams(hash.substring(1));
+    const params = new URLSearchParams(
+      hash.substring(1)
+    );
 
-    const returnedSession = params.get('session');
-    const returnedUserId = params.get('userId');
+    const returnedSession =
+      params.get('session');
 
-    // URLフラグメントに認証情報を残さない
+    const returnedUserId =
+      params.get('userId');
+
+
     window.history.replaceState(
       null,
       document.title,
-      window.location.pathname + window.location.search
+      window.location.pathname +
+      window.location.search
     );
 
-    if (!returnedSession || !returnedUserId) {
+
+    if (
+      !returnedSession ||
+      !returnedUserId
+    ) {
+
       showError(
-        'ログイン情報を確認できませんでした。もう一度ログインしてください。'
+        'ログイン情報を確認できませんでした。'
       );
+
       return true;
+
     }
+
 
     if (
       expectedUserId &&
-      String(expectedUserId) !== String(returnedUserId)
+      String(expectedUserId) !==
+      String(returnedUserId)
     ) {
+
       showError(
-        'このQRコードは別の利用者用です。正しいQRコードをご利用ください。'
+        'このQRコードは別の利用者用です。'
       );
+
       return true;
+
     }
+
 
     sessionToken = returnedSession;
 
     document.getElementById('status').textContent =
       'ログイン情報を確認しています。';
 
+
     sendToServer({
+
       action: 'getProgram',
+
       sessionToken: sessionToken
+
     });
 
+
     return true;
+
   }
 
 
-  /**
-   * Apps Scriptへフォーム送信
-   */
+  /* =====================================
+     サーバー通信
+  ===================================== */
+
   function sendToServer(data) {
+
     if (waiting) return;
 
     waiting = true;
 
     pendingRequestId = createRequestId();
+
     pendingAction = data.action;
 
     data.requestId = pendingRequestId;
 
+
     document.getElementById('payload').value =
       JSON.stringify(data);
 
+
     document.getElementById('apiForm').submit();
+
 
     clearTimeout(requestTimer);
 
+
     requestTimer = setTimeout(() => {
+
       if (waiting) {
+
         waiting = false;
+
         pendingRequestId = null;
 
-        if (pendingAction === 'saveCompletion') {
+        if (
+          pendingAction === 'saveCompletion'
+        ) {
+
           alert(
-            '記録の保存を確認できませんでした。ページを再読み込みしてください。'
+            '記録の保存を確認できませんでした。'
           );
+
         } else {
+
           document.getElementById('status').textContent =
             'サーバーから応答がありません。時間をおいて再度お試しください。';
+
         }
 
         pendingAction = null;
+
       }
-    }, 20000);
+
+    }, 30000);
+
   }
 
 
-  /**
-   * Apps Scriptからの応答を受信
-   */
+  /* =====================================
+     サーバー応答
+  ===================================== */
+
   window.addEventListener('message', function(event) {
 
-    // Apps Scriptからのメッセージか確認
     const allowedOrigin =
       event.origin === 'https://script.google.com' ||
       event.origin.endsWith('.googleusercontent.com');
 
     if (!allowedOrigin) return;
 
+
     let data = event.data;
 
-    // JSON文字列で届いた場合にも対応
+
     if (typeof data === 'string') {
+
       try {
+
         data = JSON.parse(data);
+
       } catch (error) {
+
         return;
+
       }
+
     }
 
-    if (!data || typeof data !== 'object') return;
 
-    // 現在待っているリクエストと一致するか確認
+    if (!data || typeof data !== 'object') {
+      return;
+    }
+
+
     if (!waiting) return;
 
-    if (data.requestId !== pendingRequestId) return;
+    if (
+      data.requestId !== pendingRequestId
+    ) {
+      return;
+    }
+
 
     waiting = false;
+
     clearTimeout(requestTimer);
 
     pendingRequestId = null;
 
+
     const completedAction = pendingAction;
+
     pendingAction = null;
 
 
-    // エラー処理
     if (!data.success) {
-      if (completedAction === 'saveCompletion') {
-        alert(data.message || '記録の保存に失敗しました。');
+
+      if (
+        completedAction === 'saveCompletion'
+      ) {
+
+        alert(
+          data.message ||
+          '記録の保存に失敗しました。'
+        );
+
       } else {
-        showError(data.message || '処理に失敗しました。');
+
+        showError(
+          data.message ||
+          '処理に失敗しました。'
+        );
+
       }
+
       return;
+
     }
 
 
-    // プログラム取得時
     if (Array.isArray(data.exercises)) {
 
-      // QRコードの利用者IDとログイン利用者IDを照合
       if (
         expectedUserId &&
-        String(data.user.id) !== String(expectedUserId)
+        String(data.user.id) !==
+        String(expectedUserId)
       ) {
+
         showError(
-          'このQRコードは別の利用者用です。正しいQRコードをご利用ください。'
+          'このQRコードは別の利用者用です。'
         );
+
         return;
+
       }
 
       showProgram(data);
+
       return;
+
     }
 
 
-    // 実施記録保存時
-    if (completedAction === 'saveCompletion') {
-      alert(data.message || '実施記録を保存しました。');
-      return;
-    }
+    if (
+      completedAction === 'saveCompletion'
+    ) {
 
-    if (data.message) {
-      alert(data.message);
+      alert(
+        data.message ||
+        '実施記録を保存しました。'
+      );
+
+      updateLocalHistory(
+        data.exerciseId
+      );
+
+      return;
+
     }
 
   });
 
 
-  /**
-   * プログラム表示
-   */
+  /* =====================================
+     プログラム表示
+  ===================================== */
+
   function showProgram(data) {
-    document.getElementById('loginArea').style.display = 'none';
-    document.getElementById('programArea').style.display = 'block';
+
+    currentProgram = data;
+
+    currentHistory = Array.isArray(data.history)
+      ? data.history
+      : [];
+
+
+    document.getElementById('loginArea').style.display =
+      'none';
+
+    document.getElementById('programArea').style.display =
+      'block';
+
 
     document.getElementById('userName').textContent =
       data.user.name || '利用者';
 
-    const list = document.getElementById('exerciseList');
+
+    renderExercises(data.exercises);
+
+    renderHistory();
+
+  }
+
+
+  /* =====================================
+     当日実施済み判定
+  ===================================== */
+
+  function isCompletedToday(exerciseId) {
+
+    const today = getTodayString();
+
+    return currentHistory.some(item => {
+
+      return (
+        String(item.exerciseId) ===
+        String(exerciseId) &&
+        item.date === today &&
+        item.status === '完了'
+      );
+
+    });
+
+  }
+
+
+  /* =====================================
+     種目表示
+  ===================================== */
+
+  function renderExercises(exercises) {
+
+    const list =
+      document.getElementById('exerciseList');
+
     list.innerHTML = '';
 
-    if (!data.exercises.length) {
-      list.textContent = '現在、登録されている種目はありません。';
+
+    if (!exercises.length) {
+
+      list.textContent =
+        '現在、登録されている種目はありません。';
+
       return;
+
     }
 
-    data.exercises.forEach(exercise => {
+
+    exercises.forEach(exercise => {
+
       const box = document.createElement('div');
+
       box.className = 'exercise';
 
+
       const title = document.createElement('h3');
+
       title.textContent = exercise.name;
 
+
       const category = document.createElement('p');
-      category.textContent = exercise.category || '';
+
+      category.textContent =
+        exercise.category || '';
+
 
       const prescription = document.createElement('p');
-      prescription.textContent = exercise.prescription || '';
+
+      prescription.textContent =
+        exercise.prescription || '';
+
 
       const note = document.createElement('p');
-      note.textContent = exercise.note || '';
+
+      note.textContent =
+        exercise.note || '';
+
 
       const label = document.createElement('label');
+
       label.className = 'complete-label';
 
+
       const checkbox = document.createElement('input');
+
       checkbox.type = 'checkbox';
 
+
+      const completed = isCompletedToday(exercise.id);
+
+
+      checkbox.checked = completed;
+
+      checkbox.disabled = completed;
+
+
+      const labelText = document.createElement('span');
+
+      labelText.textContent = '実施完了';
+
+
+      label.appendChild(checkbox);
+
+      label.appendChild(labelText);
+
+
+      if (completed) {
+
+        const completedText =
+          document.createElement('div');
+
+        completedText.className =
+          'completed-text';
+
+        completedText.textContent =
+          '✓ 本日実施済み';
+
+        box.appendChild(completedText);
+
+      }
+
+
       checkbox.addEventListener('change', function() {
+
         if (!checkbox.checked) return;
 
         checkbox.disabled = true;
 
         sendToServer({
+
           action: 'saveCompletion',
+
           sessionToken: sessionToken,
+
           exerciseId: exercise.id
+
         });
+
       });
 
-      const labelText = document.createElement('span');
-      labelText.textContent = '実施完了';
-
-      label.appendChild(checkbox);
-      label.appendChild(labelText);
 
       box.appendChild(title);
+
       box.appendChild(category);
+
       box.appendChild(prescription);
+
       box.appendChild(note);
+
       box.appendChild(label);
 
+
       list.appendChild(box);
+
     });
+
   }
 
 
-  /**
-   * エラー表示
-   */
-  function showError(message) {
-    const status = document.getElementById('status');
+  /* =====================================
+     保存後のローカル履歴更新
+  ===================================== */
 
-    document.getElementById('loginArea').style.display = 'block';
-    document.getElementById('programArea').style.display = 'none';
+  function updateLocalHistory(exerciseId) {
+
+    if (!currentProgram) return;
+
+    const exercise =
+      currentProgram.exercises.find(
+        item =>
+          String(item.id) === String(exerciseId)
+      );
+
+    if (!exercise) return;
+
+
+    const today = getTodayString();
+
+
+    const exists = currentHistory.some(item => {
+
+      return (
+        String(item.exerciseId) ===
+        String(exerciseId) &&
+        item.date === today &&
+        item.status === '完了'
+      );
+
+    });
+
+
+    if (!exists) {
+
+      currentHistory.push({
+
+        date: today,
+
+        exerciseId: exercise.id,
+
+        exerciseName: exercise.name,
+
+        status: '完了'
+
+      });
+
+    }
+
+
+    renderExercises(currentProgram.exercises);
+
+    renderHistory();
+
+  }
+
+
+  /* =====================================
+     履歴表示
+  ===================================== */
+
+  function renderHistory() {
+
+    renderHistoryPeriod(
+      'weekHistory',
+      7
+    );
+
+    renderHistoryPeriod(
+      'monthHistory',
+      30
+    );
+
+  }
+
+
+  function renderHistoryPeriod(elementId, days) {
+
+    const container =
+      document.getElementById(elementId);
+
+    container.innerHTML = '';
+
+
+    const today = parseDate(getTodayString());
+
+
+    const startDate = new Date(today);
+
+    startDate.setDate(
+      startDate.getDate() - (days - 1)
+    );
+
+
+    const filtered = currentHistory.filter(item => {
+
+      const date = parseDate(item.date);
+
+      if (!date) return false;
+
+      return (
+        date >= startDate &&
+        date <= today &&
+        item.status === '完了'
+      );
+
+    });
+
+
+    filtered.sort((a, b) => {
+
+      return b.date.localeCompare(a.date);
+
+    });
+
+
+    const uniqueDates = new Set(
+      filtered.map(item => item.date)
+    );
+
+
+    const summary =
+      document.createElement('div');
+
+    summary.className = 'history-summary';
+
+
+    const count =
+      document.createElement('div');
+
+    count.className = 'history-count';
+
+    count.textContent = filtered.length;
+
+
+    const countLabel =
+      document.createElement('div');
+
+    countLabel.className = 'history-count-label';
+
+    countLabel.textContent =
+      '実施記録数';
+
+
+    summary.appendChild(count);
+
+    summary.appendChild(countLabel);
+
+    container.appendChild(summary);
+
+
+    if (!filtered.length) {
+
+      const empty =
+        document.createElement('div');
+
+      empty.className = 'empty-history';
+
+      empty.textContent =
+        'この期間の実施履歴はありません。';
+
+      container.appendChild(empty);
+
+      return;
+
+    }
+
+
+    const grouped = {};
+
+
+    filtered.forEach(item => {
+
+      if (!grouped[item.date]) {
+        grouped[item.date] = [];
+      }
+
+      grouped[item.date].push(item);
+
+    });
+
+
+    Object.keys(grouped)
+      .sort((a, b) => b.localeCompare(a))
+      .forEach(date => {
+
+        const dateTitle =
+          document.createElement('div');
+
+        dateTitle.className = 'history-date';
+
+        dateTitle.textContent =
+          formatDate(date);
+
+        container.appendChild(dateTitle);
+
+
+        grouped[date].forEach(item => {
+
+          const row =
+            document.createElement('div');
+
+          row.className = 'history-item';
+
+
+          const name =
+            document.createElement('span');
+
+          name.textContent =
+            item.exerciseName || '種目';
+
+
+          const status =
+            document.createElement('span');
+
+          status.className = 'history-status';
+
+          status.textContent =
+            '✓ 完了';
+
+
+          row.appendChild(name);
+
+          row.appendChild(status);
+
+          container.appendChild(row);
+
+        });
+
+      });
+
+  }
+
+
+  /* =====================================
+     タブ切り替え
+  ===================================== */
+
+  document.querySelectorAll('.tab-button')
+    .forEach(button => {
+
+      button.addEventListener('click', function() {
+
+        const target = this.dataset.tab;
+
+
+        document.querySelectorAll('.tab-button')
+          .forEach(item => {
+
+            item.classList.remove('active');
+
+          });
+
+
+        document.querySelectorAll('.tab-panel')
+          .forEach(item => {
+
+            item.classList.remove('active');
+
+          });
+
+
+        this.classList.add('active');
+
+
+        document.getElementById(target)
+          .classList.add('active');
+
+      });
+
+    });
+
+
+  /* =====================================
+     エラー表示
+  ===================================== */
+
+  function showError(message) {
+
+    const status =
+      document.getElementById('status');
+
+
+    document.getElementById('loginArea').style.display =
+      'block';
+
+    document.getElementById('programArea').style.display =
+      'none';
+
 
     status.className = 'message error';
+
     status.textContent = message;
+
   }
 
 
-  // ページ初期化
+  /* =====================================
+     初期化
+  ===================================== */
+
   initializeOAuthLogin();
+
   restoreOAuthSession();
 
 </script>
