@@ -133,6 +133,54 @@
       color: var(--blue-dark);
     }
 
+    .goals-panel {
+      margin: -10px 0 20px;
+      padding: 15px 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #f7fafc;
+    }
+    .goals-heading {
+      margin: 0 0 10px;
+      color: var(--blue-dark);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .06em;
+    }
+    .goal-row {
+      display: grid;
+      grid-template-columns: 48px minmax(0,1fr);
+      gap: 10px;
+      padding: 6px 0;
+      border-top: 1px solid #e8eef2;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .goal-label { color: var(--muted); font-weight: 700; }
+    .goal-value { color: var(--ink); overflow-wrap: anywhere; white-space: pre-wrap; }
+    .trainer-memo {
+      margin: 22px 0 4px;
+      padding: 17px;
+      border: 1px solid #dce8ef;
+      border-left: 4px solid var(--blue);
+      border-radius: 12px;
+      background: #f5f9fc;
+    }
+    .trainer-memo-title {
+      margin: 0 0 9px;
+      color: var(--blue-dark);
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .trainer-memo-content {
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .trainer-memo-empty { color: var(--muted); }
+
     .tabs {
       display: flex;
       gap: 7px;
@@ -575,6 +623,7 @@
     <h1>MY PROGRAM</h1>
 
     <div class="user-name" id="userName"></div>
+    <div id="userGoals"></div>
 
     <div class="tabs">
       <button class="tab-button active" data-tab="today" type="button">プログラム</button>
@@ -1042,12 +1091,65 @@
       data.user.name || '利用者';
 
 
+    renderUserGoals(data.goals || {});
     renderExercises(data.exercises);
+    renderTrainerMemo(data.trainerMemo || '');
 
     renderHistory();
 
   }
 
+
+
+  function renderUserGoals(goals) {
+    const container = document.getElementById('userGoals');
+    container.innerHTML = '';
+    const items = [
+      ['長期', goals.longTerm],
+      ['中期', goals.midTerm],
+      ['短期', goals.shortTerm]
+    ].filter(item => item[1] && String(item[1]).trim());
+    if (!items.length) return;
+
+    const panel = document.createElement('section');
+    panel.className = 'goals-panel';
+    const heading = document.createElement('h2');
+    heading.className = 'goals-heading';
+    heading.textContent = 'YOUR GOALS';
+    panel.appendChild(heading);
+    items.forEach(([labelText, valueText]) => {
+      const row = document.createElement('div');
+      row.className = 'goal-row';
+      const label = document.createElement('div');
+      label.className = 'goal-label';
+      label.textContent = labelText;
+      const value = document.createElement('div');
+      value.className = 'goal-value';
+      value.textContent = valueText;
+      row.append(label, value);
+      panel.appendChild(row);
+    });
+    container.appendChild(panel);
+  }
+
+  function renderTrainerMemo(memoText) {
+    const list = document.getElementById('exerciseList');
+    const panel = document.createElement('section');
+    panel.className = 'trainer-memo';
+    const title = document.createElement('h2');
+    title.className = 'trainer-memo-title';
+    title.textContent = 'トレーナーメモ';
+    const content = document.createElement('div');
+    content.className = 'trainer-memo-content';
+    if (memoText && String(memoText).trim()) {
+      content.textContent = memoText;
+    } else {
+      content.textContent = '現在、メモはありません。';
+      content.classList.add('trainer-memo-empty');
+    }
+    panel.append(title, content);
+    list.appendChild(panel);
+  }
 
   /* =====================================
      当日実施済み判定
