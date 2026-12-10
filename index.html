@@ -6,7 +6,7 @@
   <style>
     :root {
       --ink: #172b3a;
-      --muted: #718171;
+      --muted: #71818d;
       --line: #e5ebf0;
       --paper: #f4f7fa;
       --white: #ffffff;
@@ -500,6 +500,13 @@
       background:var(--ink); color:#fff; font-size:13px; font-weight:800; cursor:pointer;
     }
     .actual-save-button:disabled { background:#aab7bf; cursor:default; }
+    .actual-edit-button {
+      display:block; margin:8px 0 0 auto; padding:7px 2px; border:0;
+      background:transparent; color:var(--blue-dark); font-size:12px;
+      font-weight:700; text-decoration:underline; cursor:pointer;
+    }
+    .actual-edit-button:disabled { color:#9aa6ae; text-decoration:none; cursor:default; }
+    .actual-entry-fields[hidden] { display:none; }
     .actual-saved-note { margin-top:9px; color:var(--green); font-size:12px; font-weight:700; }
     .baseline-text { margin:0 0 10px; color:#536875; font-size:12px; line-height:1.6; }
     @media (max-width:380px) {
@@ -1158,6 +1165,11 @@
         item.status === '完了'
       );
       const alreadyDetailed = isDetailedRecordToday(exercise.id);
+      const initialValues = {
+        weight: existingToday && existingToday.actualWeight !== undefined ? existingToday.actualWeight : baseline.weight,
+        reps: existingToday && existingToday.actualReps !== undefined ? existingToday.actualReps : baseline.reps,
+        sets: existingToday && existingToday.actualSets !== undefined ? existingToday.actualSets : baseline.sets
+      };
 
       const entry = document.createElement('div');
       entry.className = 'actual-entry';
@@ -1167,13 +1179,28 @@
       entryTitle.textContent = '今日の実施内容';
       entry.appendChild(entryTitle);
 
+      const currentValues = document.createElement('p');
+      currentValues.className = 'baseline-text';
+      const valueText = (weight, reps, sets) => {
+        const parts = [];
+        if (weight !== '') parts.push(weight + 'kg');
+        if (reps !== '') parts.push(reps + '回');
+        if (sets !== '') parts.push(sets + 'セット');
+        return parts.length ? parts.join(' × ') : '基準値が未設定です';
+      };
+      currentValues.textContent = alreadyDetailed
+        ? '実施記録：' + valueText(initialValues.weight, initialValues.reps, initialValues.sets)
+        : '実施予定：' + valueText(initialValues.weight, initialValues.reps, initialValues.sets);
+      entry.appendChild(currentValues);
+
       const fields = document.createElement('div');
       fields.className = 'actual-entry-fields';
+      fields.hidden = true;
 
       const inputSpecs = [
-        { key: 'weight', label: '重量', unit: 'kg', value: existingToday && existingToday.actualWeight !== undefined ? existingToday.actualWeight : baseline.weight, step: '0.1' },
-        { key: 'reps', label: '回数', unit: '回', value: existingToday && existingToday.actualReps !== undefined ? existingToday.actualReps : baseline.reps, step: '1' },
-        { key: 'sets', label: 'セット数', unit: 'セット', value: existingToday && existingToday.actualSets !== undefined ? existingToday.actualSets : baseline.sets, step: '1' }
+        { key: 'weight', label: '重量', unit: 'kg', value: initialValues.weight, step: '0.1' },
+        { key: 'reps', label: '回数', unit: '回', value: initialValues.reps, step: '1' },
+        { key: 'sets', label: 'セット数', unit: 'セット', value: initialValues.sets, step: '1' }
       ];
 
       const inputs = {};
@@ -1199,14 +1226,24 @@
         fields.appendChild(field);
         inputs[spec.key] = input;
       });
-
       entry.appendChild(fields);
+
+      const editButton = document.createElement('button');
+      editButton.type = 'button';
+      editButton.className = 'actual-edit-button';
+      editButton.textContent = '数値を変更する';
+      editButton.disabled = alreadyDetailed;
+      editButton.addEventListener('click', function() {
+        fields.hidden = !fields.hidden;
+        editButton.textContent = fields.hidden ? '数値を変更する' : '変更を閉じる';
+      });
+      entry.appendChild(editButton);
 
       const saveButton = document.createElement('button');
       saveButton.type = 'button';
       saveButton.className = 'actual-save-button';
       saveButton.dataset.exerciseId = exercise.id;
-      saveButton.textContent = alreadyDetailed ? '本日の実施内容を記録済み' : '実施内容を記録する';
+      saveButton.textContent = alreadyDetailed ? '本日の実施内容を記録済み' : '基準値のまま記録する';
       saveButton.disabled = alreadyDetailed;
 
       if (alreadyDetailed) {
@@ -1221,6 +1258,10 @@
         entry.appendChild(note);
       }
 
+      fields.addEventListener('input', function() {
+        saveButton.textContent = '変更した内容で記録する';
+      });
+
       saveButton.addEventListener('click', function() {
         if (waiting) return;
 
@@ -1231,7 +1272,9 @@
         };
 
         if (!actual.actualWeight || !actual.actualReps || !actual.actualSets) {
-          alert('重量・回数・セット数を入力してください。');
+          alert('重量・回数・セット数を入力してください。基準値がない項目は入力が必要です。');
+          fields.hidden = false;
+          editButton.textContent = '変更を閉じる';
           return;
         }
 
@@ -1248,6 +1291,7 @@
         }
 
         saveButton.disabled = true;
+        editButton.disabled = true;
         pendingExerciseId = exercise.id;
 
         sendToServer({
