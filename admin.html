@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WIT ADMIN</title>
+
+<script
+  src="https://accounts.google.com/gsi/client"
+  async
+  defer
+  onload="initializeGoogleLogin()">
+</script>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, "Noto Sans JP", sans-serif;
+  background: #f4f6f8;
+  color: #263746;
+}
+
+header {
+  background: #fff;
+  padding: 22px max(calc((100% - 1000px) / 2), 24px);
+  border-bottom: 1px solid #e5e9ed;
+}
+
+.logo {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: #929ba3;
+  letter-spacing: 2px;
+  margin-top: 4px;
+}
+
+main {
+  max-width: 1000px;
+  margin: 45px auto;
+  padding: 0 20px;
+}
+
+.card {
+  background: #fff;
+  padding: 30px;
+  border-radius: 14px;
+  margin-bottom: 25px;
+  box-shadow: 0 3px 18px rgba(0,0,0,.035);
+}
+
+h1 {
+  margin: 0 0 25px;
+  font-size: 24px;
+}
+
+h2 {
+  font-size: 19px;
+  margin-top: 0;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dce2e6;
+  border-radius: 7px;
+  margin: 8px 0 18px;
+  font-size: 14px;
+}
+
+button {
+  border: none;
+  border-radius: 7px;
+  padding: 12px 18px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.primary {
+  background: #263746;
+  color: #fff;
+}
+
+.secondary {
+  background: #e9eef2;
+  color: #263746;
+}
+
+.stop {
+  background: #fcebea;
+  color: #b23b32;
+}
+
+.activate {
+  background: #e4f4e8;
+  color: #24743b;
+}
+
+#adminArea {
+  display: none;
+}
+
+#loginArea {
+  text-align: center;
+}
+
+#googleButton {
+  display: flex;
+  justify-content: center;
+  margin: 25px 0;
+}
+
+#status {
+  color: #87939b;
+  line-height: 1.6;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th, td {
+  text-align: left;
+  padding: 13px 10px;
+  border-bottom: 1px solid #e9edf0;
+  white-space: nowrap;
+}
+
+th {
+  color: #82909a;
+  font-weight: normal;
+}
+
+.badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.active {
+  background: #e4f4e8;
+  color: #24743b;
+}
+
+.inactive {
+  background: #fcebea;
+  color: #b23b32;
+}
+
+#message {
+  margin-top: 15px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.error {
+  color: #c0392b;
+}
+
+.success {
+  color: #24743b;
+}
+
+@media(max-width:600px) {
+
+  .card {
+    padding: 22px 16px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">WIT.</div>
+  <div class="subtitle">ADMIN MANAGEMENT SYSTEM</div>
+</header>
+
+
+<main>
+
+<section class="card" id="loginArea">
+
+  <h1>WIT ADMIN</h1>
+
+  <p>管理者アカウントでログインしてください。</p>
+
+  <div id="googleButton"></div>
+
+  <p id="status">Google認証をお待ちしています。</p>
+
+</section>
+
+
+<section id="adminArea">
+
+  <div class="card">
+
+    <h1>ADMIN DASHBOARD</h1>
+
+    <p id="adminEmail"></p>
+
+    <button class="secondary" onclick="loadUsers()">
+      利用者一覧を更新
+    </button>
+
+  </div>
+
+
+  <div class="card">
+
+    <h2>新規利用者登録</h2>
+
+    <label>Googleアカウント（メールアドレス）</label>
+
+    <input
+      id="newEmail"
+      type="email"
+      placeholder="example@gmail.com">
+
+    <label>プログラムファイルID</label>
+
+    <input
+      id="newProgramFileId"
+      type="text"
+      placeholder="GoogleスプレッドシートのID">
+
+    <button class="primary" onclick="addUser()">
+      利用者を登録
+    </button>
+
+    <div id="message"></div>
+
+  </div>
+
+
+  <div class="card">
+
+    <h2>利用者一覧</h2>
+
+    <div class="table-wrap">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>利用者ID</th>
+            <th>メールアドレス</th>
+            <th>利用状態</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+
+        <tbody id="userTable"></tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</section>
+
+</main>
+
+
+<iframe
+  name="apiFrame"
+  id="apiFrame"
+  style="display:none">
+</iframe>
+
+
+<form
+  id="apiForm"
+  method="POST"
+  target="apiFrame"
+  action="https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec">
+
+  <input
+    type="hidden"
+    name="payload"
+    id="payload">
+
+</form>
+
+
+<script>
+
+const GOOGLE_CLIENT_ID =
+  '940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googleusercontent.com';
+
+let idToken = null;
+let waiting = false;
+let pendingRequestId = null;
+let currentAction = null;
+
+
+/**
+ * Googleログイン
+ */
+function initializeGoogleLogin() {
+
+  if (!window.google || !google.accounts) {
+    document.getElementById('status').textContent =
+      'Googleログインを読み込めませんでした。';
+    return;
+  }
+
+  google.accounts.id.initialize({
+
+    client_id: GOOGLE_CLIENT_ID,
+
+    callback: handleCredentialResponse
+
+  });
+
+  google.accounts.id.renderButton(
+
+    document.getElementById('googleButton'),
+
+    {
+      theme: 'outline',
+      size: 'large',
+      width: 300,
+      text: 'signin_with',
+      locale: 'ja'
+    }
+
+  );
+
+}
+
+
+/**
+ * ログイン成功
+ */
+function handleCredentialResponse(response) {
+
+  idToken = response.credential;
+
+  setMessage('status', '管理者権限を確認しています。', '');
+
+  sendRequest({
+    action: 'adminGetUsers',
+    idToken: idToken
+  });
+
+}
+
+
+/**
+ * API送信
+ */
+function sendRequest(data) {
+
+  if (waiting) {
+    alert('処理中です。少しお待ちください。');
+    return;
+  }
+
+  waiting = true;
+
+  pendingRequestId = crypto.randomUUID();
+
+  currentAction = data.action;
+
+  data.requestId = pendingRequestId;
+
+  document.getElementById('payload').value =
+    JSON.stringify(data);
+
+  document.getElementById('apiForm').submit();
+
+  setTimeout(() => {
+
+    if (waiting) {
+
+      waiting = false;
+      pendingRequestId = null;
+
+      setMessage(
+        'message',
+        'サーバーから応答がありません。',
+        'error'
+      );
+
+    }
+
+  }, 30000);
+
+}
+
+
+/**
+ * API応答
+ */
+window.addEventListener('message', function(event) {
+
+  const allowedOrigin =
+    event.origin === 'https://script.google.com' ||
+    event.origin.endsWith('.googleusercontent.com');
+
+  if (!allowedOrigin) return;
+
+  const data = event.data;
+
+  if (!data || typeof data !== 'object') return;
+
+  if (!waiting) return;
+
+  if (data.requestId !== pendingRequestId) return;
+
+  waiting = false;
+
+  pendingRequestId = null;
+
+  if (!data.success) {
+
+    if (currentAction === 'adminGetUsers') {
+
+      setMessage(
+        'status',
+        data.message,
+        'error'
+      );
+
+    } else {
+
+      setMessage(
+        'message',
+        data.message,
+        'error'
+      );
+
+    }
+
+    return;
+  }
+
+  if (currentAction === 'adminGetUsers') {
+
+    document.getElementById('loginArea').style.display =
+      'none';
+
+    document.getElementById('adminArea').style.display =
+      'block';
+
+    document.getElementById('adminEmail').textContent =
+      '管理者：' + 'wit.kirinoha@gmail.com';
+
+    renderUsers(data.users || []);
+
+  }
+
+  if (currentAction === 'adminAddUser') {
+
+    setMessage(
+      'message',
+      '利用者を登録しました。利用者ID：' + data.userId,
+      'success'
+    );
+
+    document.getElementById('newEmail').value = '';
+    document.getElementById('newProgramFileId').value = '';
+
+    loadUsers();
+
+  }
+
+  if (currentAction === 'adminSetStatus') {
+
+    setMessage(
+      'message',
+      data.message,
+      'success'
+    );
+
+    loadUsers();
+
+  }
+
+});
+
+
+/**
+ * 利用者一覧取得
+ */
+function loadUsers() {
+
+  sendRequest({
+
+    action: 'adminGetUsers',
+
+    idToken: idToken
+
+  });
+
+}
+
+
+/**
+ * 新規利用者登録
+ */
+function addUser() {
+
+  const email =
+    document.getElementById('newEmail').value.trim();
+
+  const programFileId =
+    document.getElementById('newProgramFileId').value.trim();
+
+  if (!email || !programFileId) {
+
+    setMessage(
+      'message',
+      'メールアドレスとプログラムファイルIDを入力してください。',
+      'error'
+    );
+
+    return;
+  }
+
+  if (!confirm(
+    'この内容で新しい利用者を登録しますか？'
+  )) {
+    return;
+  }
+
+  sendRequest({
+
+    action: 'adminAddUser',
+
+    idToken: idToken,
+
+    email: email,
+
+    programFileId: programFileId
+
+  });
+
+}
+
+
+/**
+ * 利用状態変更
+ */
+function changeStatus(userId, status) {
+
+  const message =
+    status === '停止'
+      ? 'この利用者を停止しますか？'
+      : 'この利用者の利用を再開しますか？';
+
+  if (!confirm(message)) {
+    return;
+  }
+
+  sendRequest({
+
+    action: 'adminSetStatus',
+
+    idToken: idToken,
+
+    userId: userId,
+
+    status: status
+
+  });
+
+}
+
+
+/**
+ * 利用者一覧表示
+ */
+function renderUsers(users) {
+
+  const table =
+    document.getElementById('userTable');
+
+  table.innerHTML = '';
+
+  if (!users.length) {
+
+    table.innerHTML =
+      '<tr><td colspan="4">登録利用者はいません。</td></tr>';
+
+    return;
+  }
+
+  users.forEach(user => {
+
+    const tr = document.createElement('tr');
+
+    const id = document.createElement('td');
+    id.textContent = user.userId;
+
+    const email = document.createElement('td');
+    email.textContent = user.email;
+
+    const status = document.createElement('td');
+
+    const badge = document.createElement('span');
+
+    badge.className =
+      user.status === '有効'
+        ? 'badge active'
+        : 'badge inactive';
+
+    badge.textContent = user.status;
+
+    status.appendChild(badge);
+
+    const action = document.createElement('td');
+
+    const button = document.createElement('button');
+
+    if (user.status === '有効') {
+
+      button.className = 'stop';
+      button.textContent = '利用停止';
+
+      button.onclick = () =>
+        changeStatus(user.userId, '停止');
+
+    } else {
+
+      button.className = 'activate';
+      button.textContent = '利用再開';
+
+      button.onclick = () =>
+        changeStatus(user.userId, '有効');
+
+    }
+
+    action.appendChild(button);
+
+    tr.appendChild(id);
+    tr.appendChild(email);
+    tr.appendChild(status);
+    tr.appendChild(action);
+
+    table.appendChild(tr);
+
+  });
+
+}
+
+
+/**
+ * メッセージ表示
+ */
+function setMessage(elementId, message, type) {
+
+  const element =
+    document.getElementById(elementId);
+
+  element.textContent = message;
+
+  element.className = type;
+
+}
+
+</script>
+
+</body>
+</html>
