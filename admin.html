@@ -188,7 +188,7 @@ const GOOGLE_CLIENT_ID='940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googl
 // 本番WebアプリURL
 const WEB_APP_URL='https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec';
 const ADMIN_EMAIL='wit.kirinoha@gmail.com';
-let idToken=null,waiting=false,pendingRequestId=null,currentAction=null,currentUserId=null,currentRows=[],usersCache=[],currentQrUrl="",requestTimer=null;
+let idToken=null,waiting=false,pendingRequestId=null,currentAction=null,currentUserId=null,currentSheetName=null,currentRows=[],usersCache=[],currentQrUrl="",requestTimer=null;
 document.addEventListener('input',e=>{if(['longTermGoal','midTermGoal','shortTermGoal','trainerMemoInput'].includes(e.target.id))markDirty();});
 
 function initializeGoogleLogin(){
@@ -261,11 +261,12 @@ window.addEventListener('message',event=>{
   }else if(currentAction==='adminGetProgram'){
     currentRows=(data.rows||[]).map(r=>({...r}));
     currentUserId=data.userId;
+    currentSheetName=data.sheetName||null;
     document.getElementById("longTermGoal").value=(data.goals&&data.goals.longTerm)||"";
     document.getElementById("midTermGoal").value=(data.goals&&data.goals.midTerm)||"";
     document.getElementById("shortTermGoal").value=(data.goals&&data.goals.shortTerm)||"";
     document.getElementById("trainerMemoInput").value=data.trainerMemo||"";
-    document.getElementById('selectedUser').textContent=(data.userName||data.userId)+' / '+data.email;
+    document.getElementById('selectedUser').textContent=(data.userName||data.userId)+' / '+data.email+' / '+(data.sheetName||'日付シート');
     renderProgramEditor(currentRows);
     document.getElementById('editorArea').style.display='block';
     document.getElementById('dirtyState').textContent='未編集';document.getElementById('dirtyState').classList.remove('dirty');
@@ -273,7 +274,7 @@ window.addEventListener('message',event=>{
     setMessage('editorMessage','','');
   }else if(currentAction==='adminSaveProgram'){
     setMessage('editorMessage',data.message,'success');
-    sendRequest({action:'adminGetProgram',idToken:idToken,userId:currentUserId});
+    sendRequest({action:'adminGetProgram',idToken:idToken,userId:currentUserId,sheetName:currentSheetName});
   }
 });
 
@@ -418,12 +419,12 @@ function saveProgram(){
   const rows=currentRows.filter(r=>!r.isNew||(!r.deleted&&String(r.name||'').trim())).map(r=>({...r}));
   const goals={longTerm:document.getElementById('longTermGoal').value,midTerm:document.getElementById('midTermGoal').value,shortTerm:document.getElementById('shortTermGoal').value};
   if(!confirm('目標・プログラム・トレーナーメモの変更を保存しますか？'))return;
-  sendRequest({action:'adminSaveProgram',idToken:idToken,userId:currentUserId,rows:rows,goals:goals,trainerMemo:document.getElementById('trainerMemoInput').value});
+  sendRequest({action:'adminSaveProgram',idToken:idToken,userId:currentUserId,sheetName:currentSheetName,rows:rows,goals:goals,trainerMemo:document.getElementById('trainerMemoInput').value});
 }
 
 function closeEditor(){
   document.getElementById('editorArea').style.display='none';
-  currentUserId=null;currentRows=[];
+  currentUserId=null;currentSheetName=null;currentRows=[];
 }
 
 function setMessage(id,message,type){
