@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WIT ADMIN</title>
-<script src="https://accounts.google.com/gsi/client" async defer onload="initializeGoogleLogin()"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{--navy:#183247;--blue:#159bd2;--blue-dark:#0878ad;--ink:#203443;--muted:#788994;--line:#e4ebef;--paper:#f3f7f9;--white:#fff;--green:#23845d;--red:#b94a43;--shadow:0 10px 30px rgba(27,55,73,.06)}
@@ -207,10 +207,19 @@ const ADMIN_EMAIL='wit.kirinoha@gmail.com';
 let idToken=null,waiting=false,pendingRequestId=null,currentAction=null,currentUserId=null,currentSheetName=null,currentRows=[],usersCache=[],currentQrUrl="",requestTimer=null;
 document.addEventListener('input',e=>{if(['longTermGoal','midTermGoal','shortTermGoal','trainerMemoInput'].includes(e.target.id))markDirty();});
 
-function initializeGoogleLogin(){
-  if(!window.google||!google.accounts){document.getElementById('status').textContent='Googleログインを読み込めませんでした。ページを再読み込みしてください。';return;}
-  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleCredentialResponse});
-  google.accounts.id.renderButton(document.getElementById('googleButton'),{theme:'outline',size:'large',width:300,text:'signin_with',locale:'ja'});
+let googleLoginInitialized=false;
+function initializeGoogleLogin(retryCount=0){
+  if(googleLoginInitialized)return;
+  if(!window.google||!google.accounts||!google.accounts.id){
+    if(retryCount<30){setTimeout(()=>initializeGoogleLogin(retryCount+1),300);return;}
+    document.getElementById('status').textContent='Googleログインを読み込めませんでした。ページを再読み込みしてください。';
+    return;
+  }
+  const button=document.getElementById('googleButton');
+  if(!button){document.getElementById('status').textContent='ログインボタンの表示領域が見つかりません。';return;}
+  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleCredentialResponse,auto_select:false,cancel_on_tap_outside:true});
+  google.accounts.id.renderButton(button,{theme:'outline',size:'large',width:300,text:'signin_with',locale:'ja'});
+  googleLoginInitialized=true;
 }
 
 // 利用者画面で管理者としてGoogle認証済みの場合、IDトークンを受け取り再ログインを省略する。
@@ -481,3 +490,25 @@ function saveProgram(){
   const goals={longTerm:document.getElementById('longTermGoal').value,midTerm:document.getElementById('midTermGoal').value,shortTerm:document.getElementById('shortTermGoal').value};
   if(!confirm('目標・プログラム・トレーナーメモの変更を保存しますか？'))return;
   sendRequest({action:'adminSaveProgram',idToken:idToken,userId:currentUserId,sheetName:currentSheetName,rows:rows,goals:goals,trainerMemo:document.getElementById('trainerMemoInput').value});
+}
+
+function closeEditor(){
+  document.getElementById('editorArea').style.display='none';
+  currentUserId=null;currentSheetName=null;currentRows=[];
+}
+
+function setMessage(id,message,type){
+  const element=document.getElementById(id);
+  if(!element)return;
+  element.textContent=message;
+  element.className=type||'';
+}
+
+const receivedAdminToken=consumeAdminTokenFromHash();
+if(!receivedAdminToken){
+  // 直接admin.htmlを開いた場合や再読み込み時も、Googleログインボタンを必ず表示する。
+  initializeGoogleLogin();
+}
+</script>
+</body>
+</html>
