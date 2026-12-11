@@ -67,6 +67,12 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
 @media(max-width:700px){.qr-layout{grid-template-columns:1fr}.admin-tabs{display:grid;grid-template-columns:1fr 1fr}.admin-tab{padding:10px 8px;font-size:12px}}
 @media(max-width:850px){.dashboard-grid{grid-template-columns:1fr}.dashboard-hero{align-items:flex-start;flex-direction:column}}
 @media(max-width:600px){header{padding:13px 16px}.header-inner{gap:10px}.logo-mark{width:46px;height:46px}.brand-name{font-size:20px}.header-tag{font-size:9px;padding:6px 8px}main{margin:20px auto 42px;padding:0 12px}.card{padding:20px 16px;border-radius:14px}.dashboard-hero{padding:22px 19px}.dashboard-hero h1{font-size:20px}#loginArea{margin:35px auto;padding:30px 18px}.form-grid{grid-template-columns:1fr}.section-heading{margin-bottom:16px}}
+
+/* Overview-first admin redesign */
+.directory-tools{display:grid;grid-template-columns:minmax(220px,1fr) 190px auto;gap:10px;align-items:center;margin:18px 0 14px}.directory-tools input,.directory-tools select{margin:0}.directory-count{font-size:12px;color:var(--muted);text-align:right}.user-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.user-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff}.user-card-main{min-width:0}.user-card-id{font-weight:850;color:var(--navy);font-size:14px}.user-card-email{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin-top:4px}.user-card-meta{display:flex;align-items:center;gap:8px;margin-top:9px}.user-card-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.user-card-actions button{padding:9px 11px}.editor-shell{padding:24px}.editor-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}.editor-top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dirty-state{font-size:11px;color:var(--muted);padding:7px 9px;background:#f2f5f7;border-radius:99px}.dirty-state.dirty{color:#9a5b08;background:#fff4dc}.editor-jump{position:sticky;top:0;z-index:5;display:flex;gap:7px;flex-wrap:wrap;padding:10px 0;margin:14px 0 4px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}.editor-jump a{text-decoration:none;color:#31536a;background:#edf3f6;padding:8px 13px;border-radius:99px;font-size:12px;font-weight:750}.editor-section{padding:20px 0;border-bottom:1px solid var(--line);scroll-margin-top:65px}.editor-section:last-of-type{border-bottom:0}.editor-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.editor-section-heading h3{font-size:17px;margin:0}.section-hint{font-size:11px;color:var(--muted)}.goal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.goal-grid label{margin:0}.goal-grid textarea{min-height:100px}.program-table-head,.exercise-row{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(110px,.8fr) minmax(130px,1fr) minmax(160px,1.2fr) 74px;gap:9px;align-items:start}.program-table-head{padding:8px 10px;background:#f5f8fa;color:#758792;font-size:10px;font-weight:800;border-radius:8px 8px 0 0}.exercise-row{padding:10px;border:1px solid var(--line);border-top:0;background:#fff}.exercise-row:last-child{border-radius:0 0 9px 9px}.exercise-row input,.exercise-row textarea{margin:0;padding:9px 10px;font-size:13px;min-height:39px}.exercise-row textarea{min-height:60px}.exercise-row .row-tools{display:flex;gap:7px;align-items:center;min-width:0}.exercise-row .row-title{font-size:12px;font-weight:800;line-height:1.5;cursor:grab}.exercise-row .row-title:before{content:'☰ ';color:var(--blue-dark)}.exercise-row .row-tools button{padding:8px 9px;font-size:11px}.exercise-row .form-grid{display:contents}.exercise-row .form-grid>div{min-width:0}.exercise-row .form-grid label{display:none}.exercise-row.dragging{opacity:.45}.deleted-row{opacity:.5;background:#f7f7f7}.memo-large{min-height:110px}.editor-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:18px}.empty-state{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px;font-size:13px}
+@media(max-width:900px){.user-cards{grid-template-columns:1fr}.goal-grid{grid-template-columns:1fr}.program-table-head{display:none}.exercise-row{grid-template-columns:1fr 1fr;gap:8px;padding:12px}.exercise-row .row-tools{grid-column:1/-1;justify-content:space-between}.exercise-row .form-grid>div:last-child{grid-column:1/-1}.editor-top{flex-direction:column}.editor-top-actions{width:100%}}
+@media(max-width:600px){.directory-tools{grid-template-columns:1fr 1fr}.directory-tools input{grid-column:1/-1}.directory-count{grid-column:1/-1;text-align:left}.editor-shell{padding:18px 14px}.exercise-row{grid-template-columns:1fr}.exercise-row .form-grid>div:last-child{grid-column:auto}.editor-bottom{align-items:flex-start;flex-direction:column}.editor-jump{top:0}}
+
 </style>
 </head>
 <body>
@@ -119,12 +125,12 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
       <div class="section-heading">
         <div><div class="section-kicker">MEMBER DIRECTORY</div><h2>利用者一覧</h2><p class="section-description">登録済み利用者の状態確認、プログラム編集、利用停止・再開を行います。</p></div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>利用者ID</th><th>メールアドレス</th><th>利用状態</th><th>プログラム</th><th>操作</th></tr></thead>
-          <tbody id="userTable"></tbody>
-        </table>
+      <div class="directory-tools">
+        <input id="userSearch" type="search" placeholder="利用者ID・メールアドレスで検索" oninput="filterUsers()" aria-label="利用者検索">
+        <select id="userStatusFilter" onchange="filterUsers()" aria-label="利用状態で絞り込み"><option value="all">すべての利用者</option><option value="有効">有効のみ</option><option value="停止">停止中のみ</option></select>
+        <div class="directory-count" id="directoryCount"></div>
       </div>
+      <div id="userCards" class="user-cards"></div>
     </section>
   </div>
   </div><!-- /membersTab -->
@@ -144,32 +150,43 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
   </section>
 </section>
 
-<section class="card" id="editorArea">
-  <div class="section-heading">
-    <div><div class="section-kicker">PROGRAM BUILDER</div><h2>プログラム編集</h2><p class="section-description">種目ごとのカテゴリー・処方内容・指導ポイントを設定します。</p></div>
-    <button class="secondary" onclick="closeEditor()">閉じる</button>
+<section class="card editor-shell" id="editorArea">
+  <div class="editor-top">
+    <div><div class="section-kicker">PROGRAM BUILDER</div><h2>利用者プログラム編集</h2><p id="selectedUser" class="section-description"></p></div>
+    <div class="editor-top-actions"><span id="dirtyState" class="dirty-state">未編集</span><button class="secondary" type="button" onclick="closeEditor()">一覧へ戻る</button><button class="primary" type="button" onclick="saveProgram()">変更を保存</button></div>
   </div>
-  <p id="selectedUser" class="small-note"></p>
-  <p class="small-note">種目は自由に追加・削除できます。左側のハンドルをドラッグして表示順を変更できます。既存の実施履歴を守るため、種目の行番号は内部で維持します。</p>
-  <div class="actions"><button class="secondary" type="button" onclick="addExercise()">＋ 種目を追加</button></div>
-  <div id="programEditor"></div>
-  <label for="trainerMemoInput">トレーナーメモ</label><textarea id="trainerMemoInput" placeholder="トレーナーメモ"></textarea>
-  <div class="actions">
-    <button class="primary" onclick="saveProgram()">変更内容を保存</button>
-    <button class="secondary" onclick="closeEditor()">編集を終了</button>
-  </div>
+  <nav class="editor-jump" aria-label="編集項目へ移動"><a href="#goalsSection">目標設定</a><a href="#exercisesSection">プログラム <span id="exerciseCount">0</span></a><a href="#memoSection">トレーナーメモ</a></nav>
+  <section id="goalsSection" class="editor-section">
+    <div class="editor-section-heading"><div><div class="section-kicker">01 / GOALS</div><h3>目標設定</h3></div><span class="section-hint">カルテ C6〜C8 に保存</span></div>
+    <div class="goal-grid">
+      <label>長期目標<textarea id="longTermGoal" placeholder="長期的に目指す状態"></textarea></label>
+      <label>中期目標<textarea id="midTermGoal" placeholder="中期的に達成したい目標"></textarea></label>
+      <label>短期目標<textarea id="shortTermGoal" placeholder="直近の具体的な目標"></textarea></label>
+    </div>
+  </section>
+  <section id="exercisesSection" class="editor-section">
+    <div class="editor-section-heading"><div><div class="section-kicker">02 / PROGRAM</div><h3>トレーニングプログラム</h3><p class="section-hint">並び替え・追加・削除・内容の修正を同じ画面で行えます。</p></div><button class="secondary" type="button" onclick="addExercise()">＋ 種目を追加</button></div>
+    <div class="program-table-head"><span>順序・種目</span><span>カテゴリー</span><span>処方</span><span>指導内容・備考</span><span>操作</span></div>
+    <div id="programEditor"></div>
+  </section>
+  <section id="memoSection" class="editor-section">
+    <div class="editor-section-heading"><div><div class="section-kicker">03 / COACH NOTE</div><h3>トレーナーメモ</h3></div></div>
+    <textarea id="trainerMemoInput" class="memo-large" placeholder="評価・注意点・次回の確認事項など"></textarea>
+  </section>
+  <div class="editor-bottom"><span class="section-hint">変更内容は保存するまで反映されません。</span><button class="primary" type="button" onclick="saveProgram()">変更内容を保存</button></div>
   <div id="editorMessage" aria-live="polite"></div>
 </section>
 </main>
 
 <iframe name="apiFrame" id="apiFrame" style="display:none"></iframe>
-<form id="apiForm" method="POST" target="apiFrame" action="https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec">
+<form id="apiForm" method="POST" target="apiFrame" action="PASTE_TEST_WEB_APP_URL_HERE">
 <input type="hidden" name="payload" id="payload">
 </form>
 
 <script>
 const GOOGLE_CLIENT_ID='940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googleusercontent.com';
 let idToken=null,waiting=false,pendingRequestId=null,currentAction=null,currentUserId=null,currentRows=[],usersCache=[],currentQrUrl="";
+document.addEventListener('input',e=>{if(['longTermGoal','midTermGoal','shortTermGoal','trainerMemoInput'].includes(e.target.id))markDirty();});
 
 function initializeGoogleLogin(){
   if(!window.google||!google.accounts){document.getElementById('status').textContent='Googleログインを読み込めませんでした。';return;}
@@ -231,10 +248,14 @@ window.addEventListener('message',event=>{
   }else if(currentAction==='adminGetProgram'){
     currentRows=(data.rows||[]).map(r=>({...r}));
     currentUserId=data.userId;
+    document.getElementById("longTermGoal").value=(data.goals&&data.goals.longTerm)||"";
+    document.getElementById("midTermGoal").value=(data.goals&&data.goals.midTerm)||"";
+    document.getElementById("shortTermGoal").value=(data.goals&&data.goals.shortTerm)||"";
     document.getElementById("trainerMemoInput").value=data.trainerMemo||"";
     document.getElementById('selectedUser').textContent=(data.userName||data.userId)+' / '+data.email;
     renderProgramEditor(currentRows);
     document.getElementById('editorArea').style.display='block';
+    document.getElementById('dirtyState').textContent='未編集';document.getElementById('dirtyState').classList.remove('dirty');
     document.getElementById('editorArea').scrollIntoView({behavior:'smooth'});
     setMessage('editorMessage','','');
   }else if(currentAction==='adminSaveProgram'){
@@ -331,56 +352,62 @@ function openProgram(userId){
 }
 
 function renderUsers(users){
-  const table=document.getElementById('userTable');
-  table.innerHTML='';
-  if(!users.length){table.innerHTML='<tr><td colspan="5">登録利用者はいません。</td></tr>';return;}
-  users.forEach(user=>{
-    const tr=document.createElement('tr');
-    const id=document.createElement('td');id.textContent=user.userId;
-    const email=document.createElement('td');email.textContent=user.email;
-    const status=document.createElement('td');
-    const badge=document.createElement('span');
-    badge.className='badge '+(user.status==='有効'?'active':'inactive');
-    badge.textContent=user.status;status.appendChild(badge);
-    const program=document.createElement('td');
-    const edit=document.createElement('button');edit.className='secondary';edit.textContent='編集';edit.onclick=()=>openProgram(user.userId);program.appendChild(edit);
-    const action=document.createElement('td');
-    const button=document.createElement('button');
-    if(user.status==='有効'){button.className='stop';button.textContent='利用停止';button.onclick=()=>changeStatus(user.userId,'停止');}
-    else{button.className='activate';button.textContent='利用再開';button.onclick=()=>changeStatus(user.userId,'有効');}
-    action.appendChild(button);
-    tr.append(id,email,status,program,action);table.appendChild(tr);
+  usersCache=users||[];
+  filterUsers();
+}
+function filterUsers(){
+  const q=(document.getElementById('userSearch')?.value||'').trim().toLowerCase();
+  const status=document.getElementById('userStatusFilter')?.value||'all';
+  const filtered=usersCache.filter(u=>(status==='all'||u.status===status)&&(!q||String(u.userId).toLowerCase().includes(q)||String(u.email).toLowerCase().includes(q)));
+  const wrap=document.getElementById('userCards');wrap.innerHTML='';
+  document.getElementById('directoryCount').textContent=filtered.length+' / '+usersCache.length+' 名';
+  if(!filtered.length){wrap.innerHTML='<div class="empty-state">該当する利用者はいません。</div>';return;}
+  filtered.forEach(user=>{
+    const card=document.createElement('article');card.className='user-card';
+    const main=document.createElement('div');main.className='user-card-main';
+    const id=document.createElement('div');id.className='user-card-id';id.textContent=user.userId;
+    const email=document.createElement('div');email.className='user-card-email';email.textContent=user.email;
+    const meta=document.createElement('div');meta.className='user-card-meta';
+    const badge=document.createElement('span');badge.className='badge '+(user.status==='有効'?'active':'inactive');badge.textContent=user.status;meta.appendChild(badge);
+    main.append(id,email,meta);
+    const actions=document.createElement('div');actions.className='user-card-actions';
+    const edit=document.createElement('button');edit.className='primary';edit.type='button';edit.textContent='プログラム編集';edit.onclick=()=>openProgram(user.userId);actions.appendChild(edit);
+    const toggle=document.createElement('button');toggle.className=user.status==='有効'?'stop':'activate';toggle.type='button';toggle.textContent=user.status==='有効'?'利用停止':'利用再開';toggle.onclick=()=>changeStatus(user.userId,user.status==='有効'?'停止':'有効');actions.appendChild(toggle);
+    card.append(main,actions);wrap.appendChild(card);
   });
 }
 
+function markDirty(){const el=document.getElementById('dirtyState');if(el){el.textContent='未保存の変更あり';el.classList.add('dirty');}}
 function renderProgramEditor(rows){
-  const container=document.getElementById('programEditor'); container.innerHTML='';
+  const container=document.getElementById('programEditor');container.innerHTML='';
+  document.getElementById('exerciseCount').textContent=rows.filter(r=>!r.deleted).length+'種目';
   rows.forEach((row,index)=>{
-    const block=document.createElement('div'); block.className='exercise-row'+(row.deleted?' deleted-row':''); block.draggable=true; block.dataset.index=index;
+    const block=document.createElement('div');block.className='exercise-row'+(row.deleted?' deleted-row':'');block.draggable=true;block.dataset.index=index;
     block.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',String(index));block.classList.add('dragging');});
     block.addEventListener('dragend',()=>block.classList.remove('dragging'));
     block.addEventListener('dragover',e=>e.preventDefault());
-    block.addEventListener('drop',e=>{e.preventDefault();const from=Number(e.dataTransfer.getData('text/plain'));const to=Number(block.dataset.index);if(from===to||!Number.isInteger(from))return;const moved=currentRows.splice(from,1)[0];currentRows.splice(to,0,moved);renderProgramEditor(currentRows);});
+    block.addEventListener('drop',e=>{e.preventDefault();const from=Number(e.dataTransfer.getData('text/plain'));const to=Number(block.dataset.index);if(from===to||!Number.isInteger(from))return;const moved=currentRows.splice(from,1)[0];currentRows.splice(to,0,moved);renderProgramEditor(currentRows);markDirty();});
     const tools=document.createElement('div');tools.className='row-tools';
-    const title=document.createElement('div');title.className='row-title';title.textContent='☰ 種目 '+(index+1)+(row.rowNumber?'（行 '+row.rowNumber+'）':'（新規）');
-    const del=document.createElement('button');del.className='stop';del.type='button';del.textContent=row.deleted?'削除取消':'削除';del.onclick=()=>{row.deleted=!row.deleted;renderProgramEditor(currentRows);};
-    tools.append(title,del);
+    const title=document.createElement('div');title.className='row-title';title.textContent=String(index+1).padStart(2,'0')+' '+(row.name||'新しい種目');
+    const del=document.createElement('button');del.className='stop';del.type='button';del.textContent=row.deleted?'取消':'削除';del.onclick=()=>{row.deleted=!row.deleted;renderProgramEditor(currentRows);markDirty();};tools.append(title,del);
     const grid=document.createElement('div');grid.className='form-grid';
-    [['category','カテゴリー',row.category,false],['name','種目名',row.name,false],['prescription','回数・セット数など',row.prescription,false],['note','指導内容・備考',row.note,true]].forEach(([key,label,value,isTextarea])=>{
+    [['category','カテゴリー',row.category,false],['name','種目名',row.name,false],['prescription','処方',row.prescription,false],['note','指導内容・備考',row.note,true]].forEach(([key,label,value,isTextarea])=>{
       const wrap=document.createElement('div');const lab=document.createElement('label');lab.textContent=label;
-      const input=isTextarea?document.createElement('textarea'):document.createElement('input');input.value=value||'';input.disabled=!!row.deleted;
-      input.addEventListener('input',()=>{row[key]=input.value;});wrap.append(lab,input);grid.appendChild(wrap);
+      const input=isTextarea?document.createElement('textarea'):document.createElement('input');input.value=value||'';input.disabled=!!row.deleted;input.setAttribute('aria-label','種目'+(index+1)+' '+label);
+      input.addEventListener('input',()=>{row[key]=input.value;title.textContent=String(index+1).padStart(2,'0')+' '+(row.name||'新しい種目');markDirty();});wrap.append(lab,input);grid.appendChild(wrap);
     });
     block.append(tools,grid);container.appendChild(block);
   });
 }
-function addExercise(){currentRows.push({isNew:true,category:'',name:'',prescription:'',note:''});renderProgramEditor(currentRows);}
+function addExercise(){currentRows.push({isNew:true,category:'',name:'',prescription:'',note:''});renderProgramEditor(currentRows);markDirty();}
 function saveProgram(){
   if(!currentUserId){setMessage('editorMessage','編集対象のプログラムが読み込まれていません。','error');return;}
   const rows=currentRows.filter(r=>!r.isNew||(!r.deleted&&String(r.name||'').trim())).map(r=>({...r}));
-  if(!confirm('この内容でプログラムを保存しますか？'))return;
-  sendRequest({action:'adminSaveProgram',idToken:idToken,userId:currentUserId,rows:rows,trainerMemo:document.getElementById('trainerMemoInput').value});
+  const goals={longTerm:document.getElementById('longTermGoal').value,midTerm:document.getElementById('midTermGoal').value,shortTerm:document.getElementById('shortTermGoal').value};
+  if(!confirm('目標・プログラム・トレーナーメモの変更を保存しますか？'))return;
+  sendRequest({action:'adminSaveProgram',idToken:idToken,userId:currentUserId,rows:rows,goals:goals,trainerMemo:document.getElementById('trainerMemoInput').value});
 }
+
 function closeEditor(){
   document.getElementById('editorArea').style.display='none';
   currentUserId=null;currentRows=[];
