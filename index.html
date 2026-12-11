@@ -668,6 +668,9 @@
 
 <script>
 
+  // 本番Apps Script WebアプリURL（管理者画面と共通）
+  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec';
+
   const expectedUserId =
     new URLSearchParams(window.location.search).get('userId');
 
@@ -898,11 +901,13 @@
     data.requestId = pendingRequestId;
 
 
+    const apiForm = document.getElementById('apiForm');
+    apiForm.action = WEB_APP_URL;
     document.getElementById('payload').value =
       JSON.stringify(data);
 
 
-    document.getElementById('apiForm').submit();
+    apiForm.submit();
 
 
     clearTimeout(requestTimer);
