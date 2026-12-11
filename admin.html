@@ -179,42 +179,55 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
 </main>
 
 <iframe name="apiFrame" id="apiFrame" style="display:none"></iframe>
-<form id="apiForm" method="POST" target="apiFrame" action="PASTE_TEST_WEB_APP_URL_HERE">
+<form id="apiForm" method="POST" target="apiFrame" action="">
 <input type="hidden" name="payload" id="payload">
 </form>
 
 <script>
 const GOOGLE_CLIENT_ID='940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googleusercontent.com';
-let idToken=null,waiting=false,pendingRequestId=null,currentAction=null,currentUserId=null,currentRows=[],usersCache=[],currentQrUrl="";
+// TESTプロジェクトのウェブアプリURLを設定。本番URLは使用しない。
+const TEST_WEB_APP_URL='PASTE_TEST_WEB_APP_URL_HERE';
+const ADMIN_EMAIL='wit.kirinoha@gmail.com';
+let idToken=null,waiting=false,pendingRequestId=null,currentAction=null,currentUserId=null,currentRows=[],usersCache=[],currentQrUrl="",requestTimer=null;
 document.addEventListener('input',e=>{if(['longTermGoal','midTermGoal','shortTermGoal','trainerMemoInput'].includes(e.target.id))markDirty();});
 
 function initializeGoogleLogin(){
-  if(!window.google||!google.accounts){document.getElementById('status').textContent='Googleログインを読み込めませんでした。';return;}
+  if(!window.google||!google.accounts){document.getElementById('status').textContent='Googleログインを読み込めませんでした。ページを再読み込みしてください。';return;}
   google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleCredentialResponse});
   google.accounts.id.renderButton(document.getElementById('googleButton'),{theme:'outline',size:'large',width:300,text:'signin_with',locale:'ja'});
 }
 
 function handleCredentialResponse(response){
+  if(!TEST_WEB_APP_URL || TEST_WEB_APP_URL.includes('PASTE_TEST')){
+    document.getElementById('status').textContent='テスト用WebアプリURLが未設定です。管理者画面HTMLの TEST_WEB_APP_URL を設定してください。';
+    return;
+  }
   idToken=response.credential;
-  document.getElementById('status').textContent='管理者権限を確認しています。';
+  document.getElementById('status').textContent='管理者権限を確認しています…';
   sendRequest({action:'adminGetUsers',idToken:idToken});
 }
 
 function sendRequest(data){
-  if(waiting){alert('別の処理を実行中です。少しお待ちください。');return;}
+  if(waiting){setMessage(currentAction==='adminGetUsers'?'status':(currentAction==='adminGetProgram'?'editorMessage':'message'),'別の処理を実行中です。しばらくお待ちください。','error');return;}
+  const form=document.getElementById('apiForm');
+  if(!TEST_WEB_APP_URL || TEST_WEB_APP_URL.includes('PASTE_TEST')){
+    setMessage(data.action==='adminGetProgram'?'editorMessage':(data.action==='adminGetUsers'?'status':'message'),'テスト用WebアプリURLが未設定です。','error');return;
+  }
+  form.action=TEST_WEB_APP_URL;
   waiting=true;
-  pendingRequestId=crypto.randomUUID();
+  pendingRequestId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(16).slice(2);
   currentAction=data.action;
   data.requestId=pendingRequestId;
   document.getElementById('payload').value=JSON.stringify(data);
-  document.getElementById('apiForm').submit();
-  setTimeout(()=>{
+  try{form.submit();}catch(err){waiting=false;pendingRequestId=null;setMessage(data.action==='adminGetUsers'?'status':'message','通信を開始できませんでした：'+err.message,'error');return;}
+  clearTimeout(requestTimer);
+  requestTimer=setTimeout(()=>{
     if(waiting){
       waiting=false;pendingRequestId=null;
-      const target=currentAction==='adminGetProgram'?'editorMessage':'message';
-      setMessage(target,'サーバーから応答がありません。','error');
+      const target=currentAction==='adminGetUsers'?'status':(currentAction==='adminGetProgram'?'editorMessage':'message');
+      setMessage(target,'サーバーからの応答がありません。テスト用URL・デプロイ権限・通信先を確認してください。','error');
     }
-  },30000);
+  },15000);
 }
 
 window.addEventListener('message',event=>{
@@ -222,7 +235,7 @@ window.addEventListener('message',event=>{
   if(!allowedOrigin)return;
   const data=event.data;
   if(!data||typeof data!=='object'||!waiting||data.requestId!==pendingRequestId)return;
-  waiting=false;pendingRequestId=null;
+  waiting=false;pendingRequestId=null;clearTimeout(requestTimer);
 
   if(!data.success){
     const target=currentAction==='adminGetUsers'?'status':(currentAction==='adminGetProgram'?'editorMessage':'message');
@@ -233,7 +246,7 @@ window.addEventListener('message',event=>{
   if(currentAction==='adminGetUsers'){
     document.getElementById('loginArea').style.display='none';
     document.getElementById('adminArea').style.display='block';
-    document.getElementById('adminEmail').textContent='管理者：wit.kirinoha@gmail.com';
+    document.getElementById('adminEmail').textContent='管理者：'+ADMIN_EMAIL;
     usersCache=data.users||[];
     renderUsers(usersCache);
     populateQrUsers(usersCache);
