@@ -213,6 +213,17 @@ function initializeGoogleLogin(){
   google.accounts.id.renderButton(document.getElementById('googleButton'),{theme:'outline',size:'large',width:300,text:'signin_with',locale:'ja'});
 }
 
+// 利用者画面で管理者としてGoogle認証済みの場合、IDトークンを受け取り再ログインを省略する。
+function consumeAdminTokenFromHash(){
+  const hash=window.location.hash || '';
+  if(!hash.startsWith('#wit_admin_token=')) return false;
+  const token=decodeURIComponent(hash.slice('#wit_admin_token='.length));
+  history.replaceState(null,document.title,window.location.pathname+window.location.search);
+  if(!token){document.getElementById('status').textContent='管理者認証情報を受け取れませんでした。';return true;}
+  handleCredentialResponse({credential:token});
+  return true;
+}
+
 function handleCredentialResponse(response){
   if(!WEB_APP_URL || WEB_APP_URL.includes('PASTE_')){
     document.getElementById('status').textContent='本番WebアプリURLが未設定です。管理者画面の接続設定を確認してください。';
@@ -465,6 +476,8 @@ function setMessage(id,message,type){
   element.textContent=message;
   element.className=type||'';
 }
+
+consumeAdminTokenFromHash();
 </script>
 </body>
 </html>
