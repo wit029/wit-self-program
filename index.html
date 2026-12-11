@@ -790,11 +790,38 @@
     );
   }
 
+  function decodeGoogleIdTokenPayload(idToken) {
+    try {
+      const part = String(idToken).split('.')[1];
+      if (!part) return null;
+      const base64 = part.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
+      return JSON.parse(decodeURIComponent(Array.from(atob(padded)).map(c =>
+        '%' + c.charCodeAt(0).toString(16).padStart(2, '0')
+      ).join('')));
+    } catch (e) {
+      return null;
+    }
+  }
+
   function handleGoogleCredential(response) {
     if (!response || !response.credential) {
       showError('Google認証情報を取得できませんでした。もう一度お試しください。');
       return;
     }
+
+    const payload = decodeGoogleIdTokenPayload(response.credential);
+    const signedInEmail = String(payload && payload.email || '').trim().toLowerCase();
+    const adminEmail = 'wit.kirinoha@gmail.com';
+
+    // 管理者は利用者ログインAPIを経由せず、IDトークンを管理画面へ引き継ぐ。
+    // 管理者権限の最終判定は管理画面から呼ぶ adminGetUsers とサーバー側 verifyAdmin_ が行う。
+    if (signedInEmail === adminEmail) {
+      document.getElementById('status').textContent = '管理者画面へ移動しています…';
+      window.location.replace('./admin.html#wit_admin_token=' + encodeURIComponent(response.credential));
+      return;
+    }
+
     document.getElementById('status').textContent = 'Google認証を確認しています…';
     sendToServer({
       action: 'loginWithGoogle',
