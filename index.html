@@ -818,7 +818,16 @@
     // 管理者権限の最終判定は管理画面から呼ぶ adminGetUsers とサーバー側 verifyAdmin_ が行う。
     if (signedInEmail === adminEmail) {
       document.getElementById('status').textContent = '管理者画面へ移動しています…';
-      window.location.replace('./admin.html#wit_admin_token=' + encodeURIComponent(response.credential));
+      // 同一オリジンのsessionStorageでトークンを引き継ぐ。
+      // URLフラグメントだけに依存せず、admin.html側で一度だけ読み取る。
+      try {
+        sessionStorage.setItem('wit_admin_id_token', response.credential);
+        sessionStorage.setItem('wit_admin_auth_started_at', String(Date.now()));
+      } catch (storageError) {
+        showError('認証情報を引き継げませんでした。ブラウザのサイトデータ設定をご確認ください。');
+        return;
+      }
+      window.location.replace('./admin.html');
       return;
     }
 
