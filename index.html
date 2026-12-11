@@ -2,6 +2,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WIT SELF PROGRAM</title>
+  <script src="https://accounts.google.com/gsi/client" async defer onload="initializeGoogleLogin()"></script>
 
   <style>
     :root {
@@ -508,6 +509,7 @@
     .summary-metric-label { color:var(--muted); font-size:11px; line-height:1.5; }
     .summary-metric-value { margin-top:5px; color:var(--ink); font-size:23px; line-height:1.25; font-weight:800; overflow-wrap:anywhere; }
     .summary-metric-value small { font-size:12px; font-weight:700; color:var(--muted); }
+    .summary-metric-value-date { font-size:14px; line-height:1.5; letter-spacing:0; font-weight:700; overflow-wrap:anywhere; }
     .summary-progress { margin-top:15px; }
     .summary-progress-top { display:flex; justify-content:space-between; gap:10px; margin-bottom:7px; font-size:12px; font-weight:700; }
     .summary-progress-track { height:8px; border-radius:99px; overflow:hidden; background:#e5edf2; }
@@ -606,9 +608,7 @@
     </p>
 
     <div class="login-button-wrap">
-      <a id="loginButton" href="https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec?action=oauthStart">
-        Googleアカウントでログイン
-      </a>
+      <div id="googleButton" style="display:flex;justify-content:center;min-height:44px"></div>
     </div>
 
     <p class="message" id="status">
@@ -763,34 +763,41 @@
 
 
   /* =====================================
-     OAuthログイン
+     Google Identity Services ログイン
+     管理者画面と同じGoogle公式ログインボタンを使用
   ===================================== */
 
-  function initializeOAuthLogin() {
-
-    const loginButton =
-      document.getElementById('loginButton');
-
-    const oauthUrl = new URL(
-      'https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec'
-    );
-
-    oauthUrl.searchParams.set(
-      'action',
-      'oauthStart'
-    );
-
-    if (expectedUserId) {
-
-      oauthUrl.searchParams.set(
-        'userId',
-        expectedUserId
-      );
-
+  function initializeGoogleLogin() {
+    const status = document.getElementById('status');
+    if (!window.google || !google.accounts || !google.accounts.id) {
+      status.textContent = 'Googleログインを読み込めませんでした。ページを再読み込みしてください。';
+      return;
     }
 
-    loginButton.href = oauthUrl.toString();
+    google.accounts.id.initialize({
+      client_id: '940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googleusercontent.com',
+      callback: handleGoogleCredential,
+      auto_select: false,
+      cancel_on_tap_outside: true
+    });
 
+    google.accounts.id.renderButton(
+      document.getElementById('googleButton'),
+      { theme: 'outline', size: 'large', width: 300, text: 'signin_with', locale: 'ja', shape: 'rectangular' }
+    );
+  }
+
+  function handleGoogleCredential(response) {
+    if (!response || !response.credential) {
+      showError('Google認証情報を取得できませんでした。もう一度お試しください。');
+      return;
+    }
+    document.getElementById('status').textContent = 'Google認証を確認しています…';
+    sendToServer({
+      action: 'loginWithGoogle',
+      idToken: response.credential,
+      expectedUserId: expectedUserId || ''
+    });
   }
 
 
@@ -910,7 +917,7 @@
         pendingRequestId = null;
 
         if (
-          ['saveCompletion', 'saveTrainingRecord'].includes(pendingAction)
+          ['saveCompletion', 'saveTrainingRecord', 'cancelTrainingRecord'].includes(pendingAction)
         ) {
 
           alert(
@@ -919,7 +926,10 @@
           const pendingButton = document.querySelector(
             '.complete-checkbox[data-exercise-id="' + pendingExerciseId + '"]'
           );
-          if (pendingButton) pendingButton.disabled = false;
+          if (pendingButton) {
+            pendingButton.checked = pendingAction === 'cancelTrainingRecord';
+            pendingButton.disabled = false;
+          }
           pendingExerciseId = null;
 
         } else {
@@ -998,7 +1008,7 @@
     if (!data.success) {
 
       if (
-        ['saveCompletion', 'saveTrainingRecord'].includes(completedAction)
+        ['saveCompletion', 'saveTrainingRecord', 'cancelTrainingRecord'].includes(completedAction)
       ) {
 
         alert(
@@ -1009,7 +1019,10 @@
         const failedButton = document.querySelector(
           '.complete-checkbox[data-exercise-id="' + pendingExerciseId + '"]'
         );
-        if (failedButton) failedButton.disabled = false;
+        if (failedButton) {
+          failedButton.checked = completedAction === 'cancelTrainingRecord';
+          failedButton.disabled = false;
+        }
         pendingExerciseId = null;
 
       } else {
@@ -1025,6 +1038,22 @@
 
     }
 
+
+    if (completedAction === 'loginWithGoogle') {
+      // 管理者アカウントは利用者プログラム画面ではなく管理者画面へ遷移。
+      if (data.isAdmin === true) {
+        document.getElementById('status').textContent = '管理者画面へ移動しています…';
+        window.location.replace(data.redirectUrl || './admin.html');
+        return;
+      }
+      if (!data.sessionToken || !data.userId) {
+        showError('ログイン情報を作成できませんでした。');
+        return;
+      }
+      sessionToken = data.sessionToken;
+      sendToServer({ action: 'getProgram', sessionToken: sessionToken });
+      return;
+    }
 
     if (Array.isArray(data.exercises)) {
 
@@ -1060,6 +1089,12 @@
     if (completedAction === 'saveCompletion') {
       alert(data.message || '実施記録を保存しました。');
       updateLocalHistory(pendingExerciseId, {});
+      pendingExerciseId = null;
+      return;
+    }
+
+    if (completedAction === 'cancelTrainingRecord') {
+      removeLocalHistory(pendingExerciseId);
       pendingExerciseId = null;
       return;
     }
@@ -1307,9 +1342,9 @@
       checkbox.className = 'complete-checkbox';
       checkbox.dataset.exerciseId = exercise.id;
       checkbox.checked = !!existingToday;
-      checkbox.disabled = !!existingToday;
+      checkbox.disabled = false;
       const labelText = document.createElement('span');
-      labelText.textContent = existingToday ? '実施済み' : '実施完了';
+      labelText.textContent = existingToday ? '実施済み（タップで取り消し）' : '実施完了';
       label.append(checkbox, labelText);
 
       if (existingToday) {
@@ -1327,8 +1362,23 @@
       }
 
       checkbox.addEventListener('change', function() {
-        if (!checkbox.checked) return;
-        if (waiting) { checkbox.checked = false; return; }
+        if (waiting) {
+          checkbox.checked = !checkbox.checked;
+          return;
+        }
+
+        checkbox.disabled = true;
+        pendingExerciseId = exercise.id;
+
+        // すでに実施済みのチェックを外した場合は、当日分の記録を取り消す。
+        if (!checkbox.checked) {
+          sendToServer({
+            action: 'cancelTrainingRecord',
+            sessionToken: sessionToken,
+            exerciseId: exercise.id
+          });
+          return;
+        }
 
         const actual = {
           actualWeight: inputs.weight.value.trim() || String(baseline.weight || ''),
@@ -1344,13 +1394,13 @@
         if (invalid) {
           alert('変更した数値を確認してください。回数・セット数は1以上の整数で入力してください。');
           checkbox.checked = false;
+          checkbox.disabled = false;
+          pendingExerciseId = null;
           fields.hidden = false;
           editButton.textContent = '閉じる';
           return;
         }
 
-        checkbox.disabled = true;
-        pendingExerciseId = exercise.id;
         sendToServer({
           action: 'saveTrainingRecord',
           sessionToken: sessionToken,
@@ -1410,6 +1460,18 @@
   }
 
 
+  function removeLocalHistory(exerciseId) {
+    const today = getTodayString();
+    currentHistory = currentHistory.filter(item => !(
+      String(item.exerciseId) === String(exerciseId) &&
+      item.date === today &&
+      item.status === '完了'
+    ));
+    if (currentProgram) renderExercises(currentProgram.exercises);
+    renderHistory();
+  }
+
+
   /* =====================================
      プログラム概要・トレーニング履歴
   ===================================== */
@@ -1454,7 +1516,7 @@
     const heading = document.createElement('div');
     heading.className = 'summary-heading';
     const title = document.createElement('h2');
-    title.textContent = '本日のプログラム';
+    title.textContent = 'プログラムの実施状況';
     const date = document.createElement('span');
     date.className = 'summary-date';
     date.textContent = formatDate(today);
@@ -1466,19 +1528,19 @@
 
     const metrics = [
       { label: '完了種目', value: completedCount + '／' + totalCount, suffix: '種目' },
-      { label: '前回実施', value: previousDate ? formatDate(previousDate) : '—', suffix: '' },
+      { label: '前回実施', value: previousDate ? formatDate(previousDate) : '—', suffix: '', compactDate: true },
       { label: '今月の記録日数', value: String(monthDays), suffix: '日' },
       { label: '本日の達成率', value: String(rate), suffix: '%' }
     ];
 
     metrics.forEach(metric => {
       const box = document.createElement('div');
-      box.className = 'summary-metric';
+      box.className = 'summary-metric' + (metric.compactDate ? ' summary-metric-previous-date' : '');
       const label = document.createElement('div');
       label.className = 'summary-metric-label';
       label.textContent = metric.label;
       const value = document.createElement('div');
-      value.className = 'summary-metric-value';
+      value.className = 'summary-metric-value' + (metric.compactDate ? ' summary-metric-value-date' : '');
       value.textContent = metric.value;
       if (metric.suffix) {
         const suffix = document.createElement('small');
@@ -1685,7 +1747,6 @@
   }
 
   renderCurrentDate();
-  initializeOAuthLogin();
   restoreOAuthSession();
 
 </script>
