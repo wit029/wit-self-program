@@ -2,6 +2,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WIT SELF PROGRAM</title>
+  <script src="https://accounts.google.com/gsi/client" async defer onload="initializeGoogleLogin()"></script>
 
   <style>
     :root {
@@ -607,9 +608,7 @@
     </p>
 
     <div class="login-button-wrap">
-      <a id="loginButton" href="https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec?action=oauthStart">
-        Googleアカウントでログイン
-      </a>
+      <div id="googleButton" style="display:flex;justify-content:center;min-height:44px"></div>
     </div>
 
     <p class="message" id="status">
@@ -764,34 +763,41 @@
 
 
   /* =====================================
-     OAuthログイン
+     Google Identity Services ログイン
+     管理者画面と同じGoogle公式ログインボタンを使用
   ===================================== */
 
-  function initializeOAuthLogin() {
-
-    const loginButton =
-      document.getElementById('loginButton');
-
-    const oauthUrl = new URL(
-      'https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec'
-    );
-
-    oauthUrl.searchParams.set(
-      'action',
-      'oauthStart'
-    );
-
-    if (expectedUserId) {
-
-      oauthUrl.searchParams.set(
-        'userId',
-        expectedUserId
-      );
-
+  function initializeGoogleLogin() {
+    const status = document.getElementById('status');
+    if (!window.google || !google.accounts || !google.accounts.id) {
+      status.textContent = 'Googleログインを読み込めませんでした。ページを再読み込みしてください。';
+      return;
     }
 
-    loginButton.href = oauthUrl.toString();
+    google.accounts.id.initialize({
+      client_id: '940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googleusercontent.com',
+      callback: handleGoogleCredential,
+      auto_select: false,
+      cancel_on_tap_outside: true
+    });
 
+    google.accounts.id.renderButton(
+      document.getElementById('googleButton'),
+      { theme: 'outline', size: 'large', width: 300, text: 'signin_with', locale: 'ja', shape: 'rectangular' }
+    );
+  }
+
+  function handleGoogleCredential(response) {
+    if (!response || !response.credential) {
+      showError('Google認証情報を取得できませんでした。もう一度お試しください。');
+      return;
+    }
+    document.getElementById('status').textContent = 'Google認証を確認しています…';
+    sendToServer({
+      action: 'loginWithGoogle',
+      idToken: response.credential,
+      expectedUserId: expectedUserId || ''
+    });
   }
 
 
@@ -1032,6 +1038,16 @@
 
     }
 
+
+    if (completedAction === 'loginWithGoogle') {
+      if (!data.sessionToken || !data.userId) {
+        showError('ログイン情報を作成できませんでした。');
+        return;
+      }
+      sessionToken = data.sessionToken;
+      sendToServer({ action: 'getProgram', sessionToken: sessionToken });
+      return;
+    }
 
     if (Array.isArray(data.exercises)) {
 
@@ -1725,7 +1741,6 @@
   }
 
   renderCurrentDate();
-  initializeOAuthLogin();
   restoreOAuthSession();
 
 </script>
