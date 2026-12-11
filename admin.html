@@ -69,7 +69,7 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
 @media(max-width:600px){header{padding:13px 16px}.header-inner{gap:10px}.logo-mark{width:46px;height:46px}.brand-name{font-size:20px}.header-tag{font-size:9px;padding:6px 8px}main{margin:20px auto 42px;padding:0 12px}.card{padding:20px 16px;border-radius:14px}.dashboard-hero{padding:22px 19px}.dashboard-hero h1{font-size:20px}#loginArea{margin:35px auto;padding:30px 18px}.form-grid{grid-template-columns:1fr}.section-heading{margin-bottom:16px}}
 
 /* Overview-first admin redesign */
-.directory-tools{display:grid;grid-template-columns:minmax(220px,1fr) 190px auto;gap:10px;align-items:center;margin:18px 0 14px}.directory-tools input,.directory-tools select{margin:0}.directory-count{font-size:12px;color:var(--muted);text-align:right}.user-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.user-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff}.user-card-main{min-width:0}.user-card-id{font-weight:850;color:var(--navy);font-size:14px}.user-card-email{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin-top:4px}.user-card-meta{display:flex;align-items:center;gap:8px;margin-top:9px}.user-card-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.user-card-actions button{padding:9px 11px}.editor-shell{padding:24px}.editor-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}.editor-top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dirty-state{font-size:11px;color:var(--muted);padding:7px 9px;background:#f2f5f7;border-radius:99px}.dirty-state.dirty{color:#9a5b08;background:#fff4dc}.editor-jump{position:sticky;top:0;z-index:5;display:flex;gap:7px;flex-wrap:wrap;padding:10px 0;margin:14px 0 4px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}.editor-jump a{text-decoration:none;color:#31536a;background:#edf3f6;padding:8px 13px;border-radius:99px;font-size:12px;font-weight:750}.editor-section{padding:20px 0;border-bottom:1px solid var(--line);scroll-margin-top:65px}.editor-section:last-of-type{border-bottom:0}.editor-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.editor-section-heading h3{font-size:17px;margin:0}.section-hint{font-size:11px;color:var(--muted)}.goal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.goal-grid label{margin:0}.goal-grid textarea{min-height:100px}
+.directory-tools{display:grid;grid-template-columns:minmax(220px,1fr) 190px auto;gap:10px;align-items:center;margin:18px 0 14px}.directory-tools input,.directory-tools select{margin:0}.directory-count{font-size:12px;color:var(--muted);text-align:right}.user-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.user-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff}.user-card-main{min-width:0}.user-card-id{font-weight:850;color:var(--navy);font-size:11px}.user-card-name{font-weight:850;color:var(--navy);font-size:16px;line-height:1.4}.user-card-email{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin-top:4px}.user-card-meta{display:flex;align-items:center;gap:8px;margin-top:9px}.user-card-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.user-card-actions button{padding:9px 11px}.editor-shell{padding:24px}.editor-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}.editor-top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dirty-state{font-size:11px;color:var(--muted);padding:7px 9px;background:#f2f5f7;border-radius:99px}.dirty-state.dirty{color:#9a5b08;background:#fff4dc}.editor-jump{position:sticky;top:0;z-index:5;display:flex;gap:7px;flex-wrap:wrap;padding:10px 0;margin:14px 0 4px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}.editor-jump a{text-decoration:none;color:#31536a;background:#edf3f6;padding:8px 13px;border-radius:99px;font-size:12px;font-weight:750}.editor-section{padding:20px 0;border-bottom:1px solid var(--line);scroll-margin-top:65px}.editor-section:last-of-type{border-bottom:0}.editor-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.editor-section-heading h3{font-size:17px;margin:0}.section-hint{font-size:11px;color:var(--muted)}.goal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.goal-grid label{margin:0}.goal-grid textarea{min-height:100px}
 /* Program editor: mirror the source sheet fields without splitting its prescription cell. */
 .program-table-head,.exercise-row{display:grid;grid-template-columns:minmax(220px,1.15fr) minmax(155px,.85fr) minmax(170px,.8fr) minmax(360px,2fr) 88px;gap:12px;align-items:stretch}
 .program-table-head{padding:9px 12px;background:#f5f8fa;color:#758792;font-size:11px;font-weight:800;border-radius:8px 8px 0 0}
@@ -308,7 +308,7 @@ function populateQrUsers(users){
   users.forEach(user=>{
     const option=document.createElement('option');
     option.value=user.userId;
-    option.textContent=user.userId+' ／ '+user.email+'（'+user.status+'）';
+    option.textContent=(user.userName||user.userId)+' ／ '+user.email+'（'+user.status+'）';
     select.appendChild(option);
   });
   if(users.some(user=>user.userId===previous))select.value=previous;
@@ -336,8 +336,8 @@ function generateMemberQR(){
   currentQrUrl='https://wit029.github.io/wit-self-program/?userId='+encodeURIComponent(user.userId);
   new QRCode(canvas,{text:currentQrUrl,width:220,height:220,colorDark:'#183247',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
   document.getElementById('qrPlaceholder').style.display='none';
-  document.getElementById('qrUserTitle').textContent=user.userId;
-  document.getElementById('qrUserSub').textContent=user.email;
+  document.getElementById('qrUserTitle').textContent=user.userName||user.userId;
+  document.getElementById('qrUserSub').textContent=user.email+' ／ ID：'+user.userId;
 }
 
 async function copyQrUrl(){
@@ -388,18 +388,19 @@ function renderUsers(users){
 function filterUsers(){
   const q=(document.getElementById('userSearch')?.value||'').trim().toLowerCase();
   const status=document.getElementById('userStatusFilter')?.value||'all';
-  const filtered=usersCache.filter(u=>(status==='all'||u.status===status)&&(!q||String(u.userId).toLowerCase().includes(q)||String(u.email).toLowerCase().includes(q)));
+  const filtered=usersCache.filter(u=>(status==='all'||u.status===status)&&(!q||String(u.userName||'').toLowerCase().includes(q)||String(u.userId).toLowerCase().includes(q)||String(u.email).toLowerCase().includes(q)));
   const wrap=document.getElementById('userCards');wrap.innerHTML='';
   document.getElementById('directoryCount').textContent=filtered.length+' / '+usersCache.length+' 名';
   if(!filtered.length){wrap.innerHTML='<div class="empty-state">該当する利用者はいません。</div>';return;}
   filtered.forEach(user=>{
     const card=document.createElement('article');card.className='user-card';
     const main=document.createElement('div');main.className='user-card-main';
-    const id=document.createElement('div');id.className='user-card-id';id.textContent=user.userId;
+    const name=document.createElement('div');name.className='user-card-name';name.textContent=(user.userName&&user.userName.trim())?user.userName:'氏名未取得';
+    const id=document.createElement('div');id.className='user-card-id';id.textContent='ID：'+user.userId;
     const email=document.createElement('div');email.className='user-card-email';email.textContent=user.email;
     const meta=document.createElement('div');meta.className='user-card-meta';
     const badge=document.createElement('span');badge.className='badge '+(user.status==='有効'?'active':'inactive');badge.textContent=user.status;meta.appendChild(badge);
-    main.append(id,email,meta);
+    main.append(name,id,email,meta);
     const actions=document.createElement('div');actions.className='user-card-actions';
     const edit=document.createElement('button');edit.className='primary';edit.type='button';edit.textContent='プログラム編集';edit.onclick=()=>openProgram(user.userId);actions.appendChild(edit);
     const toggle=document.createElement('button');toggle.className=user.status==='有効'?'stop':'activate';toggle.type='button';toggle.textContent=user.status==='有効'?'利用停止':'利用再開';toggle.onclick=()=>changeStatus(user.userId,user.status==='有効'?'停止':'有効');actions.appendChild(toggle);
