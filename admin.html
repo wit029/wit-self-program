@@ -69,10 +69,25 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
 @media(max-width:600px){header{padding:13px 16px}.header-inner{gap:10px}.logo-mark{width:46px;height:46px}.brand-name{font-size:20px}.header-tag{font-size:9px;padding:6px 8px}main{margin:20px auto 42px;padding:0 12px}.card{padding:20px 16px;border-radius:14px}.dashboard-hero{padding:22px 19px}.dashboard-hero h1{font-size:20px}#loginArea{margin:35px auto;padding:30px 18px}.form-grid{grid-template-columns:1fr}.section-heading{margin-bottom:16px}}
 
 /* Overview-first admin redesign */
-.directory-tools{display:grid;grid-template-columns:minmax(220px,1fr) 190px auto;gap:10px;align-items:center;margin:18px 0 14px}.directory-tools input,.directory-tools select{margin:0}.directory-count{font-size:12px;color:var(--muted);text-align:right}.user-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.user-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff}.user-card-main{min-width:0}.user-card-id{font-weight:850;color:var(--navy);font-size:14px}.user-card-email{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin-top:4px}.user-card-meta{display:flex;align-items:center;gap:8px;margin-top:9px}.user-card-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.user-card-actions button{padding:9px 11px}.editor-shell{padding:24px}.editor-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}.editor-top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dirty-state{font-size:11px;color:var(--muted);padding:7px 9px;background:#f2f5f7;border-radius:99px}.dirty-state.dirty{color:#9a5b08;background:#fff4dc}.editor-jump{position:sticky;top:0;z-index:5;display:flex;gap:7px;flex-wrap:wrap;padding:10px 0;margin:14px 0 4px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}.editor-jump a{text-decoration:none;color:#31536a;background:#edf3f6;padding:8px 13px;border-radius:99px;font-size:12px;font-weight:750}.editor-section{padding:20px 0;border-bottom:1px solid var(--line);scroll-margin-top:65px}.editor-section:last-of-type{border-bottom:0}.editor-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.editor-section-heading h3{font-size:17px;margin:0}.section-hint{font-size:11px;color:var(--muted)}.goal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.goal-grid label{margin:0}.goal-grid textarea{min-height:100px}.program-table-head,.exercise-row{display:grid;grid-template-columns:minmax(210px,1.05fr) minmax(150px,.78fr) minmax(190px,1fr) minmax(170px,.9fr) minmax(280px,1.35fr);gap:10px;align-items:stretch}.program-table-head{padding:8px 10px;background:#f5f8fa;color:#758792;font-size:10px;font-weight:800;border-radius:8px 8px 0 0}.exercise-row{padding:10px;border:1px solid var(--line);border-top:0;background:#fff}.exercise-row:last-child{border-radius:0 0 9px 9px}.exercise-row input,.exercise-row textarea{margin:0;padding:10px 12px;font-size:14px;min-height:46px;width:100%;min-width:0}.exercise-row textarea{min-height:104px;line-height:1.55;resize:vertical;white-space:pre-wrap}.exercise-row .row-tools{display:flex;gap:9px;align-items:center;justify-content:space-between;min-width:0}.exercise-row .row-title{font-size:13px;font-weight:850;line-height:1.5;cursor:grab;white-space:nowrap}.exercise-row .row-title:before{content:'☰ ';color:var(--blue-dark)}.exercise-row .row-tools button{padding:8px 9px;font-size:11px}.exercise-row .form-grid{display:contents}.exercise-row .form-grid>div{min-width:0}.exercise-row .form-grid label{display:none}.exercise-row.dragging{opacity:.45}.deleted-row{opacity:.5;background:#f7f7f7}.memo-large{min-height:110px}.editor-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:18px}.empty-state{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px;font-size:13px}
-@media(max-width:1100px){.program-table-head,.exercise-row{grid-template-columns:minmax(150px,.8fr) minmax(140px,.8fr) minmax(170px,1fr) minmax(150px,.8fr) minmax(220px,1.2fr)}}
-@media(max-width:900px){.user-cards{grid-template-columns:1fr}.goal-grid{grid-template-columns:1fr}.program-table-head{display:none}.exercise-row{grid-template-columns:1fr 1fr;gap:10px;padding:12px}.exercise-row .row-tools{grid-column:1/-1;justify-content:space-between}.exercise-row .form-grid>div:last-child{grid-column:1/-1}.editor-top{flex-direction:column}.editor-top-actions{width:100%}}
-@media(max-width:600px){.directory-tools{grid-template-columns:1fr 1fr}.directory-tools input{grid-column:1/-1}.directory-count{grid-column:1/-1;text-align:left}.editor-shell{padding:18px 14px}.exercise-row{grid-template-columns:1fr}.exercise-row .form-grid>div:last-child{grid-column:auto}.editor-bottom{align-items:flex-start;flex-direction:column}.editor-jump{top:0}}
+.directory-tools{display:grid;grid-template-columns:minmax(220px,1fr) 190px auto;gap:10px;align-items:center;margin:18px 0 14px}.directory-tools input,.directory-tools select{margin:0}.directory-count{font-size:12px;color:var(--muted);text-align:right}.user-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.user-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff}.user-card-main{min-width:0}.user-card-id{font-weight:850;color:var(--navy);font-size:14px}.user-card-email{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin-top:4px}.user-card-meta{display:flex;align-items:center;gap:8px;margin-top:9px}.user-card-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.user-card-actions button{padding:9px 11px}.editor-shell{padding:24px}.editor-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}.editor-top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dirty-state{font-size:11px;color:var(--muted);padding:7px 9px;background:#f2f5f7;border-radius:99px}.dirty-state.dirty{color:#9a5b08;background:#fff4dc}.editor-jump{position:sticky;top:0;z-index:5;display:flex;gap:7px;flex-wrap:wrap;padding:10px 0;margin:14px 0 4px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}.editor-jump a{text-decoration:none;color:#31536a;background:#edf3f6;padding:8px 13px;border-radius:99px;font-size:12px;font-weight:750}.editor-section{padding:20px 0;border-bottom:1px solid var(--line);scroll-margin-top:65px}.editor-section:last-of-type{border-bottom:0}.editor-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.editor-section-heading h3{font-size:17px;margin:0}.section-hint{font-size:11px;color:var(--muted)}.goal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.goal-grid label{margin:0}.goal-grid textarea{min-height:100px}
+/* Program editor: mirror the source sheet fields without splitting its prescription cell. */
+.program-table-head,.exercise-row{display:grid;grid-template-columns:minmax(220px,1.15fr) minmax(155px,.85fr) minmax(170px,.8fr) minmax(360px,2fr) 88px;gap:12px;align-items:stretch}
+.program-table-head{padding:9px 12px;background:#f5f8fa;color:#758792;font-size:11px;font-weight:800;border-radius:8px 8px 0 0}
+.exercise-row{padding:12px;border:1px solid var(--line);border-top:0;background:#fff;min-width:0}
+.exercise-row:last-child{border-radius:0 0 9px 9px}
+.exercise-row input,.exercise-row textarea{margin:0;padding:11px 13px;font-size:14px;min-height:48px;width:100%;min-width:0}
+.exercise-row textarea{min-height:92px;line-height:1.6;resize:vertical;white-space:pre-wrap}
+.exercise-row .exercise-name-cell{display:flex;align-items:center;gap:9px;min-width:0}
+.exercise-row .order-label{flex:0 0 auto;font-size:12px;font-weight:850;color:var(--blue-dark);white-space:nowrap}
+.exercise-row .drag-handle{cursor:grab;color:var(--blue-dark);font-size:18px;flex:0 0 auto}
+.exercise-row .exercise-name-cell input{font-weight:700}
+.exercise-row .delete-cell{display:flex;align-items:flex-start;justify-content:center}
+.exercise-row .delete-cell button{padding:10px 9px;font-size:12px;white-space:nowrap}
+.exercise-row.dragging{opacity:.45}.deleted-row{opacity:.5;background:#f7f7f7}
+.memo-large{min-height:110px}.editor-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:18px}.empty-state{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px;font-size:13px}
+@media(max-width:1200px){.program-table-head,.exercise-row{grid-template-columns:minmax(190px,1.1fr) minmax(130px,.8fr) minmax(150px,.8fr) minmax(280px,1.7fr) 78px;gap:8px}}
+@media(max-width:900px){.user-cards{grid-template-columns:1fr}.goal-grid{grid-template-columns:1fr}.program-table-head{display:none}.exercise-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:12px}.exercise-row .exercise-name-cell{grid-column:1/-1}.exercise-row .note-cell{grid-column:1/-1}.exercise-row .delete-cell{grid-column:1/-1;justify-content:flex-end}.editor-top{flex-direction:column}.editor-top-actions{width:100%}}
+@media(max-width:600px){.directory-tools{grid-template-columns:1fr 1fr}.directory-tools input{grid-column:1/-1}.directory-count{grid-column:1/-1;text-align:left}.editor-shell{padding:18px 14px}.exercise-row{grid-template-columns:1fr}.exercise-row .exercise-name-cell,.exercise-row .note-cell,.exercise-row .delete-cell{grid-column:auto}.editor-bottom{align-items:flex-start;flex-direction:column}.editor-jump{top:0}}
 
 </style>
 </head>
@@ -167,7 +182,7 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
   </section>
   <section id="exercisesSection" class="editor-section">
     <div class="editor-section-heading"><div><div class="section-kicker">02 / PROGRAM</div><h3>トレーニングプログラム</h3><p class="section-hint">並び替え・追加・削除・内容の修正を同じ画面で行えます。</p></div><button class="secondary" type="button" onclick="addExercise()">＋ 種目を追加</button></div>
-    <div class="program-table-head"><span>順序・操作</span><span>カテゴリー</span><span>種目名</span><span>処方</span><span>指導内容・備考</span></div>
+    <div class="program-table-head"><span>順序・種目</span><span>カテゴリー</span><span>負荷・回数</span><span>指導ポイント</span><span>操作</span></div>
     <div id="programEditor"></div>
   </section>
   <section id="memoSection" class="editor-section">
@@ -401,17 +416,32 @@ function renderProgramEditor(rows){
     block.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',String(index));block.classList.add('dragging');});
     block.addEventListener('dragend',()=>block.classList.remove('dragging'));
     block.addEventListener('dragover',e=>e.preventDefault());
-    block.addEventListener('drop',e=>{e.preventDefault();const from=Number(e.dataTransfer.getData('text/plain'));const to=Number(block.dataset.index);if(from===to||!Number.isInteger(from))return;const moved=currentRows.splice(from,1)[0];currentRows.splice(to,0,moved);renderProgramEditor(currentRows);markDirty();});
-    const tools=document.createElement('div');tools.className='row-tools';
-    const title=document.createElement('div');title.className='row-title';title.textContent=String(index+1).padStart(2,'0');
-    const del=document.createElement('button');del.className='stop';del.type='button';del.textContent=row.deleted?'取消':'削除';del.onclick=()=>{row.deleted=!row.deleted;renderProgramEditor(currentRows);markDirty();};tools.append(title,del);
-    const grid=document.createElement('div');grid.className='form-grid';
-    [['category','カテゴリー',row.category,false],['name','種目名',row.name,false],['prescription','処方',row.prescription,false],['note','指導内容・備考',row.note,true]].forEach(([key,label,value,isTextarea])=>{
-      const wrap=document.createElement('div');const lab=document.createElement('label');lab.textContent=label;
-      const input=isTextarea?document.createElement('textarea'):document.createElement('input');input.value=value||'';input.disabled=!!row.deleted;input.setAttribute('aria-label','種目'+(index+1)+' '+label);
-      input.addEventListener('input',()=>{row[key]=input.value;title.textContent=String(index+1).padStart(2,'0');markDirty();});wrap.append(lab,input);grid.appendChild(wrap);
-    });
-    block.append(tools,grid);container.appendChild(block);
+    block.addEventListener('drop',e=>{e.preventDefault();const from=Number(e.dataTransfer.getData('text/plain'));const to=Number(block.dataset.index);if(from===to||!Number.isInteger(from)||from<0||from>=currentRows.length)return;const moved=currentRows.splice(from,1)[0];currentRows.splice(to,0,moved);renderProgramEditor(currentRows);markDirty();});
+
+    // 1列目に種目名そのものを置き、重複表示をなくす。
+    const nameCell=document.createElement('div');nameCell.className='exercise-name-cell';
+    const handle=document.createElement('span');handle.className='drag-handle';handle.textContent='☰';handle.title='ドラッグして並び替え';
+    const order=document.createElement('span');order.className='order-label';order.textContent=String(index+1).padStart(2,'0');
+    const name=document.createElement('input');name.type='text';name.value=row.name||'';name.placeholder='種目名';name.disabled=!!row.deleted;name.setAttribute('aria-label','種目'+(index+1)+' 種目名');
+    name.addEventListener('input',()=>{row.name=name.value;markDirty();});
+    nameCell.append(handle,order,name);
+
+    const categoryCell=document.createElement('div');categoryCell.className='category-cell';
+    const category=document.createElement('input');category.type='text';category.value=row.category||'';category.placeholder='カテゴリー';category.disabled=!!row.deleted;category.setAttribute('aria-label','種目'+(index+1)+' カテゴリー');
+    category.addEventListener('input',()=>{row.category=category.value;markDirty();});categoryCell.appendChild(category);
+
+    // スプレッドシートの既存「回数」欄（I列）を文字列のまま扱う。
+    const loadRepCell=document.createElement('div');loadRepCell.className='load-rep-cell';
+    const loadRep=document.createElement('input');loadRep.type='text';loadRep.value=row.prescription||'';loadRep.placeholder='例：10×2／5呼吸';loadRep.disabled=!!row.deleted;loadRep.setAttribute('aria-label','種目'+(index+1)+' 負荷・回数');
+    loadRep.addEventListener('input',()=>{row.prescription=loadRep.value;markDirty();});loadRepCell.appendChild(loadRep);
+
+    const noteCell=document.createElement('div');noteCell.className='note-cell';
+    const note=document.createElement('textarea');note.value=row.note||'';note.placeholder='動作のポイント・注意点・指導内容';note.disabled=!!row.deleted;note.setAttribute('aria-label','種目'+(index+1)+' 指導ポイント');
+    note.addEventListener('input',()=>{row.note=note.value;markDirty();});noteCell.appendChild(note);
+
+    const deleteCell=document.createElement('div');deleteCell.className='delete-cell';
+    const del=document.createElement('button');del.className='stop';del.type='button';del.textContent=row.deleted?'取消':'削除';del.onclick=()=>{row.deleted=!row.deleted;renderProgramEditor(currentRows);markDirty();};deleteCell.appendChild(del);
+    block.append(nameCell,categoryCell,loadRepCell,noteCell,deleteCell);container.appendChild(block);
   });
 }
 function addExercise(){currentRows.push({isNew:true,category:'',name:'',prescription:'',note:''});renderProgramEditor(currentRows);markDirty();}
