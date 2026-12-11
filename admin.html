@@ -185,8 +185,8 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
 
 <script>
 const GOOGLE_CLIENT_ID='940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googleusercontent.com';
-// TESTプロジェクトのウェブアプリURLを設定。本番URLは使用しない。
-const TEST_WEB_APP_URL='PASTE_TEST_WEB_APP_URL_HERE';
+// 本番WebアプリURL
+const WEB_APP_URL='https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec';
 const ADMIN_EMAIL='wit.kirinoha@gmail.com';
 let idToken=null,waiting=false,pendingRequestId=null,currentAction=null,currentUserId=null,currentRows=[],usersCache=[],currentQrUrl="",requestTimer=null;
 document.addEventListener('input',e=>{if(['longTermGoal','midTermGoal','shortTermGoal','trainerMemoInput'].includes(e.target.id))markDirty();});
@@ -198,8 +198,8 @@ function initializeGoogleLogin(){
 }
 
 function handleCredentialResponse(response){
-  if(!TEST_WEB_APP_URL || TEST_WEB_APP_URL.includes('PASTE_TEST')){
-    document.getElementById('status').textContent='テスト用WebアプリURLが未設定です。管理者画面HTMLの TEST_WEB_APP_URL を設定してください。';
+  if(!WEB_APP_URL || WEB_APP_URL.includes('PASTE_')){
+    document.getElementById('status').textContent='本番WebアプリURLが未設定です。管理者画面の接続設定を確認してください。';
     return;
   }
   idToken=response.credential;
@@ -210,10 +210,10 @@ function handleCredentialResponse(response){
 function sendRequest(data){
   if(waiting){setMessage(currentAction==='adminGetUsers'?'status':(currentAction==='adminGetProgram'?'editorMessage':'message'),'別の処理を実行中です。しばらくお待ちください。','error');return;}
   const form=document.getElementById('apiForm');
-  if(!TEST_WEB_APP_URL || TEST_WEB_APP_URL.includes('PASTE_TEST')){
-    setMessage(data.action==='adminGetProgram'?'editorMessage':(data.action==='adminGetUsers'?'status':'message'),'テスト用WebアプリURLが未設定です。','error');return;
+  if(!WEB_APP_URL || WEB_APP_URL.includes('PASTE_')){
+    setMessage(data.action==='adminGetProgram'?'editorMessage':(data.action==='adminGetUsers'?'status':'message'),'本番WebアプリURLが未設定です。','error');return;
   }
-  form.action=TEST_WEB_APP_URL;
+  form.action=WEB_APP_URL;
   waiting=true;
   pendingRequestId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(16).slice(2);
   currentAction=data.action;
@@ -225,7 +225,7 @@ function sendRequest(data){
     if(waiting){
       waiting=false;pendingRequestId=null;
       const target=currentAction==='adminGetUsers'?'status':(currentAction==='adminGetProgram'?'editorMessage':'message');
-      setMessage(target,'サーバーからの応答がありません。テスト用URL・デプロイ権限・通信先を確認してください。','error');
+      setMessage(target,'サーバーからの応答がありません。本番URL・デプロイ権限・通信先を確認してください。','error');
     }
   },15000);
 }
