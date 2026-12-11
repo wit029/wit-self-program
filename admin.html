@@ -215,11 +215,29 @@ function initializeGoogleLogin(){
 
 // 利用者画面で管理者としてGoogle認証済みの場合、IDトークンを受け取り再ログインを省略する。
 function consumeAdminTokenFromHash(){
+  // 第一優先：index.htmlから同一オリジンsessionStorageで引き継いだIDトークン
+  let token='';
+  try {
+    token=sessionStorage.getItem('wit_admin_id_token') || '';
+    if(token){
+      sessionStorage.removeItem('wit_admin_id_token');
+      sessionStorage.removeItem('wit_admin_auth_started_at');
+    }
+  } catch(storageError) {
+    document.getElementById('status').textContent='ブラウザから認証情報を読み取れませんでした。';
+    return true;
+  }
+
+  // 旧方式のURLフラグメントも後方互換として受け付ける
   const hash=window.location.hash || '';
-  if(!hash.startsWith('#wit_admin_token=')) return false;
-  const token=decodeURIComponent(hash.slice('#wit_admin_token='.length));
-  history.replaceState(null,document.title,window.location.pathname+window.location.search);
-  if(!token){document.getElementById('status').textContent='管理者認証情報を受け取れませんでした。';return true;}
+  if(!token && hash.startsWith('#wit_admin_token=')){
+    try { token=decodeURIComponent(hash.slice('#wit_admin_token='.length)); }
+    catch(e) { token=''; }
+    history.replaceState(null,document.title,window.location.pathname+window.location.search);
+  }
+
+  if(!token) return false;
+  document.getElementById('status').textContent='管理者権限を確認しています…';
   handleCredentialResponse({credential:token});
   return true;
 }
@@ -463,21 +481,3 @@ function saveProgram(){
   const goals={longTerm:document.getElementById('longTermGoal').value,midTerm:document.getElementById('midTermGoal').value,shortTerm:document.getElementById('shortTermGoal').value};
   if(!confirm('目標・プログラム・トレーナーメモの変更を保存しますか？'))return;
   sendRequest({action:'adminSaveProgram',idToken:idToken,userId:currentUserId,sheetName:currentSheetName,rows:rows,goals:goals,trainerMemo:document.getElementById('trainerMemoInput').value});
-}
-
-function closeEditor(){
-  document.getElementById('editorArea').style.display='none';
-  currentUserId=null;currentSheetName=null;currentRows=[];
-}
-
-function setMessage(id,message,type){
-  const element=document.getElementById(id);
-  if(!element)return;
-  element.textContent=message;
-  element.className=type||'';
-}
-
-consumeAdminTokenFromHash();
-</script>
-</body>
-</html>
