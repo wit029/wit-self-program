@@ -46,7 +46,7 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
 .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:800}
 .badge.active{background:#e8f6ef;color:var(--green)}.badge.inactive{background:#fff0ee;color:var(--red)}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.exercise-row{border:1px solid var(--line);border-radius:13px;padding:17px;margin:12px 0;background:#fcfefe}
+.exercise-row{border:1px solid var(--line);border-radius:13px;padding:17px;margin:12px 0;background:#fcfefe}.exercise-row.dragging{opacity:.45}.drag-handle{cursor:grab;font-size:18px;margin-right:8px}.row-tools{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.deleted-row{opacity:.45;border-style:dashed}
 .row-title{font-size:12px;font-weight:850;margin-bottom:10px;color:var(--blue-dark);letter-spacing:.03em}
 #message,#editorMessage{margin-top:12px;font-size:13px;line-height:1.7}.error{color:#c0392b}.success{color:var(--green)}
 .small-note{color:var(--muted);font-size:12px;line-height:1.75}
@@ -150,8 +150,10 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
     <button class="secondary" onclick="closeEditor()">閉じる</button>
   </div>
   <p id="selectedUser" class="small-note"></p>
-  <p class="small-note">カルテシート13～28行の16枠を編集します。空欄の枠に入力すると種目を追加できます。種目を削除する場合は、その枠の4項目をすべて空欄にしてください。</p>
+  <p class="small-note">種目は自由に追加・削除できます。左側のハンドルをドラッグして表示順を変更できます。既存の実施履歴を守るため、種目の行番号は内部で維持します。</p>
+  <div class="actions"><button class="secondary" type="button" onclick="addExercise()">＋ 種目を追加</button></div>
   <div id="programEditor"></div>
+  <label for="trainerMemoInput">トレーナーメモ</label><textarea id="trainerMemoInput" placeholder="トレーナーメモ"></textarea>
   <div class="actions">
     <button class="primary" onclick="saveProgram()">変更内容を保存</button>
     <button class="secondary" onclick="closeEditor()">編集を終了</button>
@@ -227,8 +229,9 @@ window.addEventListener('message',event=>{
     setMessage('message',data.message,'success');
     loadUsers();
   }else if(currentAction==='adminGetProgram'){
-    currentRows=data.rows||[];
+    currentRows=(data.rows||[]).map(r=>({...r}));
     currentUserId=data.userId;
+    document.getElementById("trainerMemoInput").value=data.trainerMemo||"";
     document.getElementById('selectedUser').textContent=(data.userName||data.userId)+' / '+data.email;
     renderProgramEditor(currentRows);
     document.getElementById('editorArea').style.display='block';
@@ -236,7 +239,7 @@ window.addEventListener('message',event=>{
     setMessage('editorMessage','','');
   }else if(currentAction==='adminSaveProgram'){
     setMessage('editorMessage',data.message,'success');
-    loadUsers();
+    sendRequest({action:'adminGetProgram',idToken:idToken,userId:currentUserId});
   }
 });
 
@@ -351,47 +354,33 @@ function renderUsers(users){
 }
 
 function renderProgramEditor(rows){
-  const container=document.getElementById('programEditor');
-  container.innerHTML='';
+  const container=document.getElementById('programEditor'); container.innerHTML='';
   rows.forEach((row,index)=>{
-    const block=document.createElement('div');block.className='exercise-row';
-    const title=document.createElement('div');title.className='row-title';title.textContent='種目枠 '+(index+1)+'（カルテ '+row.rowNumber+'行目）';
+    const block=document.createElement('div'); block.className='exercise-row'+(row.deleted?' deleted-row':''); block.draggable=true; block.dataset.index=index;
+    block.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',String(index));block.classList.add('dragging');});
+    block.addEventListener('dragend',()=>block.classList.remove('dragging'));
+    block.addEventListener('dragover',e=>e.preventDefault());
+    block.addEventListener('drop',e=>{e.preventDefault();const from=Number(e.dataTransfer.getData('text/plain'));const to=Number(block.dataset.index);if(from===to||!Number.isInteger(from))return;const moved=currentRows.splice(from,1)[0];currentRows.splice(to,0,moved);renderProgramEditor(currentRows);});
+    const tools=document.createElement('div');tools.className='row-tools';
+    const title=document.createElement('div');title.className='row-title';title.textContent='☰ 種目 '+(index+1)+(row.rowNumber?'（行 '+row.rowNumber+'）':'（新規）');
+    const del=document.createElement('button');del.className='stop';del.type='button';del.textContent=row.deleted?'削除取消':'削除';del.onclick=()=>{row.deleted=!row.deleted;renderProgramEditor(currentRows);};
+    tools.append(title,del);
     const grid=document.createElement('div');grid.className='form-grid';
-
-    const fields=[
-      ['category','カテゴリー',row.category,false],
-      ['name','種目名',row.name,false],
-      ['prescription','回数・セット数など',row.prescription,false],
-      ['note','指導内容・備考',row.note,true]
-    ];
-
-    fields.forEach(([key,label,value,isTextarea])=>{
-      const wrap=document.createElement('div');
-      const lab=document.createElement('label');lab.textContent=label;
-      const input=isTextarea?document.createElement('textarea'):document.createElement('input');
-      input.value=value||'';
-      input.dataset.row=index;
-      input.dataset.field=key;
-      wrap.append(lab,input);grid.appendChild(wrap);
+    [['category','カテゴリー',row.category,false],['name','種目名',row.name,false],['prescription','回数・セット数など',row.prescription,false],['note','指導内容・備考',row.note,true]].forEach(([key,label,value,isTextarea])=>{
+      const wrap=document.createElement('div');const lab=document.createElement('label');lab.textContent=label;
+      const input=isTextarea?document.createElement('textarea'):document.createElement('input');input.value=value||'';input.disabled=!!row.deleted;
+      input.addEventListener('input',()=>{row[key]=input.value;});wrap.append(lab,input);grid.appendChild(wrap);
     });
-
-    block.append(title,grid);container.appendChild(block);
+    block.append(tools,grid);container.appendChild(block);
   });
 }
-
+function addExercise(){currentRows.push({isNew:true,category:'',name:'',prescription:'',note:''});renderProgramEditor(currentRows);}
 function saveProgram(){
-  if(!currentUserId||currentRows.length!==16){setMessage('editorMessage','編集対象のプログラムが読み込まれていません。','error');return;}
-  const rows=currentRows.map((row,index)=>{
-    const result={rowNumber:row.rowNumber};
-    document.querySelectorAll('[data-row="'+index+'"]').forEach(input=>{
-      result[input.dataset.field]=input.value;
-    });
-    return result;
-  });
+  if(!currentUserId){setMessage('editorMessage','編集対象のプログラムが読み込まれていません。','error');return;}
+  const rows=currentRows.filter(r=>!r.isNew||(!r.deleted&&String(r.name||'').trim())).map(r=>({...r}));
   if(!confirm('この内容でプログラムを保存しますか？'))return;
-  sendRequest({action:'adminSaveProgram',idToken:idToken,userId:currentUserId,rows:rows});
+  sendRequest({action:'adminSaveProgram',idToken:idToken,userId:currentUserId,rows:rows,trainerMemo:document.getElementById('trainerMemoInput').value});
 }
-
 function closeEditor(){
   document.getElementById('editorArea').style.display='none';
   currentUserId=null;currentRows=[];
