@@ -36,7 +36,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 textarea{min-height:82px;resize:vertical}
 button{border:0;border-radius:9px;padding:11px 15px;cursor:pointer;font:inherit;font-size:13px;font-weight:750;transition:transform .12s,filter .12s}
 button:hover{filter:brightness(.97)}button:active{transform:scale(.98)}
-.primary{background:var(--navy);color:#fff}.secondary{background:#edf3f6;color:#365064}.stop{background:#fff0ee;color:var(--red)}.activate{background:#eaf7f0;color:var(--green)}
+.primary{background:var(--navy);color:#fff}.secondary{background:#edf3f6;color:#365064}.stop{background:#fff0ee;color:var(--red)}.danger{background:#a83232;color:#fff}.activate{background:#eaf7f0;color:var(--green)}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
 .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
 table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
@@ -342,7 +342,7 @@ window.addEventListener('message',event=>{
   }else if(currentAction==='adminRevokeAccessUrl'){
     setMessage('message',data.message,'success');
     loadUsers();
-  }else if(currentAction==='adminSetStatus'){
+  }else if(currentAction==='adminSetStatus' || currentAction==='adminDeleteUser'){
     setMessage('message',data.message,'success');
     loadUsers();
   }else if(currentAction==='adminGetProgram'){
@@ -459,6 +459,14 @@ function changeStatus(userId,status){
   sendRequest({action:'adminSetStatus',idToken:idToken,userId:userId,status:status});
 }
 
+function deleteUser(userId, userName){
+  const label=(userName && userName.trim()) ? userName.trim() : userId;
+  const message='「'+label+'」(ID：'+userId+') の登録を削除しますか？\n\n利用者一覧と認証情報から削除され、パスワード・簡易ログインURLは無効になります。\n個人プログラムのスプレッドシートや、そこに保存された記録データ自体は削除されません。';
+  if(!confirm(message)) return;
+  if(!confirm('最終確認：この利用者の登録を削除します。よろしいですか？')) return;
+  sendRequest({action:'adminDeleteUser',idToken:idToken,userId:userId});
+}
+
 function openProgram(userId){
   currentUserId=userId;
   setMessage('editorMessage','プログラムを読み込んでいます。','');
@@ -493,6 +501,7 @@ function filterUsers(){
     const reset=document.createElement('button');reset.className='secondary';reset.type='button';reset.textContent='初期PW再発行';reset.onclick=()=>resetUserPassword(user.userId);actions.appendChild(reset);
     if(user.accessUrlActive){const revoke=document.createElement('button');revoke.className='stop';revoke.type='button';revoke.textContent='簡易URL無効化';revoke.onclick=()=>revokeUserAccessUrl(user.userId);actions.appendChild(revoke);}
     const toggle=document.createElement('button');toggle.className=user.status==='有効'?'stop':'activate';toggle.type='button';toggle.textContent=user.status==='有効'?'利用停止':'利用再開';toggle.onclick=()=>changeStatus(user.userId,user.status==='有効'?'停止':'有効');actions.appendChild(toggle);
+    const del=document.createElement('button');del.className='danger';del.type='button';del.textContent='登録削除';del.onclick=()=>deleteUser(user.userId,user.userName||'');actions.appendChild(del);
     card.append(main,actions);wrap.appendChild(card);
   });
 }
