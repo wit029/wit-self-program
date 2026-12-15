@@ -723,9 +723,13 @@
     <input id="loginPassword" type="password" autocomplete="current-password" placeholder="パスワード" style="width:100%;padding:13px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
     <div class="login-button-wrap"><button id="passwordLoginButton" type="button" onclick="loginWithPassword()" style="margin-top:18px;padding:14px 28px;border:0;border-radius:10px;background:var(--ink);color:#fff;font:inherit;font-weight:700">ログイン</button></div>
     <p class="message" id="status">ログイン情報を入力してください。</p>
+    <details style="margin-top:14px;text-align:left;border-top:1px solid var(--line);padding-top:12px">
+      <summary style="cursor:pointer;color:var(--blue-dark);font-size:13px;font-weight:700">パスワードを忘れた場合</summary>
+      <p class="message" style="margin-top:10px">セキュリティ保護のため、利用者IDだけでの自動リセットはできません。WITへ利用者IDを伝えて再発行を依頼してください。管理者が本人確認後に一時パスワードを発行します。次回ログイン時に新しいパスワードへの変更が必要です。</p>
+    </details>
     <section id="passwordChangeArea" style="display:none;text-align:left;margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:12px;background:#f8fafb">
       <h2 style="font-size:17px">初回パスワード変更</h2>
-      <p class="message">安全のため、新しいパスワードを設定してください（10文字以上）。</p>
+      <p class="message">安全のため、新しいパスワードを設定してください（12文字以上）。</p>
       <label for="newPassword" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">新しいパスワード</label>
       <input id="newPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
       <label for="confirmPassword" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">新しいパスワード（確認）</label>
@@ -766,6 +770,18 @@
       <p class="message">URLを保存しておくと、次回からID・パスワードを入力せずにログインできます。URLを知っている人は誰でもあなたのアカウントにアクセスできます。第三者に共有しないでください。</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onclick="issueSimpleLoginUrl()" style="padding:11px 15px;border:0;border-radius:9px;background:var(--ink);color:#fff;font-weight:700">URLを発行・再発行</button><button type="button" onclick="revokeSimpleLoginUrl()" style="padding:11px 15px;border:1px solid #d9e2e5;border-radius:9px;background:#fff;color:var(--ink);font-weight:700">URLを無効化</button></div>
       <div id="accessUrlResult" style="display:none;margin-top:12px;overflow-wrap:anywhere;font-size:12px;line-height:1.7"></div>
+    </section>
+    <section style="margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:13px;background:#fbfcfc">
+      <h2 style="font-size:16px">パスワードの変更</h2>
+      <p class="message">現在のパスワードを確認したうえで、新しいパスワードに変更します（12文字以上）。</p>
+      <label for="currentPassword" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">現在のパスワード</label>
+      <input id="currentPassword" type="password" autocomplete="current-password" style="width:100%;padding:12px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
+      <label for="accountNewPassword" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">新しいパスワード</label>
+      <input id="accountNewPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
+      <label for="accountConfirmPassword" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">新しいパスワード（確認）</label>
+      <input id="accountConfirmPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
+      <button type="button" onclick="changeAccountPassword()" style="margin-top:14px;padding:12px 18px;border:0;border-radius:9px;background:var(--ink);color:#fff;font:inherit;font-weight:700">パスワードを変更</button>
+      <p id="accountPasswordStatus" class="message" aria-live="polite"></p>
     </section>
   </section>
 
@@ -933,9 +949,22 @@
   function changeInitialPassword() {
     const a = document.getElementById('newPassword').value;
     const b = document.getElementById('confirmPassword').value;
-    if (a.length < 10) { showError('新しいパスワードは10文字以上にしてください。'); return; }
+    if (a.length < 12) { showError('新しいパスワードは12文字以上にしてください。'); return; }
     if (a !== b) { showError('確認用パスワードが一致しません。'); return; }
     sendToServer({ action: 'changeUserPassword', sessionToken: sessionToken, newPassword: a });
+  }
+
+  function changeAccountPassword() {
+    const current = document.getElementById('currentPassword').value;
+    const next = document.getElementById('accountNewPassword').value;
+    const confirmNext = document.getElementById('accountConfirmPassword').value;
+    const status = document.getElementById('accountPasswordStatus');
+    if (!current) { status.textContent = '現在のパスワードを入力してください。'; return; }
+    if (next.length < 12) { status.textContent = '新しいパスワードは12文字以上にしてください。'; return; }
+    if (next !== confirmNext) { status.textContent = '新しいパスワードが一致しません。'; return; }
+    if (current === next) { status.textContent = '現在と異なるパスワードを設定してください。'; return; }
+    status.textContent = 'パスワードを更新しています…';
+    sendToServer({ action: 'changeUserPassword', sessionToken: sessionToken, currentPassword: current, newPassword: next, changeType: 'self' });
   }
 
   function issueSimpleLoginUrl() {
@@ -1155,9 +1184,15 @@
     if (completedAction === 'changeUserPassword') {
       mustChangePassword = false;
       document.getElementById('passwordChangeArea').style.display = 'none';
-      document.getElementById('status').textContent = 'パスワードを変更しました。プログラムを読み込んでいます…';
       document.getElementById('loginPassword').value = '';
-      sendToServer({ action: 'getProgram', sessionToken: sessionToken });
+      const selfChange = data.changeType === 'self' || document.getElementById('accountPasswordStatus').textContent.includes('更新しています');
+      if (selfChange) {
+        ['currentPassword','accountNewPassword','accountConfirmPassword'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('accountPasswordStatus').textContent = 'パスワードを変更しました。次回ログインから新しいパスワードを使用してください。';
+      } else {
+        document.getElementById('status').textContent = 'パスワードを変更しました。プログラムを読み込んでいます…';
+        sendToServer({ action: 'getProgram', sessionToken: sessionToken });
+      }
       return;
     }
 
