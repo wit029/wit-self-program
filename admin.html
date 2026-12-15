@@ -1,618 +1,2045 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WIT ADMIN</title>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<style>
-:root{--navy:#183247;--blue:#159bd2;--blue-dark:#0878ad;--ink:#203443;--muted:#788994;--line:#e4ebef;--paper:#f3f7f9;--white:#fff;--green:#23845d;--red:#b94a43;--shadow:0 10px 30px rgba(27,55,73,.06)}
-*{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
-header{background:var(--white);border-bottom:1px solid var(--line);padding:16px 24px}
-.header-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px}
-.logo-mark{width:52px;height:52px;object-fit:contain;flex:0 0 auto}
-.brand-name{font-size:22px;font-weight:850;letter-spacing:.06em;line-height:1.1}.subtitle{font-size:10px;color:var(--muted);letter-spacing:.16em;margin-top:5px}
-.header-tag{margin-left:auto;padding:7px 11px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.05em}
-main{max-width:1180px;margin:34px auto 64px;padding:0 22px}
-.card{background:var(--white);padding:26px;border:1px solid rgba(224,233,238,.9);border-radius:17px;margin-bottom:18px;box-shadow:var(--shadow)}
-h1{font-size:24px;letter-spacing:.01em;margin:0 0 8px}h2{font-size:18px;letter-spacing:.01em;margin:0}
-.section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
-.section-kicker{font-size:10px;font-weight:850;letter-spacing:.15em;color:var(--blue-dark);margin-bottom:6px}
-.section-description{font-size:13px;color:var(--muted);line-height:1.7;margin:7px 0 0}
-#adminArea,#editorArea{display:none}
-#loginArea{max-width:520px;margin:70px auto;text-align:center;padding:38px 28px}
-#loginArea h1{font-size:25px}.login-mark{width:64px;height:64px;object-fit:contain;margin:0 auto 18px;display:block}
-#googleButton{display:flex;justify-content:center;margin:24px auto 18px}#status{color:var(--muted);font-size:13px;line-height:1.7}
-.dashboard-hero{padding:26px 28px;background:linear-gradient(120deg,#183247,#24536d);color:#fff;border:0;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.dashboard-hero h1{font-size:23px;margin:0 0 8px}.dashboard-hero p{margin:0;color:rgba(255,255,255,.76);font-size:13px;line-height:1.7}
-#adminEmail{margin:10px 0 0;color:rgba(255,255,255,.78);font-size:12px}
-.dashboard-grid{display:grid;grid-template-columns:minmax(280px, .78fr) minmax(0,1.6fr);gap:18px;align-items:start}
-.dashboard-grid .card{height:100%}
-label{display:block;font-size:12px;font-weight:750;color:#536674;margin:15px 0 7px}
-input,select,textarea{width:100%;padding:12px 13px;border:1px solid #d9e3e9;border-radius:9px;font:inherit;font-size:14px;color:var(--ink);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
-input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(21,155,210,.12)}
-textarea{min-height:82px;resize:vertical}
-button{border:0;border-radius:9px;padding:11px 15px;cursor:pointer;font:inherit;font-size:13px;font-weight:750;transition:transform .12s,filter .12s}
-button:hover{filter:brightness(.97)}button:active{transform:scale(.98)}
-.primary{background:var(--navy);color:#fff}.secondary{background:#edf3f6;color:#365064}.stop{background:#fff0ee;color:var(--red)}.danger{background:#a83232;color:#fff}.activate{background:#eaf7f0;color:var(--green)}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
-.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
-th,td{text-align:left;padding:14px 12px;border-bottom:1px solid #edf1f4;white-space:nowrap}
-th{background:#f7fafb;color:#758792;font-size:11px;font-weight:800;letter-spacing:.04em}
-tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
-.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:800}
-.badge.active{background:#e8f6ef;color:var(--green)}.badge.inactive{background:#fff0ee;color:var(--red)}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.exercise-row{border:1px solid var(--line);border-radius:13px;padding:17px;margin:12px 0;background:#fcfefe}.exercise-row.dragging{opacity:.45}.drag-handle{cursor:grab;font-size:18px;margin-right:8px}.row-tools{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.deleted-row{opacity:.45;border-style:dashed}
-.row-title{font-size:12px;font-weight:850;margin-bottom:10px;color:var(--blue-dark);letter-spacing:.03em}
-#message,#editorMessage{margin-top:12px;font-size:13px;line-height:1.7}.error{color:#c0392b}.success{color:var(--green)}
-.small-note{color:var(--muted);font-size:12px;line-height:1.75}
-.editor-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-#selectedUser{padding:10px 12px;background:#f2f7fa;border-radius:9px;color:#35556a;font-weight:700}
-#editorArea{scroll-margin-top:20px}
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>WIT ADMIN</title>
+        <script src="https://accounts.google.com/gsi/client" async defer></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+        <style>
+            :root {
+                --navy: #183247;
+                --blue: #159bd2;
+                --blue-dark: #0878ad;
+                --ink: #203443;
+                --muted: #788994;
+                --line: #e4ebef;
+                --paper: #f3f7f9;
+                --white: #fff;
+                --green: #23845d;
+                --red: #b94a43;
+                --shadow: 0 10px 30px rgba(27,55,73,.06)
+            }
 
-.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:7px;background:#eaf0f3;border-radius:12px}
-.admin-tab{background:transparent;color:#526978;padding:11px 18px;border-radius:8px}
-.admin-tab.active{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(20,50,70,.08)}
-.tab-panel{display:none}.tab-panel.active{display:block}
-.qr-layout{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(260px,1.2fr);gap:22px;align-items:start}
-.qr-preview{border:1px dashed #cbd8df;border-radius:14px;min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:#fbfdfe;text-align:center}
-#qrCanvas img,#qrCanvas canvas{max-width:100%;height:auto!important;margin:auto}
-.qr-placeholder{color:var(--muted);font-size:13px;line-height:1.8}
-.qr-user-title{font-size:16px;font-weight:800;color:var(--navy);margin:14px 0 4px}
-.qr-user-sub{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-@media(max-width:700px){.qr-layout{grid-template-columns:1fr}.admin-tabs{display:grid;grid-template-columns:1fr 1fr}.admin-tab{padding:10px 8px;font-size:12px}}
-@media(max-width:850px){.dashboard-grid{grid-template-columns:1fr}.dashboard-hero{align-items:flex-start;flex-direction:column}}
-@media(max-width:600px){header{padding:13px 16px}.header-inner{gap:10px}.logo-mark{width:46px;height:46px}.brand-name{font-size:20px}.header-tag{font-size:9px;padding:6px 8px}main{margin:20px auto 42px;padding:0 12px}.card{padding:20px 16px;border-radius:14px}.dashboard-hero{padding:22px 19px}.dashboard-hero h1{font-size:20px}#loginArea{margin:35px auto;padding:30px 18px}.form-grid{grid-template-columns:1fr}.section-heading{margin-bottom:16px}}
+            * {
+                box-sizing: border-box
+            }
 
-/* Overview-first admin redesign */
-.directory-tools{display:grid;grid-template-columns:minmax(220px,1fr) 190px auto;gap:10px;align-items:center;margin:18px 0 14px}.directory-tools input,.directory-tools select{margin:0}.directory-count{font-size:12px;color:var(--muted);text-align:right}.user-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.user-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff}.user-card-main{min-width:0}.user-card-id{font-weight:850;color:var(--navy);font-size:11px}.user-card-name{font-weight:850;color:var(--navy);font-size:16px;line-height:1.4}.user-card-email{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin-top:4px}.user-card-meta{display:flex;align-items:center;gap:8px;margin-top:9px}.user-card-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.user-card-actions button{padding:9px 11px}.editor-shell{padding:24px}.editor-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}.editor-top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dirty-state{font-size:11px;color:var(--muted);padding:7px 9px;background:#f2f5f7;border-radius:99px}.dirty-state.dirty{color:#9a5b08;background:#fff4dc}.editor-jump{position:sticky;top:0;z-index:5;display:flex;gap:7px;flex-wrap:wrap;padding:10px 0;margin:14px 0 4px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}.editor-jump a{text-decoration:none;color:#31536a;background:#edf3f6;padding:8px 13px;border-radius:99px;font-size:12px;font-weight:750}.editor-section{padding:20px 0;border-bottom:1px solid var(--line);scroll-margin-top:65px}.editor-section:last-of-type{border-bottom:0}.editor-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.editor-section-heading h3{font-size:17px;margin:0}.section-hint{font-size:11px;color:var(--muted)}.goal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.goal-grid label{margin:0}.goal-grid textarea{min-height:100px}
-/* Program editor: mirror the source sheet fields without splitting its prescription cell. */
-.program-table-head,.exercise-row{display:grid;grid-template-columns:minmax(220px,1.15fr) minmax(155px,.85fr) minmax(170px,.8fr) minmax(360px,2fr) 88px;gap:12px;align-items:stretch}
-.program-table-head{padding:9px 12px;background:#f5f8fa;color:#758792;font-size:11px;font-weight:800;border-radius:8px 8px 0 0}
-.exercise-row{padding:12px;border:1px solid var(--line);border-top:0;background:#fff;min-width:0}
-.exercise-row:last-child{border-radius:0 0 9px 9px}
-.exercise-row input,.exercise-row textarea{margin:0;padding:11px 13px;font-size:14px;min-height:48px;width:100%;min-width:0}
-.exercise-row textarea{min-height:92px;line-height:1.6;resize:vertical;white-space:pre-wrap}
-.exercise-row .exercise-name-cell{display:flex;align-items:center;gap:9px;min-width:0}
-.exercise-row .order-label{flex:0 0 auto;font-size:12px;font-weight:850;color:var(--blue-dark);white-space:nowrap}
-.exercise-row .drag-handle{cursor:grab;color:var(--blue-dark);font-size:18px;flex:0 0 auto}
-.exercise-row .exercise-name-cell input{font-weight:700}
-.exercise-row .delete-cell{display:flex;align-items:flex-start;justify-content:center}
-.exercise-row .delete-cell button{padding:10px 9px;font-size:12px;white-space:nowrap}
-.exercise-row.dragging{opacity:.45}.deleted-row{opacity:.5;background:#f7f7f7}
-.memo-large{min-height:110px}.editor-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:18px}.empty-state{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px;font-size:13px}
-@media(max-width:1200px){.program-table-head,.exercise-row{grid-template-columns:minmax(190px,1.1fr) minmax(130px,.8fr) minmax(150px,.8fr) minmax(280px,1.7fr) 78px;gap:8px}}
-@media(max-width:900px){.user-cards{grid-template-columns:1fr}.goal-grid{grid-template-columns:1fr}.program-table-head{display:none}.exercise-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:12px}.exercise-row .exercise-name-cell{grid-column:1/-1}.exercise-row .note-cell{grid-column:1/-1}.exercise-row .delete-cell{grid-column:1/-1;justify-content:flex-end}.editor-top{flex-direction:column}.editor-top-actions{width:100%}}
-@media(max-width:600px){.directory-tools{grid-template-columns:1fr 1fr}.directory-tools input{grid-column:1/-1}.directory-count{grid-column:1/-1;text-align:left}.editor-shell{padding:18px 14px}.exercise-row{grid-template-columns:1fr}.exercise-row .exercise-name-cell,.exercise-row .note-cell,.exercise-row .delete-cell{grid-column:auto}.editor-bottom{align-items:flex-start;flex-direction:column}.editor-jump{top:0}}
+            body {
+                margin: 0;
+                font-family: -apple-system,BlinkMacSystemFont,"Noto Sans JP","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+                background: var(--paper);
+                color: var(--ink);
+                -webkit-font-smoothing: antialiased
+            }
 
+            header {
+                background: var(--white);
+                border-bottom: 1px solid var(--line);
+                padding: 16px 24px
+            }
 
-/* Readability fix: keep member cards wide and prevent Japanese/email text from stacking vertically. */
-.user-cards{grid-template-columns:minmax(0,1fr);gap:12px}
-.user-card{grid-template-columns:minmax(0,1fr) auto;align-items:center;min-width:0;padding:16px 18px}
-.user-card-main{min-width:0;width:100%;writing-mode:horizontal-tb;}
-.user-card-name,.user-card-id,.user-card-email{writing-mode:horizontal-tb;word-break:normal;overflow-wrap:anywhere;white-space:normal;}
-.user-card-name{font-size:17px;line-height:1.5}
-.user-card-id{font-size:12px;line-height:1.5}
-.user-card-email{max-width:100%;line-height:1.5}
-.user-card-actions{max-width:100%;align-items:center}
-.user-card-actions button{white-space:nowrap}
-@media(max-width:700px){
-  .user-card{grid-template-columns:minmax(0,1fr);gap:12px}
-  .user-card-actions{justify-content:flex-start}
-  .directory-tools{grid-template-columns:1fr}
-  .directory-count{text-align:left}
-}
+            .header-inner {
+                max-width: 1180px;
+                margin: 0 auto;
+                display: flex;
+                align-items: center;
+                gap: 14px
+            }
 
-/* WIT loading overlay */
-#witLoadingOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(242,247,249,.88);backdrop-filter:blur(5px)}
-#witLoadingOverlay.is-visible{display:flex}
-.wit-loading-card{width:min(340px,100%);padding:30px 26px 26px;border:1px solid #dce7eb;border-radius:22px;background:#fff;text-align:center;box-shadow:0 18px 55px rgba(22,48,63,.14)}
-.wit-loader-mark{width:76px;height:76px;margin:0 auto 18px;position:relative;display:grid;place-items:center}
-.wit-loader-ring{position:absolute;inset:0;border:4px solid #e7eff2;border-top-color:#1685a8;border-right-color:#1d3548;border-radius:50%;animation:witSpin .9s linear infinite}
-.wit-loader-core{width:48px;height:48px;border-radius:15px;background:#17364a;color:#fff;display:grid;place-items:center;font-size:17px;font-weight:900;letter-spacing:.04em}
-.wit-loading-title{margin:0;color:#17364a;font-size:18px;font-weight:800;letter-spacing:.03em}
-.wit-loading-message{margin:9px 0 0;color:#71818a;font-size:13px;line-height:1.7}
-.wit-loading-dots{display:flex;justify-content:center;gap:6px;margin-top:17px}
-.wit-loading-dots i{width:6px;height:6px;border-radius:50%;background:#1685a8;animation:witPulse 1.1s ease-in-out infinite}
-.wit-loading-dots i:nth-child(2){animation-delay:.15s}.wit-loading-dots i:nth-child(3){animation-delay:.3s}
-@keyframes witSpin{to{transform:rotate(360deg)}}@keyframes witPulse{0%,80%,100%{opacity:.25;transform:scale(.75)}40%{opacity:1;transform:scale(1.15)}}
-@media(prefers-reduced-motion:reduce){.wit-loader-ring,.wit-loading-dots i{animation:none}}
+            .logo-mark {
+                width: 52px;
+                height: 52px;
+                object-fit: contain;
+                flex: 0 0 auto
+            }
 
-</style>
-</head>
-<body>
+            .brand-name {
+                font-size: 22px;
+                font-weight: 850;
+                letter-spacing: .06em;
+                line-height: 1.1
+            }
 
-<div id="witLoadingOverlay" role="status" aria-live="polite" aria-hidden="true">
-  <div class="wit-loading-card">
-    <div class="wit-loader-mark" aria-hidden="true"><div class="wit-loader-ring"></div><div class="wit-loader-core">WIT</div></div>
-    <p class="wit-loading-title" id="witLoadingTitle">読み込み中</p>
-    <p class="wit-loading-message" id="witLoadingMessage">情報を確認しています。しばらくお待ちください。</p>
-    <div class="wit-loading-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-  </div>
-</div>
+            .subtitle {
+                font-size: 10px;
+                color: var(--muted);
+                letter-spacing: .16em;
+                margin-top: 5px
+            }
 
-<header>
-  <div class="header-inner">
-    <img class="logo-mark" src="./WIT_logo.png" alt="WITロゴ">
-    <div><div class="brand-name">WIT</div><div class="subtitle">ADMIN MANAGEMENT SYSTEM</div></div>
-    <div class="header-tag">STAFF PORTAL</div>
-  </div>
-</header>
-<main>
-<section class="card" id="loginArea">
-  <img class="login-mark" src="./WIT_logo.png" alt="WITロゴ">
-  <div class="section-kicker">WIT ADMINISTRATION</div>
-  <h1>管理者ログイン</h1>
-  <p class="section-description">管理者アカウントでログインしてください。</p>
-  <div id="googleButton"></div>
-  <p id="status">Google認証をお待ちしています。</p>
-</section>
+            .header-tag {
+                margin-left: auto;
+                padding: 7px 11px;
+                border: 1px solid var(--line);
+                border-radius: 999px;
+                color: var(--muted);
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: .05em
+            }
 
-<section id="adminArea">
-  <div class="card dashboard-hero">
-    <div>
-      <div class="section-kicker" style="color:#9edcf2">MANAGEMENT CONSOLE</div>
-      <h1>管理ダッシュボード</h1>
-      <p>利用者情報とトレーニングプログラムを管理します。</p>
-      <p id="adminEmail"></p>
-    </div>
-    <button class="secondary" onclick="loadUsers()">↻　利用者一覧を更新</button>
-  </div>
+            main {
+                max-width: 1180px;
+                margin: 34px auto 64px;
+                padding: 0 22px
+            }
 
-  <section id="credentialNotice" class="card" style="display:none;border:1px solid #cfe5d7;background:#f5fbf7">
-    <h2 style="font-size:17px">今回発行した初期ログイン情報</h2>
-    <p class="small-note">表示対象の利用者を明記しています。初期パスワードは登録・再発行時のみ表示され、後から他の利用者のものを読み出すことはできません。</p>
-    <div id="credentialText" style="margin:12px 0;padding:13px;background:#fff;border-radius:9px;font-weight:800;line-height:1.9;overflow-wrap:anywhere"></div>
-    <button class="secondary" type="button" onclick="copyCredentials()">ログイン情報をコピー</button>
-  </section>
+            .card {
+                background: var(--white);
+                padding: 26px;
+                border: 1px solid rgba(224,233,238,.9);
+                border-radius: 17px;
+                margin-bottom: 18px;
+                box-shadow: var(--shadow)
+            }
 
-  <nav class="admin-tabs" aria-label="管理メニュー">
-    <button class="admin-tab active" type="button" onclick="switchAdminTab('members',this)">利用者管理</button>
-    <button class="admin-tab" type="button" onclick="switchAdminTab('qr',this)">QRコード発行</button>
-  </nav>
+            h1 {
+                font-size: 24px;
+                letter-spacing: .01em;
+                margin: 0 0 8px
+            }
 
-  <div id="membersTab" class="tab-panel active">
-  <div class="dashboard-grid">
-    <section class="card">
-      <div class="section-heading"><div><div class="section-kicker">NEW MEMBER</div><h2>新規利用者登録</h2><p class="section-description">利用者IDと初期パスワードを発行し、個人プログラムを紐づけます。</p></div></div>
-      <label for="newEmail">連絡先メールアドレス（任意・管理用）</label>
-      <input id="newEmail" type="email" placeholder="未入力でも登録できます" autocomplete="email">
-      <label for="newProgramFileId">プログラムファイルID</label>
-      <input id="newProgramFileId" type="text" placeholder="GoogleスプレッドシートのID">
-      <div class="actions"><button class="primary" onclick="addUser()">＋ 利用者を登録</button></div>
-      <div id="message" aria-live="polite"></div>
-    </section>
+            h2 {
+                font-size: 18px;
+                letter-spacing: .01em;
+                margin: 0
+            }
 
-    <section class="card">
-      <div class="section-heading">
-        <div><div class="section-kicker">MEMBER DIRECTORY</div><h2>利用者一覧</h2><p class="section-description">登録済み利用者の状態確認、初期パスワード再発行、プログラム編集、利用停止・再開を行います。</p></div>
-      </div>
-      <div class="directory-tools">
-        <input id="userSearch" type="search" placeholder="利用者ID・メールアドレスで検索" oninput="filterUsers()" aria-label="利用者検索">
-        <select id="userStatusFilter" onchange="filterUsers()" aria-label="利用状態で絞り込み"><option value="all">すべての利用者</option><option value="有効">有効のみ</option><option value="停止">停止中のみ</option></select>
-        <div class="directory-count" id="directoryCount"></div>
-      </div>
-      <div id="userCards" class="user-cards"></div>
-    </section>
-  </div>
-  </div><!-- /membersTab -->
+            .section-heading {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 16px;
+                margin-bottom: 20px
+            }
 
-  <section id="qrTab" class="tab-panel card">
-    <div class="section-heading"><div><div class="section-kicker">MEMBER QR CODE</div><h2>利用者QRコード発行</h2><p class="section-description">利用者IDを入力済みのログイン画面へ移動するQRコードです。認証には利用者本人のID・パスワードが必要です。</p></div></div>
-    <div class="qr-layout">
-      <div>
-        <label for="qrUserSelect">利用者を選択</label>
-        <select id="qrUserSelect" onchange="generateMemberQR()"><option value="">利用者を選択してください</option></select>
-        <p class="small-note">このQRコード自体にログイン権限はありません。簡易ログインURLは利用者本人の画面から発行します。</p>
-        <div class="actions"><button class="primary" type="button" onclick="generateMemberQR()">QRコードを発行</button><button class="secondary" type="button" onclick="copyQrUrl()">URLをコピー</button><button class="secondary" type="button" onclick="downloadQr()">画像を保存</button></div>
-        <div id="qrMessage" class="small-note" aria-live="polite"></div>
-      </div>
-      <div class="qr-preview"><div id="qrCanvas"></div><div id="qrPlaceholder" class="qr-placeholder">利用者を選択すると<br>QRコードが表示されます。</div><div id="qrUserTitle" class="qr-user-title"></div><div id="qrUserSub" class="qr-user-sub"></div></div>
-    </div>
-  </section>
-</section>
+            .section-kicker {
+                font-size: 10px;
+                font-weight: 850;
+                letter-spacing: .15em;
+                color: var(--blue-dark);
+                margin-bottom: 6px
+            }
 
-<section class="card editor-shell" id="editorArea">
-  <div class="editor-top">
-    <div><div class="section-kicker">PROGRAM BUILDER</div><h2>利用者プログラム編集</h2><p id="selectedUser" class="section-description"></p></div>
-    <div class="editor-top-actions"><span id="dirtyState" class="dirty-state">未編集</span><button class="secondary" type="button" onclick="closeEditor()">一覧へ戻る</button><button class="primary" type="button" onclick="saveProgram()">変更を保存</button></div>
-  </div>
-  <nav class="editor-jump" aria-label="編集項目へ移動"><a href="#goalsSection">目標設定</a><a href="#exercisesSection">プログラム <span id="exerciseCount">0</span></a><a href="#memoSection">トレーナーメモ</a></nav>
-  <section id="goalsSection" class="editor-section">
-    <div class="editor-section-heading"><div><div class="section-kicker">01 / GOALS</div><h3>目標設定</h3></div><span class="section-hint">カルテ C6〜C8 に保存</span></div>
-    <div class="goal-grid">
-      <label>長期目標<textarea id="longTermGoal" placeholder="長期的に目指す状態"></textarea></label>
-      <label>中期目標<textarea id="midTermGoal" placeholder="中期的に達成したい目標"></textarea></label>
-      <label>短期目標<textarea id="shortTermGoal" placeholder="直近の具体的な目標"></textarea></label>
-    </div>
-  </section>
-  <section id="exercisesSection" class="editor-section">
-    <div class="editor-section-heading"><div><div class="section-kicker">02 / PROGRAM</div><h3>トレーニングプログラム</h3><p class="section-hint">並び替え・追加・削除・内容の修正を同じ画面で行えます。</p></div><button class="secondary" type="button" onclick="addExercise()">＋ 種目を追加</button></div>
-    <div class="program-table-head"><span>順序・種目</span><span>カテゴリー</span><span>負荷・回数</span><span>指導ポイント</span><span>操作</span></div>
-    <div id="programEditor"></div>
-  </section>
-  <section id="memoSection" class="editor-section">
-    <div class="editor-section-heading"><div><div class="section-kicker">03 / COACH NOTE</div><h3>トレーナーメモ</h3></div></div>
-    <textarea id="trainerMemoInput" class="memo-large" placeholder="評価・注意点・次回の確認事項など"></textarea>
-  </section>
-  <div class="editor-bottom"><span class="section-hint">変更内容は保存するまで反映されません。</span><button class="primary" type="button" onclick="saveProgram()">変更内容を保存</button></div>
-  <div id="editorMessage" aria-live="polite"></div>
-</section>
-</main>
+            .section-description {
+                font-size: 13px;
+                color: var(--muted);
+                line-height: 1.7;
+                margin: 7px 0 0
+            }
 
-<iframe name="apiFrame" id="apiFrame" style="display:none"></iframe>
-<form id="apiForm" method="POST" target="apiFrame" action="">
-<input type="hidden" name="payload" id="payload">
-</form>
+            #adminArea,#editorArea {
+                display: none
+            }
 
-<script>
-const GOOGLE_CLIENT_ID='940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googleusercontent.com';
-// 本番WebアプリURL
-const WEB_APP_URL='https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec';
-const ADMIN_EMAIL='wit.kirinoha@gmail.com';
-let idToken=null,waiting=false,pendingRequestId=null,currentAction=null,currentUserId=null,currentSheetName=null,currentRows=[],usersCache=[],currentQrUrl="",requestTimer=null;
-let latestCredentialText='';
-let latestCredentialUserId='';
-document.addEventListener('input',e=>{if(['longTermGoal','midTermGoal','shortTermGoal','trainerMemoInput'].includes(e.target.id))markDirty();});
+            #loginArea {
+                max-width: 520px;
+                margin: 70px auto;
+                text-align: center;
+                padding: 38px 28px
+            }
 
-let googleLoginInitialized=false;
-function initializeGoogleLogin(retryCount=0){
-  if(googleLoginInitialized)return;
-  if(!window.google||!google.accounts||!google.accounts.id){
-    if(retryCount<30){setTimeout(()=>initializeGoogleLogin(retryCount+1),300);return;}
-    document.getElementById('status').textContent='Googleログインを読み込めませんでした。ページを再読み込みしてください。';
-    return;
-  }
-  const button=document.getElementById('googleButton');
-  if(!button){document.getElementById('status').textContent='ログインボタンの表示領域が見つかりません。';return;}
-  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleCredentialResponse,auto_select:false,cancel_on_tap_outside:true});
-  google.accounts.id.renderButton(button,{theme:'outline',size:'large',width:300,text:'signin_with',locale:'ja'});
-  googleLoginInitialized=true;
-}
+            #loginArea h1 {
+                font-size: 25px
+            }
 
-// 利用者画面で管理者としてGoogle認証済みの場合、IDトークンを受け取り再ログインを省略する。
-function consumeAdminTokenFromHash(){
-  // 第一優先：index.htmlから同一オリジンsessionStorageで引き継いだIDトークン
-  let token='';
-  try {
-    token=sessionStorage.getItem('wit_admin_id_token') || '';
-    if(token){
-      sessionStorage.removeItem('wit_admin_id_token');
-      sessionStorage.removeItem('wit_admin_auth_started_at');
-    }
-  } catch(storageError) {
-    document.getElementById('status').textContent='ブラウザから認証情報を読み取れませんでした。';
-    return true;
-  }
+            .login-mark {
+                width: 64px;
+                height: 64px;
+                object-fit: contain;
+                margin: 0 auto 18px;
+                display: block
+            }
 
-  // 旧方式のURLフラグメントも後方互換として受け付ける
-  const hash=window.location.hash || '';
-  if(!token && hash.startsWith('#wit_admin_token=')){
-    try { token=decodeURIComponent(hash.slice('#wit_admin_token='.length)); }
-    catch(e) { token=''; }
-    history.replaceState(null,document.title,window.location.pathname+window.location.search);
-  }
+            #googleButton {
+                display: flex;
+                justify-content: center;
+                margin: 24px auto 18px
+            }
 
-  if(!token) return false;
-  document.getElementById('status').textContent='管理者権限を確認しています…';
-  handleCredentialResponse({credential:token});
-  return true;
-}
+            #status {
+                color: var(--muted);
+                font-size: 13px;
+                line-height: 1.7
+            }
 
-function handleCredentialResponse(response){
-  if(!WEB_APP_URL || WEB_APP_URL.includes('PASTE_')){
-    document.getElementById('status').textContent='本番WebアプリURLが未設定です。管理者画面の接続設定を確認してください。';
-    return;
-  }
-  idToken=response.credential;
-  document.getElementById('status').textContent='管理者権限を確認しています…';
-  sendRequest({action:'adminGetUsers',idToken:idToken});
-}
+            .dashboard-hero {
+                padding: 26px 28px;
+                background: linear-gradient(120deg,#183247,#24536d);
+                color: #fff;
+                border: 0;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 20px
+            }
 
-function showWitLoading(action){
-  const messages={adminGetUsers:['管理画面を準備しています','利用者情報を取得しています。'],adminAddUser:['利用者を登録しています','個別のログインIDと初期パスワードを発行しています。'],adminGetProgram:['プログラムを読み込んでいます','個人プログラムを取得しています。'],adminSaveProgram:['変更を保存しています','プログラム情報を更新しています.']};
-  const item=messages[action]||['処理しています','通信が完了するまで、そのままお待ちください。'];
-  document.getElementById('witLoadingTitle').textContent=item[0];document.getElementById('witLoadingMessage').textContent=item[1];
-  const el=document.getElementById('witLoadingOverlay');el.classList.add('is-visible');el.setAttribute('aria-hidden','false');
-}
-function hideWitLoading(){const el=document.getElementById('witLoadingOverlay');if(el){el.classList.remove('is-visible');el.setAttribute('aria-hidden','true');}}
+            .dashboard-hero h1 {
+                font-size: 23px;
+                margin: 0 0 8px
+            }
 
-function sendRequest(data){
-  if(waiting){setMessage(currentAction==='adminGetUsers'?'status':(currentAction==='adminGetProgram'?'editorMessage':'message'),'別の処理を実行中です。しばらくお待ちください。','error');return;}
-  const form=document.getElementById('apiForm');
-  if(!WEB_APP_URL || WEB_APP_URL.includes('PASTE_')){
-    setMessage(data.action==='adminGetProgram'?'editorMessage':(data.action==='adminGetUsers'?'status':'message'),'本番WebアプリURLが未設定です。','error');return;
-  }
-  form.action=WEB_APP_URL;
-  waiting=true;
-  pendingRequestId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(16).slice(2);
-  currentAction=data.action;
-  showWitLoading(data.action);
-  data.requestId=pendingRequestId;
-  document.getElementById('payload').value=JSON.stringify(data);
-  try{form.submit();}catch(err){waiting=false;pendingRequestId=null;hideWitLoading();setMessage(data.action==='adminGetUsers'?'status':'message','通信を開始できませんでした：'+err.message,'error');return;}
-  clearTimeout(requestTimer);
-  requestTimer=setTimeout(()=>{
-    if(waiting){
-      waiting=false;pendingRequestId=null;hideWitLoading();
-      const target=currentAction==='adminGetUsers'?'status':(currentAction==='adminGetProgram'?'editorMessage':'message');
-      setMessage(target,'サーバーからの応答がありません。本番URL・デプロイ権限・通信先を確認してください。','error');
-    }
-  },15000);
-}
+            .dashboard-hero p {
+                margin: 0;
+                color: rgba(255,255,255,.76);
+                font-size: 13px;
+                line-height: 1.7
+            }
 
-window.addEventListener('message',event=>{
-  const allowedOrigin=event.origin==='https://script.google.com'||event.origin.endsWith('.googleusercontent.com');
-  if(!allowedOrigin)return;
-  const data=event.data;
-  if(!data||typeof data!=='object'||!waiting||data.requestId!==pendingRequestId)return;
-  waiting=false;pendingRequestId=null;clearTimeout(requestTimer);hideWitLoading();
+            #adminEmail {
+                margin: 10px 0 0;
+                color: rgba(255,255,255,.78);
+                font-size: 12px
+            }
 
-  if(!data.success){
-    const target=currentAction==='adminGetUsers'?'status':(currentAction==='adminGetProgram'?'editorMessage':'message');
-    setMessage(target,data.message||'処理に失敗しました。','error');
-    return;
-  }
+            .dashboard-grid {
+                display: grid;
+                grid-template-columns: minmax(280px, .78fr) minmax(0,1.6fr);
+                gap: 18px;
+                align-items: start
+            }
 
-  if(currentAction==='adminGetUsers'){
-    document.getElementById('loginArea').style.display='none';
-    document.getElementById('adminArea').style.display='block';
-    document.getElementById('adminEmail').textContent='管理者：'+ADMIN_EMAIL;
-    usersCache=data.users||[];
-    renderUsers(usersCache);
-    populateQrUsers(usersCache);
-  }else if(currentAction==='adminAddUser' || currentAction==='adminResetPassword'){
-    latestCredentialUserId=data.userId;
-    const credentialName=(data.userName||'利用者名未取得');
-    latestCredentialText='利用者名：'+credentialName+'\n利用者ID：'+data.userId+'\n初期パスワード：'+data.temporaryPassword;
-    document.getElementById('credentialText').textContent=latestCredentialText;
-    document.getElementById('credentialNotice').style.display='block';
-    setMessage('message',data.message+' '+credentialName+'さんの初期ログイン情報を表示しました。','success');
-    if(currentAction==='adminAddUser'){
-      document.getElementById('newEmail').value='';
-      document.getElementById('newProgramFileId').value='';
-    }
-    loadUsers();
-  }else if(currentAction==='adminRevokeAccessUrl'){
-    setMessage('message',data.message,'success');
-    loadUsers();
-  }else if(currentAction==='adminSetStatus' || currentAction==='adminDeleteUser'){
-    setMessage('message',data.message,'success');
-    loadUsers();
-  }else if(currentAction==='adminGetProgram'){
-    currentRows=(data.rows||[]).map(r=>({...r}));
-    currentUserId=data.userId;
-    currentSheetName=data.sheetName||null;
-    document.getElementById("longTermGoal").value=(data.goals&&data.goals.longTerm)||"";
-    document.getElementById("midTermGoal").value=(data.goals&&data.goals.midTerm)||"";
-    document.getElementById("shortTermGoal").value=(data.goals&&data.goals.shortTerm)||"";
-    document.getElementById("trainerMemoInput").value=data.trainerMemo||"";
-    document.getElementById('selectedUser').textContent=(data.userName||data.userId)+' / '+data.email+' / '+(data.sheetName||'日付シート');
-    renderProgramEditor(currentRows);
-    document.getElementById('editorArea').style.display='block';
-    document.getElementById('dirtyState').textContent='未編集';document.getElementById('dirtyState').classList.remove('dirty');
-    document.getElementById('editorArea').scrollIntoView({behavior:'smooth'});
-    setMessage('editorMessage','','');
-  }else if(currentAction==='adminSaveProgram'){
-    setMessage('editorMessage',data.message,'success');
-    sendRequest({action:'adminGetProgram',idToken:idToken,userId:currentUserId,sheetName:currentSheetName});
-  }
-});
+            .dashboard-grid .card {
+                height: 100%
+            }
 
-function switchAdminTab(tab,button){
-  document.querySelectorAll('.admin-tab').forEach(el=>el.classList.remove('active'));
-  document.querySelectorAll('.tab-panel').forEach(el=>el.classList.remove('active'));
-  if(button)button.classList.add('active');
-  document.getElementById(tab==='qr'?'qrTab':'membersTab').classList.add('active');
-}
+            label {
+                display: block;
+                font-size: 12px;
+                font-weight: 750;
+                color: #536674;
+                margin: 15px 0 7px
+            }
 
-function populateQrUsers(users){
-  const select=document.getElementById('qrUserSelect');
-  const previous=select.value;
-  select.innerHTML='<option value="">利用者を選択してください</option>';
-  users.forEach(user=>{
-    const option=document.createElement('option');
-    option.value=user.userId;
-    option.textContent=(user.userName||user.userId)+' ／ '+user.email+'（'+user.status+'）';
-    select.appendChild(option);
-  });
-  if(users.some(user=>user.userId===previous))select.value=previous;
-  if(select.value)generateMemberQR();
-}
+            input,select,textarea {
+                width: 100%;
+                padding: 12px 13px;
+                border: 1px solid #d9e3e9;
+                border-radius: 9px;
+                font: inherit;
+                font-size: 14px;
+                color: var(--ink);
+                background: #fff;
+                outline: none;
+                transition: border-color .15s,box-shadow .15s
+            }
 
-function generateMemberQR(){
-  const select=document.getElementById('qrUserSelect');
-  const user=usersCache.find(item=>item.userId===select.value);
-  // 初期パスワードは平文保存していないため、選択中の別利用者のものを再表示しない。
-  if(user && latestCredentialUserId && user.userId!==latestCredentialUserId){
-    document.getElementById('credentialNotice').style.display='none';
-  }else if(user && latestCredentialUserId && user.userId===latestCredentialUserId && latestCredentialText){
-    document.getElementById('credentialNotice').style.display='block';
-  }
-  const canvas=document.getElementById('qrCanvas');
-  canvas.innerHTML='';currentQrUrl='';
-  document.getElementById('qrUserTitle').textContent='';
-  document.getElementById('qrUserSub').textContent='';
-  document.getElementById('qrPlaceholder').style.display='block';
-  document.getElementById('qrMessage').textContent='';
-  if(!user)return;
-  if(user.status!=='有効'){
-    document.getElementById('qrMessage').textContent='利用停止中のアカウントです。利用再開後に発行してください。';
-    return;
-  }
-  if(typeof QRCode==='undefined'){
-    document.getElementById('qrMessage').textContent='QRコード生成ライブラリを読み込めませんでした。ページを再読み込みしてください。';
-    return;
-  }
-  currentQrUrl='https://wit029.github.io/wit-self-program/?userId='+encodeURIComponent(user.userId);
-  new QRCode(canvas,{text:currentQrUrl,width:220,height:220,colorDark:'#183247',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
-  document.getElementById('qrPlaceholder').style.display='none';
-  document.getElementById('qrUserTitle').textContent=user.userName||user.userId;
-  document.getElementById('qrUserSub').textContent=(user.email||'メールアドレス未登録')+' ／ ID：'+user.userId;
-}
+            input:focus,select:focus,textarea:focus {
+                border-color: var(--blue);
+                box-shadow: 0 0 0 3px rgba(21,155,210,.12)
+            }
 
-async function copyQrUrl(){
-  if(!currentQrUrl){document.getElementById('qrMessage').textContent='先に利用者を選択してください。';return;}
-  try{await navigator.clipboard.writeText(currentQrUrl);document.getElementById('qrMessage').textContent='ログイン用URLをコピーしました。';}
-  catch(e){document.getElementById('qrMessage').textContent='URLをコピーできませんでした。';}
-}
+            textarea {
+                min-height: 82px;
+                resize: vertical
+            }
 
-function downloadQr(){
-  if(!currentQrUrl){document.getElementById('qrMessage').textContent='先に利用者を選択してください。';return;}
-  const canvas=document.querySelector('#qrCanvas canvas');
-  const img=document.querySelector('#qrCanvas img');
-  const source=canvas?canvas.toDataURL('image/png'):(img?img.src:'');
-  if(!source){document.getElementById('qrMessage').textContent='QRコードを生成できませんでした。';return;}
-  const userId=document.getElementById('qrUserSelect').value;
-  const a=document.createElement('a');a.href=source;a.download='WIT_QR_'+userId+'.png';a.click();
-}
+            button {
+                border: 0;
+                border-radius: 9px;
+                padding: 11px 15px;
+                cursor: pointer;
+                font: inherit;
+                font-size: 13px;
+                font-weight: 750;
+                transition: transform .12s,filter .12s
+            }
 
-function loadUsers(){sendRequest({action:'adminGetUsers',idToken:idToken});}
+            button:hover {
+                filter: brightness(.97)
+            }
 
-function addUser(){
-  const email=document.getElementById('newEmail').value.trim();
-  const programFileId=document.getElementById('newProgramFileId').value.trim();
-  if(!programFileId){setMessage('message','プログラムファイルIDを入力してください。','error');return;}
-  if(!confirm('この内容で新しい利用者を登録しますか？'))return;
-  sendRequest({action:'adminAddUser',idToken:idToken,email:email,programFileId:programFileId});
-}
+            button:active {
+                transform: scale(.98)
+            }
 
-function revokeUserAccessUrl(userId){
-  if(!confirm('この利用者の簡易ログインURLを無効化しますか？保存済みのURLからはログインできなくなります。'))return;
-  sendRequest({action:'adminRevokeAccessUrl',idToken:idToken,userId:userId});
-}
+            .primary {
+                background: var(--navy);
+                color: #fff
+            }
 
-function resetUserPassword(userId){
-  if(!confirm('この利用者の初期パスワードを再発行しますか？現在のパスワードは使えなくなり、次回ログイン時に変更が必要になります。'))return;
-  sendRequest({action:'adminResetPassword',idToken:idToken,userId:userId});
-}
+            .secondary {
+                background: #edf3f6;
+                color: #365064
+            }
 
-async function copyCredentials(){
-  if(!latestCredentialText)return;
-  try{await navigator.clipboard.writeText(latestCredentialText);alert('初期ログイン情報をコピーしました。');}
-  catch(e){alert('コピーできませんでした。表示された情報を安全な方法で転記してください。');}
-}
+            .stop {
+                background: #fff0ee;
+                color: var(--red)
+            }
 
-function changeStatus(userId,status){
-  const prompt=status==='停止'?'この利用者を停止しますか？':'この利用者の利用を再開しますか？';
-  if(!confirm(prompt))return;
-  sendRequest({action:'adminSetStatus',idToken:idToken,userId:userId,status:status});
-}
+            .danger {
+                background: #a83232;
+                color: #fff
+            }
 
-function deleteUser(userId, userName){
-  const label=(userName && userName.trim()) ? userName.trim() : userId;
-  const message='「'+label+'」(ID：'+userId+') の登録を削除しますか？\n\n利用者一覧と認証情報から削除され、パスワード・簡易ログインURLは無効になります。\n個人プログラムのスプレッドシートや、そこに保存された記録データ自体は削除されません。';
-  if(!confirm(message)) return;
-  if(!confirm('最終確認：この利用者の登録を削除します。よろしいですか？')) return;
-  sendRequest({action:'adminDeleteUser',idToken:idToken,userId:userId});
-}
+            .activate {
+                background: #eaf7f0;
+                color: var(--green)
+            }
 
-function openProgram(userId){
-  currentUserId=userId;
-  setMessage('editorMessage','プログラムを読み込んでいます。','');
-  document.getElementById('editorArea').style.display='block';
-  document.getElementById('programEditor').innerHTML='';
-  document.getElementById('editorArea').scrollIntoView({behavior:'smooth'});
-  sendRequest({action:'adminGetProgram',idToken:idToken,userId:userId});
-}
+            .actions {
+                display: flex;
+                gap: 9px;
+                flex-wrap: wrap;
+                margin-top: 18px
+            }
 
-function renderUsers(users){
-  usersCache=users||[];
-  filterUsers();
-}
-function filterUsers(){
-  const q=(document.getElementById('userSearch')?.value||'').trim().toLowerCase();
-  const status=document.getElementById('userStatusFilter')?.value||'all';
-  const filtered=usersCache.filter(u=>(status==='all'||u.status===status)&&(!q||String(u.userName||'').toLowerCase().includes(q)||String(u.userId).toLowerCase().includes(q)||String(u.email).toLowerCase().includes(q)));
-  const wrap=document.getElementById('userCards');wrap.innerHTML='';
-  document.getElementById('directoryCount').textContent=filtered.length+' / '+usersCache.length+' 名';
-  if(!filtered.length){wrap.innerHTML='<div class="empty-state">該当する利用者はいません。</div>';return;}
-  filtered.forEach(user=>{
-    const card=document.createElement('article');card.className='user-card';
-    const main=document.createElement('div');main.className='user-card-main';
-    const name=document.createElement('div');name.className='user-card-name';name.textContent=(user.userName&&user.userName.trim())?user.userName:'氏名未取得';
-    const id=document.createElement('div');id.className='user-card-id';id.textContent='ID：'+user.userId;
-    const email=document.createElement('div');email.className='user-card-email';email.textContent=user.email;
-    const meta=document.createElement('div');meta.className='user-card-meta';
-    const badge=document.createElement('span');badge.className='badge '+(user.status==='有効'?'active':'inactive');badge.textContent=user.status;meta.appendChild(badge);
-    main.append(name,id,email,meta);
-    const actions=document.createElement('div');actions.className='user-card-actions';
-    const edit=document.createElement('button');edit.className='primary';edit.type='button';edit.textContent='プログラム編集';edit.onclick=()=>openProgram(user.userId);actions.appendChild(edit);
-    const reset=document.createElement('button');reset.className='secondary';reset.type='button';reset.textContent='初期PW再発行';reset.onclick=()=>resetUserPassword(user.userId);actions.appendChild(reset);
-    if(user.accessUrlActive){const revoke=document.createElement('button');revoke.className='stop';revoke.type='button';revoke.textContent='簡易URL無効化';revoke.onclick=()=>revokeUserAccessUrl(user.userId);actions.appendChild(revoke);}
-    const toggle=document.createElement('button');toggle.className=user.status==='有効'?'stop':'activate';toggle.type='button';toggle.textContent=user.status==='有効'?'利用停止':'利用再開';toggle.onclick=()=>changeStatus(user.userId,user.status==='有効'?'停止':'有効');actions.appendChild(toggle);
-    const del=document.createElement('button');del.className='danger';del.type='button';del.textContent='登録削除';del.onclick=()=>deleteUser(user.userId,user.userName||'');actions.appendChild(del);
-    card.append(main,actions);wrap.appendChild(card);
-  });
-}
+            .table-wrap {
+                overflow-x: auto;
+                border: 1px solid var(--line);
+                border-radius: 11px
+            }
 
-function markDirty(){const el=document.getElementById('dirtyState');if(el){el.textContent='未保存の変更あり';el.classList.add('dirty');}}
-function renderProgramEditor(rows){
-  const container=document.getElementById('programEditor');container.innerHTML='';
-  document.getElementById('exerciseCount').textContent=rows.filter(r=>!r.deleted).length+'種目';
-  rows.forEach((row,index)=>{
-    const block=document.createElement('div');block.className='exercise-row'+(row.deleted?' deleted-row':'');block.draggable=true;block.dataset.index=index;
-    block.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',String(index));block.classList.add('dragging');});
-    block.addEventListener('dragend',()=>block.classList.remove('dragging'));
-    block.addEventListener('dragover',e=>e.preventDefault());
-    block.addEventListener('drop',e=>{e.preventDefault();const from=Number(e.dataTransfer.getData('text/plain'));const to=Number(block.dataset.index);if(from===to||!Number.isInteger(from)||from<0||from>=currentRows.length)return;const moved=currentRows.splice(from,1)[0];currentRows.splice(to,0,moved);renderProgramEditor(currentRows);markDirty();});
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 13px;
+                min-width: 640px
+            }
 
-    // 1列目に種目名そのものを置き、重複表示をなくす。
-    const nameCell=document.createElement('div');nameCell.className='exercise-name-cell';
-    const handle=document.createElement('span');handle.className='drag-handle';handle.textContent='☰';handle.title='ドラッグして並び替え';
-    const order=document.createElement('span');order.className='order-label';order.textContent=String(index+1).padStart(2,'0');
-    const name=document.createElement('input');name.type='text';name.value=row.name||'';name.placeholder='種目名';name.disabled=!!row.deleted;name.setAttribute('aria-label','種目'+(index+1)+' 種目名');
-    name.addEventListener('input',()=>{row.name=name.value;markDirty();});
-    nameCell.append(handle,order,name);
+            th,td {
+                text-align: left;
+                padding: 14px 12px;
+                border-bottom: 1px solid #edf1f4;
+                white-space: nowrap
+            }
 
-    const categoryCell=document.createElement('div');categoryCell.className='category-cell';
-    const category=document.createElement('input');category.type='text';category.value=row.category||'';category.placeholder='カテゴリー';category.disabled=!!row.deleted;category.setAttribute('aria-label','種目'+(index+1)+' カテゴリー');
-    category.addEventListener('input',()=>{row.category=category.value;markDirty();});categoryCell.appendChild(category);
+            th {
+                background: #f7fafb;
+                color: #758792;
+                font-size: 11px;
+                font-weight: 800;
+                letter-spacing: .04em
+            }
 
-    // スプレッドシートの既存「回数」欄（I列）を文字列のまま扱う。
-    const loadRepCell=document.createElement('div');loadRepCell.className='load-rep-cell';
-    const loadRep=document.createElement('input');loadRep.type='text';loadRep.value=row.prescription||'';loadRep.placeholder='例：10×2／5呼吸';loadRep.disabled=!!row.deleted;loadRep.setAttribute('aria-label','種目'+(index+1)+' 負荷・回数');
-    loadRep.addEventListener('input',()=>{row.prescription=loadRep.value;markDirty();});loadRepCell.appendChild(loadRep);
+            tbody tr:last-child td {
+                border-bottom: 0
+            }
 
-    const noteCell=document.createElement('div');noteCell.className='note-cell';
-    const note=document.createElement('textarea');note.value=row.note||'';note.placeholder='動作のポイント・注意点・指導内容';note.disabled=!!row.deleted;note.setAttribute('aria-label','種目'+(index+1)+' 指導ポイント');
-    note.addEventListener('input',()=>{row.note=note.value;markDirty();});noteCell.appendChild(note);
+            tbody tr:hover {
+                background: #fbfdfe
+            }
 
-    const deleteCell=document.createElement('div');deleteCell.className='delete-cell';
-    const del=document.createElement('button');del.className='stop';del.type='button';del.textContent=row.deleted?'取消':'削除';del.onclick=()=>{row.deleted=!row.deleted;renderProgramEditor(currentRows);markDirty();};deleteCell.appendChild(del);
-    block.append(nameCell,categoryCell,loadRepCell,noteCell,deleteCell);container.appendChild(block);
-  });
-}
-function addExercise(){currentRows.push({isNew:true,category:'',name:'',prescription:'',note:''});renderProgramEditor(currentRows);markDirty();}
-function saveProgram(){
-  if(!currentUserId){setMessage('editorMessage','編集対象のプログラムが読み込まれていません。','error');return;}
-  const rows=currentRows.filter(r=>!r.isNew||(!r.deleted&&String(r.name||'').trim())).map(r=>({...r}));
-  const goals={longTerm:document.getElementById('longTermGoal').value,midTerm:document.getElementById('midTermGoal').value,shortTerm:document.getElementById('shortTermGoal').value};
-  if(!confirm('目標・プログラム・トレーナーメモの変更を保存しますか？'))return;
-  sendRequest({action:'adminSaveProgram',idToken:idToken,userId:currentUserId,sheetName:currentSheetName,rows:rows,goals:goals,trainerMemo:document.getElementById('trainerMemoInput').value});
-}
+            .badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 5px 10px;
+                border-radius: 99px;
+                font-size: 11px;
+                font-weight: 800
+            }
 
-function closeEditor(){
-  document.getElementById('editorArea').style.display='none';
-  currentUserId=null;currentSheetName=null;currentRows=[];
-}
+            .badge.active {
+                background: #e8f6ef;
+                color: var(--green)
+            }
 
-function setMessage(id,message,type){
-  const element=document.getElementById(id);
-  if(!element)return;
-  element.textContent=message;
-  element.className=type||'';
-}
+            .badge.inactive {
+                background: #fff0ee;
+                color: var(--red)
+            }
 
-const receivedAdminToken=consumeAdminTokenFromHash();
-if(!receivedAdminToken){
-  // 直接admin.htmlを開いた場合や再読み込み時も、Googleログインボタンを必ず表示する。
-  initializeGoogleLogin();
-}
-</script>
-</body>
+            .form-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px
+            }
+
+            .exercise-row {
+                border: 1px solid var(--line);
+                border-radius: 13px;
+                padding: 17px;
+                margin: 12px 0;
+                background: #fcfefe
+            }
+
+            .exercise-row.dragging {
+                opacity: .45
+            }
+
+            .drag-handle {
+                cursor: grab;
+                font-size: 18px;
+                margin-right: 8px
+            }
+
+            .row-tools {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 10px
+            }
+
+            .deleted-row {
+                opacity: .45;
+                border-style: dashed
+            }
+
+            .row-title {
+                font-size: 12px;
+                font-weight: 850;
+                margin-bottom: 10px;
+                color: var(--blue-dark);
+                letter-spacing: .03em
+            }
+
+            #message,#editorMessage {
+                margin-top: 12px;
+                font-size: 13px;
+                line-height: 1.7
+            }
+
+            .error {
+                color: #c0392b
+            }
+
+            .success {
+                color: var(--green)
+            }
+
+            .small-note {
+                color: var(--muted);
+                font-size: 12px;
+                line-height: 1.75
+            }
+
+            .editor-toolbar {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 12px
+            }
+
+            #selectedUser {
+                padding: 10px 12px;
+                background: #f2f7fa;
+                border-radius: 9px;
+                color: #35556a;
+                font-weight: 700
+            }
+
+            #editorArea {
+                scroll-margin-top: 20px
+            }
+
+            .admin-tabs {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+                margin: 0 0 18px;
+                padding: 7px;
+                background: #eaf0f3;
+                border-radius: 12px
+            }
+
+            .admin-tab {
+                background: transparent;
+                color: #526978;
+                padding: 11px 18px;
+                border-radius: 8px
+            }
+
+            .admin-tab.active {
+                background: #fff;
+                color: var(--navy);
+                box-shadow: 0 2px 8px rgba(20,50,70,.08)
+            }
+
+            .tab-panel {
+                display: none
+            }
+
+            .tab-panel.active {
+                display: block
+            }
+
+            .qr-layout {
+                display: grid;
+                grid-template-columns: minmax(240px,.8fr) minmax(260px,1.2fr);
+                gap: 22px;
+                align-items: start
+            }
+
+            .qr-preview {
+                border: 1px dashed #cbd8df;
+                border-radius: 14px;
+                min-height: 280px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+                background: #fbfdfe;
+                text-align: center
+            }
+
+            #qrCanvas img,#qrCanvas canvas {
+                max-width: 100%;
+                height: auto!important;
+                margin: auto
+            }
+
+            .qr-placeholder {
+                color: var(--muted);
+                font-size: 13px;
+                line-height: 1.8
+            }
+
+            .qr-user-title {
+                font-size: 16px;
+                font-weight: 800;
+                color: var(--navy);
+                margin: 14px 0 4px
+            }
+
+            .qr-user-sub {
+                font-size: 12px;
+                color: var(--muted);
+                overflow-wrap: anywhere
+            }
+
+            @media(max-width: 700px) {
+                .qr-layout {
+                    grid-template-columns:1fr
+                }
+
+                .admin-tabs {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr
+                }
+
+                .admin-tab {
+                    padding: 10px 8px;
+                    font-size: 12px
+                }
+            }
+
+            @media(max-width: 850px) {
+                .dashboard-grid {
+                    grid-template-columns:1fr
+                }
+
+                .dashboard-hero {
+                    align-items: flex-start;
+                    flex-direction: column
+                }
+            }
+
+            @media(max-width: 600px) {
+                header {
+                    padding:13px 16px
+                }
+
+                .header-inner {
+                    gap: 10px
+                }
+
+                .logo-mark {
+                    width: 46px;
+                    height: 46px
+                }
+
+                .brand-name {
+                    font-size: 20px
+                }
+
+                .header-tag {
+                    font-size: 9px;
+                    padding: 6px 8px
+                }
+
+                main {
+                    margin: 20px auto 42px;
+                    padding: 0 12px
+                }
+
+                .card {
+                    padding: 20px 16px;
+                    border-radius: 14px
+                }
+
+                .dashboard-hero {
+                    padding: 22px 19px
+                }
+
+                .dashboard-hero h1 {
+                    font-size: 20px
+                }
+
+                #loginArea {
+                    margin: 35px auto;
+                    padding: 30px 18px
+                }
+
+                .form-grid {
+                    grid-template-columns: 1fr
+                }
+
+                .section-heading {
+                    margin-bottom: 16px
+                }
+            }
+
+            /* Overview-first admin redesign */
+            .directory-tools {
+                display: grid;
+                grid-template-columns: minmax(220px,1fr) 190px auto;
+                gap: 10px;
+                align-items: center;
+                margin: 18px 0 14px
+            }
+
+            .directory-tools input,.directory-tools select {
+                margin: 0
+            }
+
+            .directory-count {
+                font-size: 12px;
+                color: var(--muted);
+                text-align: right
+            }
+
+            .user-cards {
+                display: grid;
+                grid-template-columns: repeat(2,minmax(0,1fr));
+                gap: 10px
+            }
+
+            .user-card {
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 14px 16px;
+                display: grid;
+                grid-template-columns: minmax(0,1fr) auto;
+                gap: 12px;
+                align-items: center;
+                background: #fff
+            }
+
+            .user-card-main {
+                min-width: 0
+            }
+
+            .user-card-id {
+                font-weight: 850;
+                color: var(--navy);
+                font-size: 11px
+            }
+
+            .user-card-name {
+                font-weight: 850;
+                color: var(--navy);
+                font-size: 16px;
+                line-height: 1.4
+            }
+
+            .user-card-email {
+                font-size: 12px;
+                color: var(--muted);
+                overflow-wrap: anywhere;
+                margin-top: 4px
+            }
+
+            .user-card-meta {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-top: 9px
+            }
+
+            .user-card-actions {
+                display: flex;
+                gap: 7px;
+                flex-wrap: wrap;
+                justify-content: flex-end
+            }
+
+            .user-card-actions button {
+                padding: 9px 11px
+            }
+
+            .editor-shell {
+                padding: 24px
+            }
+
+            .editor-top {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 18px
+            }
+
+            .editor-top-actions {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap
+            }
+
+            .dirty-state {
+                font-size: 11px;
+                color: var(--muted);
+                padding: 7px 9px;
+                background: #f2f5f7;
+                border-radius: 99px
+            }
+
+            .dirty-state.dirty {
+                color: #9a5b08;
+                background: #fff4dc
+            }
+
+            .editor-jump {
+                position: sticky;
+                top: 0;
+                z-index: 5;
+                display: flex;
+                gap: 7px;
+                flex-wrap: wrap;
+                padding: 10px 0;
+                margin: 14px 0 4px;
+                background: rgba(255,255,255,.96);
+                border-bottom: 1px solid var(--line)
+            }
+
+            .editor-jump a {
+                text-decoration: none;
+                color: #31536a;
+                background: #edf3f6;
+                padding: 8px 13px;
+                border-radius: 99px;
+                font-size: 12px;
+                font-weight: 750
+            }
+
+            .editor-section {
+                padding: 20px 0;
+                border-bottom: 1px solid var(--line);
+                scroll-margin-top: 65px
+            }
+
+            .editor-section:last-of-type {
+                border-bottom: 0
+            }
+
+            .editor-section-heading {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 14px
+            }
+
+            .editor-section-heading h3 {
+                font-size: 17px;
+                margin: 0
+            }
+
+            .section-hint {
+                font-size: 11px;
+                color: var(--muted)
+            }
+
+            .goal-grid {
+                display: grid;
+                grid-template-columns: repeat(3,minmax(0,1fr));
+                gap: 12px
+            }
+
+            .goal-grid label {
+                margin: 0
+            }
+
+            .goal-grid textarea {
+                min-height: 100px
+            }
+
+            /* Program editor: mirror the source sheet fields without splitting its prescription cell. */
+            .program-table-head,.exercise-row {
+                display: grid;
+                grid-template-columns: minmax(220px,1.15fr) minmax(155px,.85fr) minmax(170px,.8fr) minmax(360px,2fr) 88px;
+                gap: 12px;
+                align-items: stretch
+            }
+
+            .program-table-head {
+                padding: 9px 12px;
+                background: #f5f8fa;
+                color: #758792;
+                font-size: 11px;
+                font-weight: 800;
+                border-radius: 8px 8px 0 0
+            }
+
+            .exercise-row {
+                padding: 12px;
+                border: 1px solid var(--line);
+                border-top: 0;
+                background: #fff;
+                min-width: 0
+            }
+
+            .exercise-row:last-child {
+                border-radius: 0 0 9px 9px
+            }
+
+            .exercise-row input,.exercise-row textarea {
+                margin: 0;
+                padding: 11px 13px;
+                font-size: 14px;
+                min-height: 48px;
+                width: 100%;
+                min-width: 0
+            }
+
+            .exercise-row textarea {
+                min-height: 92px;
+                line-height: 1.6;
+                resize: vertical;
+                white-space: pre-wrap
+            }
+
+            .exercise-row .exercise-name-cell {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                min-width: 0
+            }
+
+            .exercise-row .order-label {
+                flex: 0 0 auto;
+                font-size: 12px;
+                font-weight: 850;
+                color: var(--blue-dark);
+                white-space: nowrap
+            }
+
+            .exercise-row .drag-handle {
+                cursor: grab;
+                color: var(--blue-dark);
+                font-size: 18px;
+                flex: 0 0 auto
+            }
+
+            .exercise-row .exercise-name-cell input {
+                font-weight: 700
+            }
+
+            .exercise-row .delete-cell {
+                display: flex;
+                align-items: flex-start;
+                justify-content: center
+            }
+
+            .exercise-row .delete-cell button {
+                padding: 10px 9px;
+                font-size: 12px;
+                white-space: nowrap
+            }
+
+            .exercise-row.dragging {
+                opacity: .45
+            }
+
+            .deleted-row {
+                opacity: .5;
+                background: #f7f7f7
+            }
+
+            .memo-large {
+                min-height: 110px
+            }
+
+            .editor-bottom {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding-top: 18px
+            }
+
+            .empty-state {
+                padding: 22px;
+                text-align: center;
+                color: var(--muted);
+                border: 1px dashed var(--line);
+                border-radius: 10px;
+                font-size: 13px
+            }
+
+            @media(max-width: 1200px) {
+                .program-table-head,.exercise-row {
+                    grid-template-columns:minmax(190px,1.1fr) minmax(130px,.8fr) minmax(150px,.8fr) minmax(280px,1.7fr) 78px;
+                    gap: 8px
+                }
+            }
+
+            @media(max-width: 900px) {
+                .user-cards {
+                    grid-template-columns:1fr
+                }
+
+                .goal-grid {
+                    grid-template-columns: 1fr
+                }
+
+                .program-table-head {
+                    display: none
+                }
+
+                .exercise-row {
+                    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+                    gap: 10px;
+                    padding: 12px
+                }
+
+                .exercise-row .exercise-name-cell {
+                    grid-column: 1/-1
+                }
+
+                .exercise-row .note-cell {
+                    grid-column: 1/-1
+                }
+
+                .exercise-row .delete-cell {
+                    grid-column: 1/-1;
+                    justify-content: flex-end
+                }
+
+                .editor-top {
+                    flex-direction: column
+                }
+
+                .editor-top-actions {
+                    width: 100%
+                }
+            }
+
+            @media(max-width: 600px) {
+                .directory-tools {
+                    grid-template-columns:1fr 1fr
+                }
+
+                .directory-tools input {
+                    grid-column: 1/-1
+                }
+
+                .directory-count {
+                    grid-column: 1/-1;
+                    text-align: left
+                }
+
+                .editor-shell {
+                    padding: 18px 14px
+                }
+
+                .exercise-row {
+                    grid-template-columns: 1fr
+                }
+
+                .exercise-row .exercise-name-cell,.exercise-row .note-cell,.exercise-row .delete-cell {
+                    grid-column: auto
+                }
+
+                .editor-bottom {
+                    align-items: flex-start;
+                    flex-direction: column
+                }
+
+                .editor-jump {
+                    top: 0
+                }
+            }
+
+            /* Readability fix: keep member cards wide and prevent Japanese/email text from stacking vertically. */
+            .user-cards {
+                grid-template-columns: minmax(0,1fr);
+                gap: 12px
+            }
+
+            .user-card {
+                grid-template-columns: minmax(0,1fr) auto;
+                align-items: center;
+                min-width: 0;
+                padding: 16px 18px
+            }
+
+            .user-card-main {
+                min-width: 0;
+                width: 100%;
+                writing-mode: horizontal-tb;
+            }
+
+            .user-card-name,.user-card-id,.user-card-email {
+                writing-mode: horizontal-tb;
+                word-break: normal;
+                overflow-wrap: anywhere;
+                white-space: normal;
+            }
+
+            .user-card-name {
+                font-size: 17px;
+                line-height: 1.5
+            }
+
+            .user-card-id {
+                font-size: 12px;
+                line-height: 1.5
+            }
+
+            .user-card-email {
+                max-width: 100%;
+                line-height: 1.5
+            }
+
+            .user-card-actions {
+                max-width: 100%;
+                align-items: center
+            }
+
+            .user-card-actions button {
+                white-space: nowrap
+            }
+
+            @media(max-width: 700px) {
+                .user-card {
+                    grid-template-columns:minmax(0,1fr);
+                    gap: 12px
+                }
+
+                .user-card-actions {
+                    justify-content: flex-start
+                }
+
+                .directory-tools {
+                    grid-template-columns: 1fr
+                }
+
+                .directory-count {
+                    text-align: left
+                }
+            }
+
+            /* WIT loading overlay */
+            #witLoadingOverlay {
+                position: fixed;
+                inset: 0;
+                z-index: 99999;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                padding: 24px;
+                background: rgba(242,247,249,.88);
+                backdrop-filter: blur(5px)
+            }
+
+            #witLoadingOverlay.is-visible {
+                display: flex
+            }
+
+            .wit-loading-card {
+                width: min(340px,100%);
+                padding: 30px 26px 26px;
+                border: 1px solid #dce7eb;
+                border-radius: 22px;
+                background: #fff;
+                text-align: center;
+                box-shadow: 0 18px 55px rgba(22,48,63,.14)
+            }
+
+            .wit-loader-mark {
+                width: 124px;
+                height: 124px;
+                margin: 0 auto 18px;
+                position: relative;
+                display: grid;
+                place-items: center
+            }
+
+            .wit-loader-ring {
+                position: absolute;
+                inset: 0;
+                border: 3px solid #e7eff2;
+                border-top-color: #1685a8;
+                border-right-color: #1d3548;
+                border-radius: 50%;
+                animation: witSpin 1.2s linear infinite
+            }
+
+            .wit-loader-logo {
+                width: 92px;
+                height: 92px;
+                object-fit: contain;
+                display: block;
+                position: relative;
+                z-index: 1
+            }
+
+            .wit-loading-title {
+                margin: 0;
+                color: #17364a;
+                font-size: 18px;
+                font-weight: 800;
+                letter-spacing: .03em
+            }
+
+            .wit-loading-message {
+                margin: 9px 0 0;
+                color: #71818a;
+                font-size: 13px;
+                line-height: 1.7
+            }
+
+            .wit-loading-dots {
+                display: flex;
+                justify-content: center;
+                gap: 6px;
+                margin-top: 17px
+            }
+
+            .wit-loading-dots i {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: #1685a8;
+                animation: witPulse 1.1s ease-in-out infinite
+            }
+
+            .wit-loading-dots i:nth-child(2) {
+                animation-delay: .15s
+            }
+
+            .wit-loading-dots i:nth-child(3) {
+                animation-delay: .3s
+            }
+
+            @keyframes witSpin {
+                to {
+                    transform: rotate(360deg)
+                }
+            }
+
+            @keyframes witPulse {
+                0%,80%,100% {
+                    opacity: .25;
+                    transform: scale(.75)
+                }
+
+                40% {
+                    opacity: 1;
+                    transform: scale(1.15)
+                }
+            }
+
+            @media(prefers-reduced-motion:reduce) {
+                .wit-loader-ring,.wit-loading-dots i {
+                    animation: none
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div id="witLoadingOverlay" role="status" aria-live="polite" aria-hidden="true">
+            <div class="wit-loading-card">
+                <div class="wit-loader-mark" aria-hidden="true">
+                    <div class="wit-loader-ring"></div>
+                    <img class="wit-loader-logo" src="data:image/webp;base64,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" alt="">
+                </div>
+                <p class="wit-loading-title" id="witLoadingTitle">読み込み中</p>
+                <p class="wit-loading-message" id="witLoadingMessage">情報を確認しています。しばらくお待ちください。</p>
+                <div class="wit-loading-dots" aria-hidden="true">
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                </div>
+            </div>
+        </div>
+        <header>
+            <div class="header-inner">
+                <img class="logo-mark" src="./WIT_logo.png" alt="WITロゴ">
+                <div>
+                    <div class="brand-name">WIT</div>
+                    <div class="subtitle">ADMIN MANAGEMENT SYSTEM</div>
+                </div>
+                <div class="header-tag">STAFF PORTAL</div>
+            </div>
+        </header>
+        <main>
+            <section class="card" id="loginArea">
+                <img class="login-mark" src="./WIT_logo.png" alt="WITロゴ">
+                <div class="section-kicker">WIT ADMINISTRATION</div>
+                <h1>管理者ログイン</h1>
+                <p class="section-description">管理者アカウントでログインしてください。</p>
+                <div id="googleButton"></div>
+                <p id="status">Google認証をお待ちしています。</p>
+            </section>
+            <section id="adminArea">
+                <div class="card dashboard-hero">
+                    <div>
+                        <div class="section-kicker" style="color:#9edcf2">MANAGEMENT CONSOLE</div>
+                        <h1>管理ダッシュボード</h1>
+                        <p>利用者情報とトレーニングプログラムを管理します。</p>
+                        <p id="adminEmail"></p>
+                    </div>
+                    <button class="secondary" onclick="loadUsers()">↻　利用者一覧を更新</button>
+                </div>
+                <section id="credentialNotice" class="card" style="display:none;border:1px solid #cfe5d7;background:#f5fbf7">
+                    <h2 style="font-size:17px">今回発行した初期ログイン情報</h2>
+                    <p class="small-note">表示対象の利用者を明記しています。初期パスワードは登録・再発行時のみ表示され、後から他の利用者のものを読み出すことはできません。</p>
+                    <div id="credentialText" style="margin:12px 0;padding:13px;background:#fff;border-radius:9px;font-weight:800;line-height:1.9;overflow-wrap:anywhere"></div>
+                    <button class="secondary" type="button" onclick="copyCredentials()">ログイン情報をコピー</button>
+                </section>
+                <nav class="admin-tabs" aria-label="管理メニュー">
+                    <button class="admin-tab active" type="button" onclick="switchAdminTab('members',this)">利用者管理</button>
+                    <button class="admin-tab" type="button" onclick="switchAdminTab('qr',this)">QRコード発行</button>
+                </nav>
+                <div id="membersTab" class="tab-panel active">
+                    <div class="dashboard-grid">
+                        <section class="card">
+                            <div class="section-heading">
+                                <div>
+                                    <div class="section-kicker">NEW MEMBER</div>
+                                    <h2>新規利用者登録</h2>
+                                    <p class="section-description">利用者IDと初期パスワードを発行し、個人プログラムを紐づけます。</p>
+                                </div>
+                            </div>
+                            <label for="newEmail">連絡先メールアドレス（任意・管理用）</label>
+                            <input id="newEmail" type="email" placeholder="未入力でも登録できます" autocomplete="email">
+                            <label for="newProgramFileId">プログラムファイルID</label>
+                            <input id="newProgramFileId" type="text" placeholder="GoogleスプレッドシートのID">
+                            <div class="actions">
+                                <button class="primary" onclick="addUser()">＋ 利用者を登録</button>
+                            </div>
+                            <div id="message" aria-live="polite"></div>
+                        </section>
+                        <section class="card">
+                            <div class="section-heading">
+                                <div>
+                                    <div class="section-kicker">MEMBER DIRECTORY</div>
+                                    <h2>利用者一覧</h2>
+                                    <p class="section-description">登録済み利用者の状態確認、初期パスワード再発行、プログラム編集、利用停止・再開を行います。</p>
+                                </div>
+                            </div>
+                            <div class="directory-tools">
+                                <input id="userSearch" type="search" placeholder="利用者ID・メールアドレスで検索" oninput="filterUsers()" aria-label="利用者検索">
+                                <select id="userStatusFilter" onchange="filterUsers()" aria-label="利用状態で絞り込み">
+                                    <option value="all">すべての利用者</option>
+                                    <option value="有効">有効のみ</option>
+                                    <option value="停止">停止中のみ</option>
+                                </select>
+                                <div class="directory-count" id="directoryCount"></div>
+                            </div>
+                            <div id="userCards" class="user-cards"></div>
+                        </section>
+                    </div>
+                </div>
+                <!-- /membersTab -->
+                <section id="qrTab" class="tab-panel card">
+                    <div class="section-heading">
+                        <div>
+                            <div class="section-kicker">MEMBER QR CODE</div>
+                            <h2>利用者QRコード発行</h2>
+                            <p class="section-description">利用者IDを入力済みのログイン画面へ移動するQRコードです。認証には利用者本人のID・パスワードが必要です。</p>
+                        </div>
+                    </div>
+                    <div class="qr-layout">
+                        <div>
+                            <label for="qrUserSelect">利用者を選択</label>
+                            <select id="qrUserSelect" onchange="generateMemberQR()">
+                                <option value="">利用者を選択してください</option>
+                            </select>
+                            <p class="small-note">このQRコード自体にログイン権限はありません。簡易ログインURLは利用者本人の画面から発行します。</p>
+                            <div class="actions">
+                                <button class="primary" type="button" onclick="generateMemberQR()">QRコードを発行</button>
+                                <button class="secondary" type="button" onclick="copyQrUrl()">URLをコピー</button>
+                                <button class="secondary" type="button" onclick="downloadQr()">画像を保存</button>
+                            </div>
+                            <div id="qrMessage" class="small-note" aria-live="polite"></div>
+                        </div>
+                        <div class="qr-preview">
+                            <div id="qrCanvas"></div>
+                            <div id="qrPlaceholder" class="qr-placeholder">
+                                利用者を選択すると<br>QRコードが表示されます。
+                            </div>
+                            <div id="qrUserTitle" class="qr-user-title"></div>
+                            <div id="qrUserSub" class="qr-user-sub"></div>
+                        </div>
+                    </div>
+                </section>
+            </section>
+            <section class="card editor-shell" id="editorArea">
+                <div class="editor-top">
+                    <div>
+                        <div class="section-kicker">PROGRAM BUILDER</div>
+                        <h2>利用者プログラム編集</h2>
+                        <p id="selectedUser" class="section-description"></p>
+                    </div>
+                    <div class="editor-top-actions">
+                        <span id="dirtyState" class="dirty-state">未編集</span>
+                        <button class="secondary" type="button" onclick="closeEditor()">一覧へ戻る</button>
+                        <button class="primary" type="button" onclick="saveProgram()">変更を保存</button>
+                    </div>
+                </div>
+                <nav class="editor-jump" aria-label="編集項目へ移動">
+                    <a href="#goalsSection">目標設定</a>
+                    <a href="#exercisesSection">
+                        プログラム <span id="exerciseCount">0</span>
+                    </a>
+                    <a href="#memoSection">トレーナーメモ</a>
+                </nav>
+                <section id="goalsSection" class="editor-section">
+                    <div class="editor-section-heading">
+                        <div>
+                            <div class="section-kicker">01 / GOALS</div>
+                            <h3>目標設定</h3>
+                        </div>
+                        <span class="section-hint">カルテ C6〜C8 に保存</span>
+                    </div>
+                    <div class="goal-grid">
+                        <label>
+                            長期目標<textarea id="longTermGoal" placeholder="長期的に目指す状態"></textarea>
+                        </label>
+                        <label>
+                            中期目標<textarea id="midTermGoal" placeholder="中期的に達成したい目標"></textarea>
+                        </label>
+                        <label>
+                            短期目標<textarea id="shortTermGoal" placeholder="直近の具体的な目標"></textarea>
+                        </label>
+                    </div>
+                </section>
+                <section id="exercisesSection" class="editor-section">
+                    <div class="editor-section-heading">
+                        <div>
+                            <div class="section-kicker">02 / PROGRAM</div>
+                            <h3>トレーニングプログラム</h3>
+                            <p class="section-hint">並び替え・追加・削除・内容の修正を同じ画面で行えます。</p>
+                        </div>
+                        <button class="secondary" type="button" onclick="addExercise()">＋ 種目を追加</button>
+                    </div>
+                    <div class="program-table-head">
+                        <span>順序・種目</span>
+                        <span>カテゴリー</span>
+                        <span>負荷・回数</span>
+                        <span>指導ポイント</span>
+                        <span>操作</span>
+                    </div>
+                    <div id="programEditor"></div>
+                </section>
+                <section id="memoSection" class="editor-section">
+                    <div class="editor-section-heading">
+                        <div>
+                            <div class="section-kicker">03 / COACH NOTE</div>
+                            <h3>トレーナーメモ</h3>
+                        </div>
+                    </div>
+                    <textarea id="trainerMemoInput" class="memo-large" placeholder="評価・注意点・次回の確認事項など"></textarea>
+                </section>
+                <div class="editor-bottom">
+                    <span class="section-hint">変更内容は保存するまで反映されません。</span>
+                    <button class="primary" type="button" onclick="saveProgram()">変更内容を保存</button>
+                </div>
+                <div id="editorMessage" aria-live="polite"></div>
+            </section>
+        </main>
+        <iframe name="apiFrame" id="apiFrame" style="display:none"></iframe>
+        <form id="apiForm" method="POST" target="apiFrame" action="">
+            <input type="hidden" name="payload" id="payload">
+        </form>
+        <script>
+            const GOOGLE_CLIENT_ID = '940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googleusercontent.com';
+            // 本番WebアプリURL
+            const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec';
+            const ADMIN_EMAIL = 'wit.kirinoha@gmail.com';
+            let idToken = null
+              , waiting = false
+              , pendingRequestId = null
+              , currentAction = null
+              , currentUserId = null
+              , currentSheetName = null
+              , currentRows = []
+              , usersCache = []
+              , currentQrUrl = ""
+              , requestTimer = null;
+            let latestCredentialText = '';
+            let latestCredentialUserId = '';
+            document.addEventListener('input', e => {
+                if (['longTermGoal', 'midTermGoal', 'shortTermGoal', 'trainerMemoInput'].includes(e.target.id))
+                    markDirty();
+            }
+            );
+
+            let googleLoginInitialized = false;
+            function initializeGoogleLogin(retryCount=0) {
+                if (googleLoginInitialized)
+                    return;
+                if (!window.google || !google.accounts || !google.accounts.id) {
+                    if (retryCount < 30) {
+                        setTimeout( () => initializeGoogleLogin(retryCount + 1), 300);
+                        return;
+                    }
+                    document.getElementById('status').textContent = 'Googleログインを読み込めませんでした。ページを再読み込みしてください。';
+                    return;
+                }
+                const button = document.getElementById('googleButton');
+                if (!button) {
+                    document.getElementById('status').textContent = 'ログインボタンの表示領域が見つかりません。';
+                    return;
+                }
+                google.accounts.id.initialize({
+                    client_id: GOOGLE_CLIENT_ID,
+                    callback: handleCredentialResponse,
+                    auto_select: false,
+                    cancel_on_tap_outside: true
+                });
+                google.accounts.id.renderButton(button, {
+                    theme: 'outline',
+                    size: 'large',
+                    width: 300,
+                    text: 'signin_with',
+                    locale: 'ja'
+                });
+                googleLoginInitialized = true;
+            }
+
+            // 利用者画面で管理者としてGoogle認証済みの場合、IDトークンを受け取り再ログインを省略する。
+            function consumeAdminTokenFromHash() {
+                // 第一優先：index.htmlから同一オリジンsessionStorageで引き継いだIDトークン
+                let token = '';
+                try {
+                    token = sessionStorage.getItem('wit_admin_id_token') || '';
+                    if (token) {
+                        sessionStorage.removeItem('wit_admin_id_token');
+                        sessionStorage.removeItem('wit_admin_auth_started_at');
+                    }
+                } catch (storageError) {
+                    document.getElementById('status').textContent = 'ブラウザから認証情報を読み取れませんでした。';
+                    return true;
+                }
+
+                // 旧方式のURLフラグメントも後方互換として受け付ける
+                const hash = window.location.hash || '';
+                if (!token && hash.startsWith('#wit_admin_token=')) {
+                    try {
+                        token = decodeURIComponent(hash.slice('#wit_admin_token='.length));
+                    } catch (e) {
+                        token = '';
+                    }
+                    history.replaceState(null, document.title, window.location.pathname + window.location.search);
+                }
+
+                if (!token)
+                    return false;
+                document.getElementById('status').textContent = '管理者権限を確認しています…';
+                handleCredentialResponse({
+                    credential: token
+                });
+                return true;
+            }
+
+            function handleCredentialResponse(response) {
+                if (!WEB_APP_URL || WEB_APP_URL.includes('PASTE_')) {
+                    document.getElementById('status').textContent = '本番WebアプリURLが未設定です。管理者画面の接続設定を確認してください。';
+                    return;
+                }
+                idToken = response.credential;
+                document.getElementById('status').textContent = '管理者権限を確認しています…';
+                sendRequest({
+                    action: 'adminGetUsers',
+                    idToken: idToken
+                });
+            }
+
+            function showWitLoading(action) {
+                const messages = {
+                    adminGetUsers: ['管理画面を準備しています', '利用者情報を取得しています。'],
+                    adminAddUser: ['利用者を登録しています', '個別のログインIDと初期パスワードを発行しています。'],
+                    adminGetProgram: ['プログラムを読み込んでいます', '個人プログラムを取得しています。'],
+                    adminSaveProgram: ['変更を保存しています', 'プログラム情報を更新しています.']
+                };
+                // 管理者側もログイン後の利用者一覧取得時のみ表示する
+                if (action !== 'adminGetUsers')
+                    return;
+                const item = messages[action];
+                document.getElementById('witLoadingTitle').textContent = item[0];
+                document.getElementById('witLoadingMessage').textContent = item[1];
+                const el = document.getElementById('witLoadingOverlay');
+                el.classList.add('is-visible');
+                el.setAttribute('aria-hidden', 'false');
+            }
+            function hideWitLoading() {
+                const el = document.getElementById('witLoadingOverlay');
+                if (el) {
+                    el.classList.remove('is-visible');
+                    el.setAttribute('aria-hidden', 'true');
+                }
+            }
+
+            function sendRequest(data) {
+                if (waiting) {
+                    setMessage(currentAction === 'adminGetUsers' ? 'status' : (currentAction === 'adminGetProgram' ? 'editorMessage' : 'message'), '別の処理を実行中です。しばらくお待ちください。', 'error');
+                    return;
+                }
+                const form = document.getElementById('apiForm');
+                if (!WEB_APP_URL || WEB_APP_URL.includes('PASTE_')) {
+                    setMessage(data.action === 'adminGetProgram' ? 'editorMessage' : (data.action === 'adminGetUsers' ? 'status' : 'message'), '本番WebアプリURLが未設定です。', 'error');
+                    return;
+                }
+                form.action = WEB_APP_URL;
+                waiting = true;
+                pendingRequestId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(16).slice(2);
+                currentAction = data.action;
+                if (data.action === 'adminGetUsers')
+                    showWitLoading(data.action);
+                data.requestId = pendingRequestId;
+                document.getElementById('payload').value = JSON.stringify(data);
+                try {
+                    form.submit();
+                } catch (err) {
+                    waiting = false;
+                    pendingRequestId = null;
+                    hideWitLoading();
+                    setMessage(data.action === 'adminGetUsers' ? 'status' : 'message', '通信を開始できませんでした：' + err.message, 'error');
+                    return;
+                }
+                clearTimeout(requestTimer);
+                requestTimer = setTimeout( () => {
+                    if (waiting) {
+                        waiting = false;
+                        pendingRequestId = null;
+                        hideWitLoading();
+                        const target = currentAction === 'adminGetUsers' ? 'status' : (currentAction === 'adminGetProgram' ? 'editorMessage' : 'message');
+                        setMessage(target, 'サーバーからの応答がありません。本番URL・デプロイ権限・通信先を確認してください。', 'error');
+                    }
+                }
+                , 15000);
+            }
+
+            window.addEventListener('message', event => {
+                const allowedOrigin = event.origin === 'https://script.google.com' || event.origin.endsWith('.googleusercontent.com');
+                if (!allowedOrigin)
+                    return;
+                const data = event.data;
+                if (!data || typeof data !== 'object' || !waiting || data.requestId !== pendingRequestId)
+                    return;
+                waiting = false;
+                pendingRequestId = null;
+                clearTimeout(requestTimer);
+                hideWitLoading();
+
+                if (!data.success) {
+                    const target = currentAction === 'adminGetUsers' ? 'status' : (currentAction === 'adminGetProgram' ? 'editorMessage' : 'message');
+                    setMessage(target, data.message || '処理に失敗しました。', 'error');
+                    return;
+                }
+
+                if (currentAction === 'adminGetUsers') {
+                    document.getElementById('loginArea').style.display = 'none';
+                    document.getElementById('adminArea').style.display = 'block';
+                    document.getElementById('adminEmail').textContent = '管理者：' + ADMIN_EMAIL;
+                    usersCache = data.users || [];
+                    renderUsers(usersCache);
+                    populateQrUsers(usersCache);
+                } else if (currentAction === 'adminAddUser' || currentAction === 'adminResetPassword') {
+                    latestCredentialUserId = data.userId;
+                    const credentialName = (data.userName || '利用者名未取得');
+                    latestCredentialText = '利用者名：' + credentialName + '\n利用者ID：' + data.userId + '\n初期パスワード：' + data.temporaryPassword;
+                    document.getElementById('credentialText').textContent = latestCredentialText;
+                    document.getElementById('credentialNotice').style.display = 'block';
+                    setMessage('message', data.message + ' ' + credentialName + 'さんの初期ログイン情報を表示しました。', 'success');
+                    if (currentAction === 'adminAddUser') {
+                        document.getElementById('newEmail').value = '';
+                        document.getElementById('newProgramFileId').value = '';
+                    }
+                    loadUsers();
+                } else if (currentAction === 'adminRevokeAccessUrl') {
+                    setMessage('message', data.message, 'success');
+                    loadUsers();
+                } else if (currentAction === 'adminSetStatus' || currentAction === 'adminDeleteUser') {
+                    setMessage('message', data.message, 'success');
+                    loadUsers();
+                } else if (currentAction === 'adminGetProgram') {
+                    currentRows = (data.rows || []).map(r => ({
+                        ...r
+                    }));
+                    currentUserId = data.userId;
+                    currentSheetName = data.sheetName || null;
+                    document.getElementById("longTermGoal").value = (data.goals && data.goals.longTerm) || "";
+                    document.getElementById("midTermGoal").value = (data.goals && data.goals.midTerm) || "";
+                    document.getElementById("shortTermGoal").value = (data.goals && data.goals.shortTerm) || "";
+                    document.getElementById("trainerMemoInput").value = data.trainerMemo || "";
+                    document.getElementById('selectedUser').textContent = (data.userName || data.userId) + ' / ' + data.email + ' / ' + (data.sheetName || '日付シート');
+                    renderProgramEditor(currentRows);
+                    document.getElementById('editorArea').style.display = 'block';
+                    document.getElementById('dirtyState').textContent = '未編集';
+                    document.getElementById('dirtyState').classList.remove('dirty');
+                    document.getElementById('editorArea').scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                    setMessage('editorMessage', '', '');
+                } else if (currentAction === 'adminSaveProgram') {
+                    setMessage('editorMessage', data.message, 'success');
+                    sendRequest({
+                        action: 'adminGetProgram',
+                        idToken: idToken,
+                        userId: currentUserId,
+                        sheetName: currentSheetName
+                    });
+                }
+            }
+            );
+
+            function switchAdminTab(tab, button) {
+                document.querySelectorAll('.admin-tab').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+                if (button)
+                    button.classList.add('active');
+                document.getElementById(tab === 'qr' ? 'qrTab' : 'membersTab').classList.add('active');
+            }
+
+            function populateQrUsers(users) {
+                const select = document.getElementById('qrUserSelect');
+                const previous = select.value;
+                select.innerHTML = '<option value="">利用者を選択してください</option>';
+                users.forEach(user => {
+                    const option = document.createElement('option');
+                    option.value = user.userId;
+                    option.textContent = (user.userName || user.userId) + ' ／ ' + user.email + '（' + user.status + '）';
+                    select.appendChild(option);
+                }
+                );
+                if (users.some(user => user.userId === previous))
+                    select.value = previous;
+                if (select.value)
+                    generateMemberQR();
+            }
+
+            function generateMemberQR() {
+                const select = document.getElementById('qrUserSelect');
+                const user = usersCache.find(item => item.userId === select.value);
+                // 初期パスワードは平文保存していないため、選択中の別利用者のものを再表示しない。
+                if (user && latestCredentialUserId && user.userId !== latestCredentialUserId) {
+                    document.getElementById('credentialNotice').style.display = 'none';
+                } else if (user && latestCredentialUserId && user.userId === latestCredentialUserId && latestCredentialText) {
+                    document.getElementById('credentialNotice').style.display = 'block';
+                }
+                const canvas = document.getElementById('qrCanvas');
+                canvas.innerHTML = '';
+                currentQrUrl = '';
+                document.getElementById('qrUserTitle').textContent = '';
+                document.getElementById('qrUserSub').textContent = '';
+                document.getElementById('qrPlaceholder').style.display = 'block';
+                document.getElementById('qrMessage').textContent = '';
+                if (!user)
+                    return;
+                if (user.status !== '有効') {
+                    document.getElementById('qrMessage').textContent = '利用停止中のアカウントです。利用再開後に発行してください。';
+                    return;
+                }
+                if (typeof QRCode === 'undefined') {
+                    document.getElementById('qrMessage').textContent = 'QRコード生成ライブラリを読み込めませんでした。ページを再読み込みしてください。';
+                    return;
+                }
+                currentQrUrl = 'https://wit029.github.io/wit-self-program/?userId=' + encodeURIComponent(user.userId);
+                new QRCode(canvas,{
+                    text: currentQrUrl,
+                    width: 220,
+                    height: 220,
+                    colorDark: '#183247',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+                document.getElementById('qrPlaceholder').style.display = 'none';
+                document.getElementById('qrUserTitle').textContent = user.userName || user.userId;
+                document.getElementById('qrUserSub').textContent = (user.email || 'メールアドレス未登録') + ' ／ ID：' + user.userId;
+            }
+
+            async function copyQrUrl() {
+                if (!currentQrUrl) {
+                    document.getElementById('qrMessage').textContent = '先に利用者を選択してください。';
+                    return;
+                }
+                try {
+                    await navigator.clipboard.writeText(currentQrUrl);
+                    document.getElementById('qrMessage').textContent = 'ログイン用URLをコピーしました。';
+                } catch (e) {
+                    document.getElementById('qrMessage').textContent = 'URLをコピーできませんでした。';
+                }
+            }
+
+            function downloadQr() {
+                if (!currentQrUrl) {
+                    document.getElementById('qrMessage').textContent = '先に利用者を選択してください。';
+                    return;
+                }
+                const canvas = document.querySelector('#qrCanvas canvas');
+                const img = document.querySelector('#qrCanvas img');
+                const source = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+                if (!source) {
+                    document.getElementById('qrMessage').textContent = 'QRコードを生成できませんでした。';
+                    return;
+                }
+                const userId = document.getElementById('qrUserSelect').value;
+                const a = document.createElement('a');
+                a.href = source;
+                a.download = 'WIT_QR_' + userId + '.png';
+                a.click();
+            }
+
+            function loadUsers() {
+                sendRequest({
+                    action: 'adminGetUsers',
+                    idToken: idToken
+                });
+            }
+
+            function addUser() {
+                const email = document.getElementById('newEmail').value.trim();
+                const programFileId = document.getElementById('newProgramFileId').value.trim();
+                if (!programFileId) {
+                    setMessage('message', 'プログラムファイルIDを入力してください。', 'error');
+                    return;
+                }
+                if (!confirm('この内容で新しい利用者を登録しますか？'))
+                    return;
+                sendRequest({
+                    action: 'adminAddUser',
+                    idToken: idToken,
+                    email: email,
+                    programFileId: programFileId
+                });
+            }
+
+            function revokeUserAccessUrl(userId) {
+                if (!confirm('この利用者の簡易ログインURLを無効化しますか？保存済みのURLからはログインできなくなります。'))
+                    return;
+                sendRequest({
+                    action: 'adminRevokeAccessUrl',
+                    idToken: idToken,
+                    userId: userId
+                });
+            }
+
+            function resetUserPassword(userId) {
+                if (!confirm('この利用者の初期パスワードを再発行しますか？現在のパスワードは使えなくなり、次回ログイン時に変更が必要になります。'))
+                    return;
+                sendRequest({
+                    action: 'adminResetPassword',
+                    idToken: idToken,
+                    userId: userId
+                });
+            }
+
+            async function copyCredentials() {
+                if (!latestCredentialText)
+                    return;
+                try {
+                    await navigator.clipboard.writeText(latestCredentialText);
+                    alert('初期ログイン情報をコピーしました。');
+                } catch (e) {
+                    alert('コピーできませんでした。表示された情報を安全な方法で転記してください。');
+                }
+            }
+
+            function changeStatus(userId, status) {
+                const prompt = status === '停止' ? 'この利用者を停止しますか？' : 'この利用者の利用を再開しますか？';
+                if (!confirm(prompt))
+                    return;
+                sendRequest({
+                    action: 'adminSetStatus',
+                    idToken: idToken,
+                    userId: userId,
+                    status: status
+                });
+            }
+
+            function deleteUser(userId, userName) {
+                const label = (userName && userName.trim()) ? userName.trim() : userId;
+                const message = '「' + label + '」(ID：' + userId + ') の登録を削除しますか？\n\n利用者一覧と認証情報から削除され、パスワード・簡易ログインURLは無効になります。\n個人プログラムのスプレッドシートや、そこに保存された記録データ自体は削除されません。';
+                if (!confirm(message))
+                    return;
+                if (!confirm('最終確認：この利用者の登録を削除します。よろしいですか？'))
+                    return;
+                sendRequest({
+                    action: 'adminDeleteUser',
+                    idToken: idToken,
+                    userId: userId
+                });
+            }
+
+            function openProgram(userId) {
+                currentUserId = userId;
+                setMessage('editorMessage', 'プログラムを読み込んでいます。', '');
+                document.getElementById('editorArea').style.display = 'block';
+                document.getElementById('programEditor').innerHTML = '';
+                document.getElementById('editorArea').scrollIntoView({
+                    behavior: 'smooth'
+                });
+                sendRequest({
+                    action: 'adminGetProgram',
+                    idToken: idToken,
+                    userId: userId
+                });
+            }
+
+            function renderUsers(users) {
+                usersCache = users || [];
+                filterUsers();
+            }
+            function filterUsers() {
+                const q = (document.getElementById('userSearch')?.value || '').trim().toLowerCase();
+                const status = document.getElementById('userStatusFilter')?.value || 'all';
+                const filtered = usersCache.filter(u => (status === 'all' || u.status === status) && (!q || String(u.userName || '').toLowerCase().includes(q) || String(u.userId).toLowerCase().includes(q) || String(u.email).toLowerCase().includes(q)));
+                const wrap = document.getElementById('userCards');
+                wrap.innerHTML = '';
+                document.getElementById('directoryCount').textContent = filtered.length + ' / ' + usersCache.length + ' 名';
+                if (!filtered.length) {
+                    wrap.innerHTML = '<div class="empty-state">該当する利用者はいません。</div>';
+                    return;
+                }
+                filtered.forEach(user => {
+                    const card = document.createElement('article');
+                    card.className = 'user-card';
+                    const main = document.createElement('div');
+                    main.className = 'user-card-main';
+                    const name = document.createElement('div');
+                    name.className = 'user-card-name';
+                    name.textContent = (user.userName && user.userName.trim()) ? user.userName : '氏名未取得';
+                    const id = document.createElement('div');
+                    id.className = 'user-card-id';
+                    id.textContent = 'ID：' + user.userId;
+                    const email = document.createElement('div');
+                    email.className = 'user-card-email';
+                    email.textContent = user.email;
+                    const meta = document.createElement('div');
+                    meta.className = 'user-card-meta';
+                    const badge = document.createElement('span');
+                    badge.className = 'badge ' + (user.status === '有効' ? 'active' : 'inactive');
+                    badge.textContent = user.status;
+                    meta.appendChild(badge);
+                    main.append(name, id, email, meta);
+                    const actions = document.createElement('div');
+                    actions.className = 'user-card-actions';
+                    const edit = document.createElement('button');
+                    edit.className = 'primary';
+                    edit.type = 'button';
+                    edit.textContent = 'プログラム編集';
+                    edit.onclick = () => openProgram(user.userId);
+                    actions.appendChild(edit);
+                    const reset = document.createElement('button');
+                    reset.className = 'secondary';
+                    reset.type = 'button';
+                    reset.textContent = '初期PW再発行';
+                    reset.onclick = () => resetUserPassword(user.userId);
+                    actions.appendChild(reset);
+                    if (user.accessUrlActive) {
+                        const revoke = document.createElement('button');
+                        revoke.className = 'stop';
+                        revoke.type = 'button';
+                        revoke.textContent = '簡易URL無効化';
+                        revoke.onclick = () => revokeUserAccessUrl(user.userId);
+                        actions.appendChild(revoke);
+                    }
+                    const toggle = document.createElement('button');
+                    toggle.className = user.status === '有効' ? 'stop' : 'activate';
+                    toggle.type = 'button';
+                    toggle.textContent = user.status === '有効' ? '利用停止' : '利用再開';
+                    toggle.onclick = () => changeStatus(user.userId, user.status === '有効' ? '停止' : '有効');
+                    actions.appendChild(toggle);
+                    const del = document.createElement('button');
+                    del.className = 'danger';
+                    del.type = 'button';
+                    del.textContent = '登録削除';
+                    del.onclick = () => deleteUser(user.userId, user.userName || '');
+                    actions.appendChild(del);
+                    card.append(main, actions);
+                    wrap.appendChild(card);
+                }
+                );
+            }
+
+            function markDirty() {
+                const el = document.getElementById('dirtyState');
+                if (el) {
+                    el.textContent = '未保存の変更あり';
+                    el.classList.add('dirty');
+                }
+            }
+            function renderProgramEditor(rows) {
+                const container = document.getElementById('programEditor');
+                container.innerHTML = '';
+                document.getElementById('exerciseCount').textContent = rows.filter(r => !r.deleted).length + '種目';
+                rows.forEach( (row, index) => {
+                    const block = document.createElement('div');
+                    block.className = 'exercise-row' + (row.deleted ? ' deleted-row' : '');
+                    block.draggable = true;
+                    block.dataset.index = index;
+                    block.addEventListener('dragstart', e => {
+                        e.dataTransfer.setData('text/plain', String(index));
+                        block.classList.add('dragging');
+                    }
+                    );
+                    block.addEventListener('dragend', () => block.classList.remove('dragging'));
+                    block.addEventListener('dragover', e => e.preventDefault());
+                    block.addEventListener('drop', e => {
+                        e.preventDefault();
+                        const from = Number(e.dataTransfer.getData('text/plain'));
+                        const to = Number(block.dataset.index);
+                        if (from === to || !Number.isInteger(from) || from < 0 || from >= currentRows.length)
+                            return;
+                        const moved = currentRows.splice(from, 1)[0];
+                        currentRows.splice(to, 0, moved);
+                        renderProgramEditor(currentRows);
+                        markDirty();
+                    }
+                    );
+
+                    // 1列目に種目名そのものを置き、重複表示をなくす。
+                    const nameCell = document.createElement('div');
+                    nameCell.className = 'exercise-name-cell';
+                    const handle = document.createElement('span');
+                    handle.className = 'drag-handle';
+                    handle.textContent = '☰';
+                    handle.title = 'ドラッグして並び替え';
+                    const order = document.createElement('span');
+                    order.className = 'order-label';
+                    order.textContent = String(index + 1).padStart(2, '0');
+                    const name = document.createElement('input');
+                    name.type = 'text';
+                    name.value = row.name || '';
+                    name.placeholder = '種目名';
+                    name.disabled = !!row.deleted;
+                    name.setAttribute('aria-label', '種目' + (index + 1) + ' 種目名');
+                    name.addEventListener('input', () => {
+                        row.name = name.value;
+                        markDirty();
+                    }
+                    );
+                    nameCell.append(handle, order, name);
+
+                    const categoryCell = document.createElement('div');
+                    categoryCell.className = 'category-cell';
+                    const category = document.createElement('input');
+                    category.type = 'text';
+                    category.value = row.category || '';
+                    category.placeholder = 'カテゴリー';
+                    category.disabled = !!row.deleted;
+                    category.setAttribute('aria-label', '種目' + (index + 1) + ' カテゴリー');
+                    category.addEventListener('input', () => {
+                        row.category = category.value;
+                        markDirty();
+                    }
+                    );
+                    categoryCell.appendChild(category);
+
+                    // スプレッドシートの既存「回数」欄（I列）を文字列のまま扱う。
+                    const loadRepCell = document.createElement('div');
+                    loadRepCell.className = 'load-rep-cell';
+                    const loadRep = document.createElement('input');
+                    loadRep.type = 'text';
+                    loadRep.value = row.prescription || '';
+                    loadRep.placeholder = '例：10×2／5呼吸';
+                    loadRep.disabled = !!row.deleted;
+                    loadRep.setAttribute('aria-label', '種目' + (index + 1) + ' 負荷・回数');
+                    loadRep.addEventListener('input', () => {
+                        row.prescription = loadRep.value;
+                        markDirty();
+                    }
+                    );
+                    loadRepCell.appendChild(loadRep);
+
+                    const noteCell = document.createElement('div');
+                    noteCell.className = 'note-cell';
+                    const note = document.createElement('textarea');
+                    note.value = row.note || '';
+                    note.placeholder = '動作のポイント・注意点・指導内容';
+                    note.disabled = !!row.deleted;
+                    note.setAttribute('aria-label', '種目' + (index + 1) + ' 指導ポイント');
+                    note.addEventListener('input', () => {
+                        row.note = note.value;
+                        markDirty();
+                    }
+                    );
+                    noteCell.appendChild(note);
+
+                    const deleteCell = document.createElement('div');
+                    deleteCell.className = 'delete-cell';
+                    const del = document.createElement('button');
+                    del.className = 'stop';
+                    del.type = 'button';
+                    del.textContent = row.deleted ? '取消' : '削除';
+                    del.onclick = () => {
+                        row.deleted = !row.deleted;
+                        renderProgramEditor(currentRows);
+                        markDirty();
+                    }
+                    ;
+                    deleteCell.appendChild(del);
+                    block.append(nameCell, categoryCell, loadRepCell, noteCell, deleteCell);
+                    container.appendChild(block);
+                }
+                );
+            }
+            function addExercise() {
+                currentRows.push({
+                    isNew: true,
+                    category: '',
+                    name: '',
+                    prescription: '',
+                    note: ''
+                });
+                renderProgramEditor(currentRows);
+                markDirty();
+            }
+            function saveProgram() {
+                if (!currentUserId) {
+                    setMessage('editorMessage', '編集対象のプログラムが読み込まれていません。', 'error');
+                    return;
+                }
+                const rows = currentRows.filter(r => !r.isNew || (!r.deleted && String(r.name || '').trim())).map(r => ({
+                    ...r
+                }));
+                const goals = {
+                    longTerm: document.getElementById('longTermGoal').value,
+                    midTerm: document.getElementById('midTermGoal').value,
+                    shortTerm: document.getElementById('shortTermGoal').value
+                };
+                if (!confirm('目標・プログラム・トレーナーメモの変更を保存しますか？'))
+                    return;
+                sendRequest({
+                    action: 'adminSaveProgram',
+                    idToken: idToken,
+                    userId: currentUserId,
+                    sheetName: currentSheetName,
+                    rows: rows,
+                    goals: goals,
+                    trainerMemo: document.getElementById('trainerMemoInput').value
+                });
+            }
+
+            function closeEditor() {
+                document.getElementById('editorArea').style.display = 'none';
+                currentUserId = null;
+                currentSheetName = null;
+                currentRows = [];
+            }
+
+            function setMessage(id, message, type) {
+                const element = document.getElementById(id);
+                if (!element)
+                    return;
+                element.textContent = message;
+                element.className = type || '';
+            }
+
+            const receivedAdminToken = consumeAdminTokenFromHash();
+            if (!receivedAdminToken) {
+                // 直接admin.htmlを開いた場合や再読み込み時も、Googleログインボタンを必ず表示する。
+                initializeGoogleLogin();
+            }
+        </script>
+    </body>
 </html>
