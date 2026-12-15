@@ -138,8 +138,8 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
   </div>
 
   <section id="credentialNotice" class="card" style="display:none;border:1px solid #cfe5d7;background:#f5fbf7">
-    <h2 style="font-size:17px">初期ログイン情報</h2>
-    <p class="small-note">この情報は今回のみ表示します。安全な方法で利用者本人に伝えてください。</p>
+    <h2 style="font-size:17px">今回発行した初期ログイン情報</h2>
+    <p class="small-note">表示対象の利用者を明記しています。初期パスワードは登録・再発行時のみ表示され、後から他の利用者のものを読み出すことはできません。</p>
     <div id="credentialText" style="margin:12px 0;padding:13px;background:#fff;border-radius:9px;font-weight:800;line-height:1.9;overflow-wrap:anywhere"></div>
     <button class="secondary" type="button" onclick="copyCredentials()">ログイン情報をコピー</button>
   </section>
@@ -230,6 +230,7 @@ const WEB_APP_URL='https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0
 const ADMIN_EMAIL='wit.kirinoha@gmail.com';
 let idToken=null,waiting=false,pendingRequestId=null,currentAction=null,currentUserId=null,currentSheetName=null,currentRows=[],usersCache=[],currentQrUrl="",requestTimer=null;
 let latestCredentialText='';
+let latestCredentialUserId='';
 document.addEventListener('input',e=>{if(['longTermGoal','midTermGoal','shortTermGoal','trainerMemoInput'].includes(e.target.id))markDirty();});
 
 let googleLoginInitialized=false;
@@ -330,10 +331,12 @@ window.addEventListener('message',event=>{
     renderUsers(usersCache);
     populateQrUsers(usersCache);
   }else if(currentAction==='adminAddUser' || currentAction==='adminResetPassword'){
-    latestCredentialText='利用者ID：'+data.userId+'\n初期パスワード：'+data.temporaryPassword;
+    latestCredentialUserId=data.userId;
+    const credentialName=(data.userName||'利用者名未取得');
+    latestCredentialText='利用者名：'+credentialName+'\n利用者ID：'+data.userId+'\n初期パスワード：'+data.temporaryPassword;
     document.getElementById('credentialText').textContent=latestCredentialText;
     document.getElementById('credentialNotice').style.display='block';
-    setMessage('message',data.message+' 初期ログイン情報を上部に表示しました。','success');
+    setMessage('message',data.message+' '+credentialName+'さんの初期ログイン情報を表示しました。','success');
     if(currentAction==='adminAddUser'){
       document.getElementById('newEmail').value='';
       document.getElementById('newProgramFileId').value='';
@@ -389,6 +392,12 @@ function populateQrUsers(users){
 function generateMemberQR(){
   const select=document.getElementById('qrUserSelect');
   const user=usersCache.find(item=>item.userId===select.value);
+  // 初期パスワードは平文保存していないため、選択中の別利用者のものを再表示しない。
+  if(user && latestCredentialUserId && user.userId!==latestCredentialUserId){
+    document.getElementById('credentialNotice').style.display='none';
+  }else if(user && latestCredentialUserId && user.userId===latestCredentialUserId && latestCredentialText){
+    document.getElementById('credentialNotice').style.display='block';
+  }
   const canvas=document.getElementById('qrCanvas');
   canvas.innerHTML='';currentQrUrl='';
   document.getElementById('qrUserTitle').textContent='';
@@ -408,7 +417,7 @@ function generateMemberQR(){
   new QRCode(canvas,{text:currentQrUrl,width:220,height:220,colorDark:'#183247',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
   document.getElementById('qrPlaceholder').style.display='none';
   document.getElementById('qrUserTitle').textContent=user.userName||user.userId;
-  document.getElementById('qrUserSub').textContent=user.email+' ／ ID：'+user.userId;
+  document.getElementById('qrUserSub').textContent=(user.email||'メールアドレス未登録')+' ／ ID：'+user.userId;
 }
 
 async function copyQrUrl(){
