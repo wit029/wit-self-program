@@ -750,6 +750,7 @@
     <div class="tabs">
       <button class="tab-button active" data-tab="today" type="button">プログラム</button>
       <button class="tab-button" data-tab="history" type="button">トレーニング履歴</button>
+      <button class="tab-button" data-tab="mypage" type="button">マイページ</button>
     </div>
 
     <div class="tab-panel active" id="today">
@@ -765,24 +766,43 @@
       <p class="history-intro">過去の実施日を選択すると、その日に記録した種目を確認できます。</p>
       <div id="trainingHistory"></div>
     </div>
-    <section style="margin-top:28px;padding:18px;border:1px solid var(--line);border-radius:13px;background:#fbfcfc">
-      <h2 style="font-size:16px">簡易ログインURL</h2>
-      <p class="message">URLを保存しておくと、次回からID・パスワードを入力せずにログインできます。URLを知っている人は誰でもあなたのアカウントにアクセスできます。第三者に共有しないでください。</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onclick="issueSimpleLoginUrl()" style="padding:11px 15px;border:0;border-radius:9px;background:var(--ink);color:#fff;font-weight:700">URLを発行・再発行</button><button type="button" onclick="revokeSimpleLoginUrl()" style="padding:11px 15px;border:1px solid #d9e2e5;border-radius:9px;background:#fff;color:var(--ink);font-weight:700">URLを無効化</button></div>
-      <div id="accessUrlResult" style="display:none;margin-top:12px;overflow-wrap:anywhere;font-size:12px;line-height:1.7"></div>
-    </section>
-    <section style="margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:13px;background:#fbfcfc">
-      <h2 style="font-size:16px">パスワードの変更</h2>
-      <p class="message">現在のパスワードを確認したうえで、新しいパスワードに変更します（12文字以上）。</p>
-      <label for="currentPassword" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">現在のパスワード</label>
-      <input id="currentPassword" type="password" autocomplete="current-password" style="width:100%;padding:12px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
-      <label for="accountNewPassword" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">新しいパスワード</label>
-      <input id="accountNewPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
-      <label for="accountConfirmPassword" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">新しいパスワード（確認）</label>
-      <input id="accountConfirmPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
-      <button type="button" onclick="changeAccountPassword()" style="margin-top:14px;padding:12px 18px;border:0;border-radius:9px;background:var(--ink);color:#fff;font:inherit;font-weight:700">パスワードを変更</button>
-      <p id="accountPasswordStatus" class="message" aria-live="polite"></p>
-    </section>
+    <div class="tab-panel" id="mypage">
+      <h2>マイページ</h2>
+      <p class="message">アカウント・ログイン方法・ご自身の目標を管理できます。</p>
+
+      <section style="margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:13px;background:#fbfcfc">
+        <h2 style="font-size:16px">目標設定</h2>
+        <p class="message">目標はいつでも変更できます。トレーナーが設定したトレーニング内容には影響しません。</p>
+        <label for="myLongTerm" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">長期目標</label>
+        <textarea id="myLongTerm" rows="2" maxlength="2000" style="width:100%;padding:11px;border:1px solid #dce3e6;border-radius:9px;font:inherit;box-sizing:border-box"></textarea>
+        <label for="myMidTerm" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">中期目標</label>
+        <textarea id="myMidTerm" rows="2" maxlength="2000" style="width:100%;padding:11px;border:1px solid #dce3e6;border-radius:9px;font:inherit;box-sizing:border-box"></textarea>
+        <label for="myShortTerm" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">短期目標</label>
+        <textarea id="myShortTerm" rows="2" maxlength="2000" style="width:100%;padding:11px;border:1px solid #dce3e6;border-radius:9px;font:inherit;box-sizing:border-box"></textarea>
+        <button type="button" onclick="saveMyGoals()" style="margin-top:14px;padding:11px 17px;border:0;border-radius:9px;background:var(--ink);color:#fff;font:inherit;font-weight:700">目標を保存</button>
+        <p id="myGoalsStatus" class="message" aria-live="polite"></p>
+      </section>
+
+      <section style="margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:13px;background:#fbfcfc">
+        <h2 style="font-size:16px">ログイン設定</h2>
+        <p class="message">簡易ログインURLを保存すると、次回からID・パスワードを入力せずにログインできます。URLを知っている人は誰でもあなたのアカウントにアクセスできます。第三者に共有しないでください。</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onclick="issueSimpleLoginUrl()" style="padding:11px 15px;border:0;border-radius:9px;background:var(--ink);color:#fff;font-weight:700">URLを発行・再発行</button><button type="button" onclick="revokeSimpleLoginUrl()" style="padding:11px 15px;border:1px solid #d9e2e5;border-radius:9px;background:#fff;color:var(--ink);font-weight:700">URLを無効化</button></div>
+        <div id="accessUrlResult" style="display:none;margin-top:12px;overflow-wrap:anywhere;font-size:12px;line-height:1.7"></div>
+      </section>
+
+      <section style="margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:13px;background:#fbfcfc">
+        <h2 style="font-size:16px">パスワードの変更</h2>
+        <p class="message">現在のパスワードを確認したうえで、新しいパスワードに変更します（12文字以上）。</p>
+        <label for="currentPassword" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">現在のパスワード</label>
+        <input id="currentPassword" type="password" autocomplete="current-password" style="width:100%;padding:12px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
+        <label for="accountNewPassword" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">新しいパスワード</label>
+        <input id="accountNewPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
+        <label for="accountConfirmPassword" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">新しいパスワード（確認）</label>
+        <input id="accountConfirmPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
+        <button type="button" onclick="changeAccountPassword()" style="margin-top:14px;padding:12px 18px;border:0;border-radius:9px;background:var(--ink);color:#fff;font:inherit;font-weight:700">パスワードを変更</button>
+        <p id="accountPasswordStatus" class="message" aria-live="polite"></p>
+      </section>
+    </div>
   </section>
 
 </main>
@@ -828,6 +848,8 @@
   let requestTimer = null;
 
   let currentProgram = null;
+  let requestStartedAt = null;
+  let loginPerformance = null;
 
   let currentHistory = [];
 
@@ -967,6 +989,17 @@
     sendToServer({ action: 'changeUserPassword', sessionToken: sessionToken, currentPassword: current, newPassword: next, changeType: 'self' });
   }
 
+  function saveMyGoals() {
+    if (!sessionToken) return;
+    const goals = {
+      longTerm: document.getElementById('myLongTerm').value.trim(),
+      midTerm: document.getElementById('myMidTerm').value.trim(),
+      shortTerm: document.getElementById('myShortTerm').value.trim()
+    };
+    document.getElementById('myGoalsStatus').textContent = '目標を保存しています…';
+    sendToServer({ action: 'saveMyGoals', sessionToken: sessionToken, goals: goals });
+  }
+
   function issueSimpleLoginUrl() {
     if (!sessionToken) return;
     if (!confirm('簡易ログインURLを発行します。既存のURLがある場合は使えなくなります。URLを知っている人は誰でもログインできます。発行しますか？')) return;
@@ -1012,6 +1045,7 @@
     pendingRequestId = createRequestId();
 
     pendingAction = data.action;
+    requestStartedAt = performance.now();
     if (['loginWithPassword', 'loginWithAccessToken'].includes(data.action)) showWitLoading(data.action);
 
     data.requestId = pendingRequestId;
@@ -1123,6 +1157,18 @@
 
 
     const completedAction = pendingAction;
+    const clientElapsedMs = requestStartedAt == null ? null : Math.round(performance.now() - requestStartedAt);
+    requestStartedAt = null;
+    if (data.serverTimingMs != null) {
+      console.info('[WIT SELF PROGRAM timing]', {action: completedAction, clientElapsedMs, serverTimingMs: data.serverTimingMs, stages: data.stageTimingMs || null});
+    }
+    if (completedAction === 'loginWithPassword' || completedAction === 'loginWithAccessToken') {
+      loginPerformance = {startedAt: performance.now(), authClientMs: clientElapsedMs, authServerMs: data.serverTimingMs || null};
+    }
+    if (completedAction === 'getProgram' && loginPerformance) {
+      console.info('[WIT SELF PROGRAM login total]', {totalClientMs: Math.round(performance.now() - loginPerformance.startedAt) + (loginPerformance.authClientMs || 0), authClientMs: loginPerformance.authClientMs, authServerMs: loginPerformance.authServerMs, programClientMs: clientElapsedMs, programServerMs: data.serverTimingMs || null, stages: data.stageTimingMs || null});
+      loginPerformance = null;
+    }
 
     pendingAction = null;
 
@@ -1209,6 +1255,12 @@
       return;
     }
 
+    if (completedAction === 'saveMyGoals') {
+      document.getElementById('myGoalsStatus').textContent = '目標を保存しました。';
+      currentProgram.personalGoals = {longTerm:document.getElementById('myLongTerm').value, midTerm:document.getElementById('myMidTerm').value, shortTerm:document.getElementById('myShortTerm').value};
+      return;
+    }
+
     if (completedAction === 'revokeAccessUrl') {
       const box = document.getElementById('accessUrlResult'); box.style.display = 'none'; box.innerHTML = '';
       alert(data.message || '簡易ログインURLを無効化しました。');
@@ -1287,6 +1339,9 @@
 
 
     renderUserGoals(data.goals || {});
+    document.getElementById('myLongTerm').value = (data.personalGoals || {}).longTerm || '';
+    document.getElementById('myMidTerm').value = (data.personalGoals || {}).midTerm || '';
+    document.getElementById('myShortTerm').value = (data.personalGoals || {}).shortTerm || '';
     renderExercises(data.exercises);
     renderTrainerMemo(data.trainerMemo || '');
     renderHistory();
