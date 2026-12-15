@@ -106,9 +106,35 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
   .directory-tools{grid-template-columns:1fr}
   .directory-count{text-align:left}
 }
+
+/* WIT loading overlay */
+#witLoadingOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(242,247,249,.88);backdrop-filter:blur(5px)}
+#witLoadingOverlay.is-visible{display:flex}
+.wit-loading-card{width:min(340px,100%);padding:30px 26px 26px;border:1px solid #dce7eb;border-radius:22px;background:#fff;text-align:center;box-shadow:0 18px 55px rgba(22,48,63,.14)}
+.wit-loader-mark{width:76px;height:76px;margin:0 auto 18px;position:relative;display:grid;place-items:center}
+.wit-loader-ring{position:absolute;inset:0;border:4px solid #e7eff2;border-top-color:#1685a8;border-right-color:#1d3548;border-radius:50%;animation:witSpin .9s linear infinite}
+.wit-loader-core{width:48px;height:48px;border-radius:15px;background:#17364a;color:#fff;display:grid;place-items:center;font-size:17px;font-weight:900;letter-spacing:.04em}
+.wit-loading-title{margin:0;color:#17364a;font-size:18px;font-weight:800;letter-spacing:.03em}
+.wit-loading-message{margin:9px 0 0;color:#71818a;font-size:13px;line-height:1.7}
+.wit-loading-dots{display:flex;justify-content:center;gap:6px;margin-top:17px}
+.wit-loading-dots i{width:6px;height:6px;border-radius:50%;background:#1685a8;animation:witPulse 1.1s ease-in-out infinite}
+.wit-loading-dots i:nth-child(2){animation-delay:.15s}.wit-loading-dots i:nth-child(3){animation-delay:.3s}
+@keyframes witSpin{to{transform:rotate(360deg)}}@keyframes witPulse{0%,80%,100%{opacity:.25;transform:scale(.75)}40%{opacity:1;transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.wit-loader-ring,.wit-loading-dots i{animation:none}}
+
 </style>
 </head>
 <body>
+
+<div id="witLoadingOverlay" role="status" aria-live="polite" aria-hidden="true">
+  <div class="wit-loading-card">
+    <div class="wit-loader-mark" aria-hidden="true"><div class="wit-loader-ring"></div><div class="wit-loader-core">WIT</div></div>
+    <p class="wit-loading-title" id="witLoadingTitle">読み込み中</p>
+    <p class="wit-loading-message" id="witLoadingMessage">情報を確認しています。しばらくお待ちください。</p>
+    <div class="wit-loading-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
+</div>
+
 <header>
   <div class="header-inner">
     <img class="logo-mark" src="./WIT_logo.png" alt="WITロゴ">
@@ -287,6 +313,14 @@ function handleCredentialResponse(response){
   sendRequest({action:'adminGetUsers',idToken:idToken});
 }
 
+function showWitLoading(action){
+  const messages={adminGetUsers:['管理画面を準備しています','利用者情報を取得しています。'],adminAddUser:['利用者を登録しています','個別のログインIDと初期パスワードを発行しています。'],adminGetProgram:['プログラムを読み込んでいます','個人プログラムを取得しています。'],adminSaveProgram:['変更を保存しています','プログラム情報を更新しています.']};
+  const item=messages[action]||['処理しています','通信が完了するまで、そのままお待ちください。'];
+  document.getElementById('witLoadingTitle').textContent=item[0];document.getElementById('witLoadingMessage').textContent=item[1];
+  const el=document.getElementById('witLoadingOverlay');el.classList.add('is-visible');el.setAttribute('aria-hidden','false');
+}
+function hideWitLoading(){const el=document.getElementById('witLoadingOverlay');if(el){el.classList.remove('is-visible');el.setAttribute('aria-hidden','true');}}
+
 function sendRequest(data){
   if(waiting){setMessage(currentAction==='adminGetUsers'?'status':(currentAction==='adminGetProgram'?'editorMessage':'message'),'別の処理を実行中です。しばらくお待ちください。','error');return;}
   const form=document.getElementById('apiForm');
@@ -297,13 +331,14 @@ function sendRequest(data){
   waiting=true;
   pendingRequestId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(16).slice(2);
   currentAction=data.action;
+  showWitLoading(data.action);
   data.requestId=pendingRequestId;
   document.getElementById('payload').value=JSON.stringify(data);
-  try{form.submit();}catch(err){waiting=false;pendingRequestId=null;setMessage(data.action==='adminGetUsers'?'status':'message','通信を開始できませんでした：'+err.message,'error');return;}
+  try{form.submit();}catch(err){waiting=false;pendingRequestId=null;hideWitLoading();setMessage(data.action==='adminGetUsers'?'status':'message','通信を開始できませんでした：'+err.message,'error');return;}
   clearTimeout(requestTimer);
   requestTimer=setTimeout(()=>{
     if(waiting){
-      waiting=false;pendingRequestId=null;
+      waiting=false;pendingRequestId=null;hideWitLoading();
       const target=currentAction==='adminGetUsers'?'status':(currentAction==='adminGetProgram'?'editorMessage':'message');
       setMessage(target,'サーバーからの応答がありません。本番URL・デプロイ権限・通信先を確認してください。','error');
     }
@@ -315,7 +350,7 @@ window.addEventListener('message',event=>{
   if(!allowedOrigin)return;
   const data=event.data;
   if(!data||typeof data!=='object'||!waiting||data.requestId!==pendingRequestId)return;
-  waiting=false;pendingRequestId=null;clearTimeout(requestTimer);
+  waiting=false;pendingRequestId=null;clearTimeout(requestTimer);hideWitLoading();
 
   if(!data.success){
     const target=currentAction==='adminGetUsers'?'status':(currentAction==='adminGetProgram'?'editorMessage':'message');
