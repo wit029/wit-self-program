@@ -136,8 +136,8 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
   <div class="dashboard-grid">
     <section class="card">
       <div class="section-heading"><div><div class="section-kicker">NEW MEMBER</div><h2>新規利用者登録</h2><p class="section-description">利用者IDと初期パスワードを発行し、個人プログラムを紐づけます。</p></div></div>
-      <label for="newEmail">連絡先メールアドレス（管理用）</label>
-      <input id="newEmail" type="email" placeholder="example@gmail.com" autocomplete="email">
+      <label for="newEmail">連絡先メールアドレス（任意・管理用）</label>
+      <input id="newEmail" type="email" placeholder="未入力でも登録できます" autocomplete="email">
       <label for="newProgramFileId">プログラムファイルID</label>
       <input id="newProgramFileId" type="text" placeholder="GoogleスプレッドシートのID">
       <div class="actions"><button class="primary" onclick="addUser()">＋ 利用者を登録</button></div>
@@ -415,7 +415,7 @@ function loadUsers(){sendRequest({action:'adminGetUsers',idToken:idToken});}
 function addUser(){
   const email=document.getElementById('newEmail').value.trim();
   const programFileId=document.getElementById('newProgramFileId').value.trim();
-  if(!email||!programFileId){setMessage('message','メールアドレスとプログラムファイルIDを入力してください。','error');return;}
+  if(!programFileId){setMessage('message','プログラムファイルIDを入力してください。','error');return;}
   if(!confirm('この内容で新しい利用者を登録しますか？'))return;
   sendRequest({action:'adminAddUser',idToken:idToken,email:email,programFileId:programFileId});
 }
