@@ -2,19 +2,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WIT SELF PROGRAM</title>
-  <script src="https://accounts.google.com/gsi/client" async defer onload="initializeGoogleLogin()"></script>
 
   <style>
     :root {
-      --ink: #172b3a;
-      --muted: #71818d;
-      --line: #e5ebf0;
-      --paper: #f4f7fa;
+      --ink: #24343b;
+      --muted: #69777b;
+      --line: #e2e6e3;
+      --paper: #f5f5f1;
       --white: #ffffff;
-      --blue: #159bd2;
-      --blue-dark: #0878ad;
-      --green: #21865e;
-      --shadow: 0 12px 32px rgba(26, 52, 72, .07);
+      --blue: #557f83;
+      --blue-dark: #426c70;
+      --green: #4d806b;
+      --shadow: 0 3px 12px rgba(36, 52, 59, .045);
     }
 
     * { box-sizing: border-box; }
@@ -581,6 +580,94 @@
       .analytics-value { font-size: 22px; }
       .exercise-stat { padding: 11px 10px; }
     }
+
+    /* WIT visual refinement: calm, practical, low-gloss */
+    body { background: #f5f5f1; }
+    header { background: #fff; border-bottom-color: #e2e6e3; }
+    .card {
+      border-color: #e2e6e3;
+      border-radius: 14px;
+      box-shadow: 0 3px 12px rgba(36,52,59,.045);
+    }
+    #loginButton {
+      background: #426c70;
+      border-radius: 8px;
+      box-shadow: none;
+    }
+    #loginButton:hover { background: #365b5f; }
+    .tabs {
+      background: #f0f1ed;
+      border-color: #e2e6e3;
+      border-radius: 9px;
+    }
+    .tab-button { border-radius: 6px; }
+    .tab-button.active {
+      background: #426c70;
+      box-shadow: none;
+    }
+    .exercise, .history-item, .history-session {
+      border-color: #e2e6e3;
+      border-radius: 10px;
+      box-shadow: none;
+    }
+    .exercise:has(input:checked) {
+      border-color: #a8c2b5;
+      background: #f7faf7;
+    }
+    .exercise-field, .prescription-line, .actual-edit-fields,
+    .history-empty-note, .goals-panel {
+      background: #f6f7f4;
+    }
+    .program-summary {
+      border-color: #e2e6e3;
+      border-radius: 12px;
+      background: #fff;
+    }
+    .summary-metric { background: #f3f5f1; }
+    .milestone-card {
+      background: #f2f6f2;
+      border-color: #dce7df;
+      border-radius: 12px;
+    }
+    .progress-track, .summary-progress-track { background: #e7ebe6; }
+    .progress-fill, .summary-progress-fill,
+    .detail-bar-fill {
+      background: #6b9586;
+    }
+    .analytics-card {
+      background: #f7f8f5;
+      border-color: #e2e6e3;
+      border-radius: 10px;
+    }
+    .analytics-card.primary {
+      background: #557f83;
+      border: 1px solid #557f83;
+    }
+    .analytics-detail { border-radius: 10px; }
+    .trainer-memo {
+      background: #f5f7f4;
+      border-color: #e0e7e0;
+      border-left-color: #6b9586;
+      border-radius: 10px;
+    }
+    .actual-edit-button {
+      border-color: #d9e1dc;
+      color: #426c70;
+      border-radius: 6px;
+    }
+    button, input { font-family: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid #6b9586;
+      outline-offset: 2px;
+    }
+    .complete-label { color: #34474a; }
+    .complete-label input { accent-color: #557f72; }
+    @media (max-width: 600px) {
+      main { margin-top: 18px; }
+      .card { padding: 20px 16px; }
+      .exercise { padding: 16px 14px; }
+    }
+
   </style>
 </head>
 
@@ -608,7 +695,7 @@
     </p>
 
     <div class="login-button-wrap">
-      <div id="googleButton" style="display:flex;justify-content:center;min-height:44px"></div>
+      <a id="loginButton" href="#">Googleアカウントでログイン</a>
     </div>
 
     <p class="message" id="status">
@@ -766,77 +853,22 @@
 
 
   /* =====================================
-     Google Identity Services ログイン
-     管理者画面と同じGoogle公式ログインボタンを使用
+     Google OAuthログイン開始
+     Safariでもトップレベル遷移で認証画面を開く
   ===================================== */
 
-  function initializeGoogleLogin() {
-    const status = document.getElementById('status');
-    if (!window.google || !google.accounts || !google.accounts.id) {
-      status.textContent = 'Googleログインを読み込めませんでした。ページを再読み込みしてください。';
-      return;
+  function initializeOAuthLogin() {
+    const loginButton = document.getElementById('loginButton');
+    const oauthUrl = new URL(WEB_APP_URL);
+    oauthUrl.searchParams.set('action', 'oauthStart');
+
+    if (expectedUserId) {
+      oauthUrl.searchParams.set('userId', expectedUserId);
     }
 
-    google.accounts.id.initialize({
-      client_id: '940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googleusercontent.com',
-      callback: handleGoogleCredential,
-      auto_select: false,
-      cancel_on_tap_outside: true
-    });
-
-    google.accounts.id.renderButton(
-      document.getElementById('googleButton'),
-      { theme: 'outline', size: 'large', width: 300, text: 'signin_with', locale: 'ja', shape: 'rectangular' }
-    );
-  }
-
-  function decodeGoogleIdTokenPayload(idToken) {
-    try {
-      const part = String(idToken).split('.')[1];
-      if (!part) return null;
-      const base64 = part.replace(/-/g, '+').replace(/_/g, '/');
-      const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
-      return JSON.parse(decodeURIComponent(Array.from(atob(padded)).map(c =>
-        '%' + c.charCodeAt(0).toString(16).padStart(2, '0')
-      ).join('')));
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function handleGoogleCredential(response) {
-    if (!response || !response.credential) {
-      showError('Google認証情報を取得できませんでした。もう一度お試しください。');
-      return;
-    }
-
-    const payload = decodeGoogleIdTokenPayload(response.credential);
-    const signedInEmail = String(payload && payload.email || '').trim().toLowerCase();
-    const adminEmail = 'wit.kirinoha@gmail.com';
-
-    // 管理者は利用者ログインAPIを経由せず、IDトークンを管理画面へ引き継ぐ。
-    // 管理者権限の最終判定は管理画面から呼ぶ adminGetUsers とサーバー側 verifyAdmin_ が行う。
-    if (signedInEmail === adminEmail) {
-      document.getElementById('status').textContent = '管理者画面へ移動しています…';
-      // 同一オリジンのsessionStorageでトークンを引き継ぐ。
-      // URLフラグメントだけに依存せず、admin.html側で一度だけ読み取る。
-      try {
-        sessionStorage.setItem('wit_admin_id_token', response.credential);
-        sessionStorage.setItem('wit_admin_auth_started_at', String(Date.now()));
-      } catch (storageError) {
-        showError('認証情報を引き継げませんでした。ブラウザのサイトデータ設定をご確認ください。');
-        return;
-      }
-      window.location.replace('./admin.html');
-      return;
-    }
-
-    document.getElementById('status').textContent = 'Google認証を確認しています…';
-    sendToServer({
-      action: 'loginWithGoogle',
-      idToken: response.credential,
-      expectedUserId: expectedUserId || ''
-    });
+    loginButton.href = oauthUrl.toString();
+    loginButton.target = '_top';
+    loginButton.rel = 'noopener';
   }
 
 
@@ -1054,7 +1086,9 @@
 
         alert(
           data.message ||
-          '記録の保存に失敗しました。'
+          (completedAction === 'cancelTrainingRecord'
+            ? '実施記録を取り消せませんでした。通信状況を確認してください。'
+            : '実施記録を保存できませんでした。通信状況を確認してください。')
         );
 
         const failedButton = document.querySelector(
@@ -1788,6 +1822,7 @@
   }
 
   renderCurrentDate();
+  initializeOAuthLogin();
   restoreOAuthSession();
 
 </script>
