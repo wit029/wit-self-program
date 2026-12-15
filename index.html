@@ -918,6 +918,7 @@
     sessionToken = data.sessionToken;
     mustChangePassword = data.mustChangePassword === true;
     if (mustChangePassword) {
+      hideWitLoading();
       document.getElementById('passwordChangeArea').style.display = 'block';
       document.getElementById('loginUserId').disabled = true;
       document.getElementById('loginPassword').disabled = true;
@@ -925,7 +926,7 @@
       document.getElementById('status').textContent = '初回ログインです。新しいパスワードを設定してください。';
       return;
     }
-    document.getElementById('status').textContent = 'ログインしました。プログラムを読み込んでいます…';
+    document.getElementById('status').textContent = 'ログインしました。';
     sendToServer({ action: 'getProgram', sessionToken: sessionToken });
   }
 
@@ -1086,7 +1087,6 @@
 
 
     waiting = false;
-    hideWitLoading();
 
     clearTimeout(requestTimer);
 
@@ -1097,8 +1097,21 @@
 
     pendingAction = null;
 
+    // ID/PW・簡易URL認証が成功した直後は、続けて個人プログラムを取得する。
+    // この間ローディングを閉じないことで「待ってください」画面への一瞬の切替を防ぐ。
+    // 認証失敗・初回PW変更要求・最終的なプログラム取得完了時に閉じる。
+    if (
+      completedAction !== 'loginWithPassword' &&
+      completedAction !== 'loginWithAccessToken' &&
+      completedAction !== 'getProgram'
+    ) {
+      hideWitLoading();
+    }
+
 
     if (!data.success) {
+
+      hideWitLoading();
 
       if (
         ['saveCompletion', 'saveTrainingRecord', 'cancelTrainingRecord'].includes(completedAction)
@@ -1241,9 +1254,11 @@
     renderUserGoals(data.goals || {});
     renderExercises(data.exercises);
     renderTrainerMemo(data.trainerMemo || '');
-
     renderHistory();
 
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => hideWitLoading());
+    });
   }
 
 
