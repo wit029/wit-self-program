@@ -690,17 +690,22 @@
 
     <h1>WIT SELF PROGRAM</h1>
 
-    <p class="message">
-      Googleアカウントでログインしてください。
-    </p>
-
-    <div class="login-button-wrap">
-      <a id="loginButton" href="#">Googleアカウントでログイン</a>
-    </div>
-
-    <p class="message" id="status">
-      Googleアカウントでログインしてください。
-    </p>
+    <p class="message">WITから発行された利用者IDとパスワードを入力してください。</p>
+    <label for="loginUserId" style="display:block;text-align:left;font-size:13px;font-weight:700;margin:18px 0 6px">利用者ID</label>
+    <input id="loginUserId" type="text" autocomplete="username" placeholder="WITから発行されたID" style="width:100%;padding:13px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
+    <label for="loginPassword" style="display:block;text-align:left;font-size:13px;font-weight:700;margin:14px 0 6px">パスワード</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" placeholder="パスワード" style="width:100%;padding:13px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
+    <div class="login-button-wrap"><button id="passwordLoginButton" type="button" onclick="loginWithPassword()" style="margin-top:18px;padding:14px 28px;border:0;border-radius:10px;background:var(--ink);color:#fff;font:inherit;font-weight:700">ログイン</button></div>
+    <p class="message" id="status">ログイン情報を入力してください。</p>
+    <section id="passwordChangeArea" style="display:none;text-align:left;margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:12px;background:#f8fafb">
+      <h2 style="font-size:17px">初回パスワード変更</h2>
+      <p class="message">安全のため、新しいパスワードを設定してください（10文字以上）。</p>
+      <label for="newPassword" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">新しいパスワード</label>
+      <input id="newPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
+      <label for="confirmPassword" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">新しいパスワード（確認）</label>
+      <input id="confirmPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
+      <button type="button" onclick="changeInitialPassword()" style="margin-top:14px;padding:12px 20px;border:0;border-radius:9px;background:var(--ink);color:#fff;font:inherit;font-weight:700">パスワードを変更</button>
+    </section>
 
   </section>
 
@@ -730,7 +735,12 @@
       <p class="history-intro">過去の実施日を選択すると、その日に記録した種目を確認できます。</p>
       <div id="trainingHistory"></div>
     </div>
-
+    <section style="margin-top:28px;padding:18px;border:1px solid var(--line);border-radius:13px;background:#fbfcfc">
+      <h2 style="font-size:16px">簡易ログインURL</h2>
+      <p class="message">URLを保存しておくと、次回からID・パスワードを入力せずにログインできます。URLを知っている人は誰でもあなたのアカウントにアクセスできます。第三者に共有しないでください。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onclick="issueSimpleLoginUrl()" style="padding:11px 15px;border:0;border-radius:9px;background:var(--ink);color:#fff;font-weight:700">URLを発行・再発行</button><button type="button" onclick="revokeSimpleLoginUrl()" style="padding:11px 15px;border:1px solid #d9e2e5;border-radius:9px;background:#fff;color:var(--ink);font-weight:700">URLを無効化</button></div>
+      <div id="accessUrlResult" style="display:none;margin-top:12px;overflow-wrap:anywhere;font-size:12px;line-height:1.7"></div>
+    </section>
   </section>
 
 </main>
@@ -763,6 +773,7 @@
 
 
   let sessionToken = null;
+  let mustChangePassword = false;
 
   let waiting = false;
 
@@ -853,104 +864,64 @@
 
 
   /* =====================================
-     Google OAuthログイン開始
-     Safariでもトップレベル遷移で認証画面を開く
+     利用者ログイン（ID・パスワード／簡易URL）
   ===================================== */
 
-  function initializeOAuthLogin() {
-    const loginButton = document.getElementById('loginButton');
-    const oauthUrl = new URL(WEB_APP_URL);
-    oauthUrl.searchParams.set('action', 'oauthStart');
-
-    if (expectedUserId) {
-      oauthUrl.searchParams.set('userId', expectedUserId);
-    }
-
-    loginButton.href = oauthUrl.toString();
-    loginButton.target = '_top';
-    loginButton.rel = 'noopener';
+  function loginWithPassword() {
+    const userId = document.getElementById('loginUserId').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    if (!userId || !password) { showError('利用者IDとパスワードを入力してください。'); return; }
+    document.getElementById('status').textContent = 'ログインしています…';
+    sendToServer({ action: 'loginWithPassword', userId: userId, password: password });
   }
 
-
-  /* =====================================
-     OAuthセッション復元
-  ===================================== */
-
-  function restoreOAuthSession() {
-
-    const hash = window.location.hash;
-
-    if (!hash || hash.length < 2) {
-      return false;
-    }
-
-    const params = new URLSearchParams(
-      hash.substring(1)
-    );
-
-    const returnedSession =
-      params.get('session');
-
-    const returnedUserId =
-      params.get('userId');
-
-
-    window.history.replaceState(
-      null,
-      document.title,
-      window.location.pathname +
-      window.location.search
-    );
-
-
-    if (
-      !returnedSession ||
-      !returnedUserId
-    ) {
-
-      showError(
-        'ログイン情報を確認できませんでした。'
-      );
-
-      return true;
-
-    }
-
-
-    if (
-      expectedUserId &&
-      String(expectedUserId) !==
-      String(returnedUserId)
-    ) {
-
-      showError(
-        'このQRコードは別の利用者用です。'
-      );
-
-      return true;
-
-    }
-
-
-    sessionToken = returnedSession;
-
-    document.getElementById('status').textContent =
-      'ログイン情報を確認しています。';
-
-
-    sendToServer({
-
-      action: 'getProgram',
-
-      sessionToken: sessionToken
-
-    });
-
-
+  function consumeAccessUrl() {
+    const hash = window.location.hash || '';
+    if (!hash.startsWith('#access=')) return false;
+    const token = new URLSearchParams(hash.substring(1)).get('access') || '';
+    // URLの認証情報を履歴・アドレス欄から速やかに除去する。
+    window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+    if (!token) { showError('簡易ログインURLを確認できませんでした。'); return true; }
+    document.getElementById('status').textContent = '簡易ログインしています…';
+    sendToServer({ action: 'loginWithAccessToken', accessToken: token });
     return true;
-
   }
 
+  function handleLoginSuccess(data) {
+    if (!data.sessionToken || !data.userId) { showError('ログイン情報を作成できませんでした。'); return; }
+    sessionToken = data.sessionToken;
+    mustChangePassword = data.mustChangePassword === true;
+    if (mustChangePassword) {
+      document.getElementById('passwordChangeArea').style.display = 'block';
+      document.getElementById('loginUserId').disabled = true;
+      document.getElementById('loginPassword').disabled = true;
+      document.getElementById('passwordLoginButton').disabled = true;
+      document.getElementById('status').textContent = '初回ログインです。新しいパスワードを設定してください。';
+      return;
+    }
+    document.getElementById('status').textContent = 'ログインしました。プログラムを読み込んでいます…';
+    sendToServer({ action: 'getProgram', sessionToken: sessionToken });
+  }
+
+  function changeInitialPassword() {
+    const a = document.getElementById('newPassword').value;
+    const b = document.getElementById('confirmPassword').value;
+    if (a.length < 10) { showError('新しいパスワードは10文字以上にしてください。'); return; }
+    if (a !== b) { showError('確認用パスワードが一致しません。'); return; }
+    sendToServer({ action: 'changeUserPassword', sessionToken: sessionToken, newPassword: a });
+  }
+
+  function issueSimpleLoginUrl() {
+    if (!sessionToken) return;
+    if (!confirm('簡易ログインURLを発行します。既存のURLがある場合は使えなくなります。URLを知っている人は誰でもログインできます。発行しますか？')) return;
+    sendToServer({ action: 'issueAccessUrl', sessionToken: sessionToken });
+  }
+
+  function revokeSimpleLoginUrl() {
+    if (!sessionToken) return;
+    if (!confirm('現在の簡易ログインURLを無効化しますか？保存済みのURLからはログインできなくなります。')) return;
+    sendToServer({ action: 'revokeAccessUrl', sessionToken: sessionToken });
+  }
 
   /* =====================================
      サーバー通信
@@ -1114,19 +1085,36 @@
     }
 
 
-    if (completedAction === 'loginWithGoogle') {
-      // 管理者アカウントは利用者プログラム画面ではなく管理者画面へ遷移。
-      if (data.isAdmin === true) {
-        document.getElementById('status').textContent = '管理者画面へ移動しています…';
-        window.location.replace(data.redirectUrl || './admin.html');
-        return;
-      }
-      if (!data.sessionToken || !data.userId) {
-        showError('ログイン情報を作成できませんでした。');
-        return;
-      }
-      sessionToken = data.sessionToken;
+    if (completedAction === 'loginWithPassword' || completedAction === 'loginWithAccessToken') {
+      handleLoginSuccess(data);
+      return;
+    }
+
+    if (completedAction === 'changeUserPassword') {
+      mustChangePassword = false;
+      document.getElementById('passwordChangeArea').style.display = 'none';
+      document.getElementById('status').textContent = 'パスワードを変更しました。プログラムを読み込んでいます…';
+      document.getElementById('loginPassword').value = '';
       sendToServer({ action: 'getProgram', sessionToken: sessionToken });
+      return;
+    }
+
+    if (completedAction === 'issueAccessUrl') {
+      const box = document.getElementById('accessUrlResult');
+      box.style.display = 'block';
+      box.textContent = data.accessUrl || '';
+      const copy = document.createElement('button');
+      copy.type = 'button'; copy.textContent = 'URLをコピー';
+      copy.style.cssText = 'display:block;margin-top:8px;padding:9px 13px;border:0;border-radius:8px;background:var(--blue-dark);color:#fff;font-weight:700';
+      copy.onclick = async () => { try { await navigator.clipboard.writeText(data.accessUrl); copy.textContent = 'コピーしました'; } catch(e) { copy.textContent = 'コピーできませんでした'; } };
+      box.appendChild(copy);
+      alert('簡易ログインURLを発行しました。第三者に共有しないでください。');
+      return;
+    }
+
+    if (completedAction === 'revokeAccessUrl') {
+      const box = document.getElementById('accessUrlResult'); box.style.display = 'none'; box.innerHTML = '';
+      alert(data.message || '簡易ログインURLを無効化しました。');
       return;
     }
 
@@ -1822,8 +1810,11 @@
   }
 
   renderCurrentDate();
-  initializeOAuthLogin();
-  restoreOAuthSession();
+  document.getElementById('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') loginWithPassword(); });
+  if (!consumeAccessUrl()) {
+    const rememberedId = new URLSearchParams(window.location.search).get('userId');
+    if (rememberedId) document.getElementById('loginUserId').value = rememberedId;
+  }
 
 </script>
 
