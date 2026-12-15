@@ -120,6 +120,13 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
     <button class="secondary" onclick="loadUsers()">↻　利用者一覧を更新</button>
   </div>
 
+  <section id="credentialNotice" class="card" style="display:none;border:1px solid #cfe5d7;background:#f5fbf7">
+    <h2 style="font-size:17px">初期ログイン情報</h2>
+    <p class="small-note">この情報は今回のみ表示します。安全な方法で利用者本人に伝えてください。</p>
+    <div id="credentialText" style="margin:12px 0;padding:13px;background:#fff;border-radius:9px;font-weight:800;line-height:1.9;overflow-wrap:anywhere"></div>
+    <button class="secondary" type="button" onclick="copyCredentials()">ログイン情報をコピー</button>
+  </section>
+
   <nav class="admin-tabs" aria-label="管理メニュー">
     <button class="admin-tab active" type="button" onclick="switchAdminTab('members',this)">利用者管理</button>
     <button class="admin-tab" type="button" onclick="switchAdminTab('qr',this)">QRコード発行</button>
@@ -128,8 +135,8 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
   <div id="membersTab" class="tab-panel active">
   <div class="dashboard-grid">
     <section class="card">
-      <div class="section-heading"><div><div class="section-kicker">NEW MEMBER</div><h2>新規利用者登録</h2><p class="section-description">利用者のGoogleアカウントと個人プログラムを紐づけます。</p></div></div>
-      <label for="newEmail">Googleアカウント（メールアドレス）</label>
+      <div class="section-heading"><div><div class="section-kicker">NEW MEMBER</div><h2>新規利用者登録</h2><p class="section-description">利用者IDと初期パスワードを発行し、個人プログラムを紐づけます。</p></div></div>
+      <label for="newEmail">連絡先メールアドレス（管理用）</label>
       <input id="newEmail" type="email" placeholder="example@gmail.com" autocomplete="email">
       <label for="newProgramFileId">プログラムファイルID</label>
       <input id="newProgramFileId" type="text" placeholder="GoogleスプレッドシートのID">
@@ -139,7 +146,7 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
 
     <section class="card">
       <div class="section-heading">
-        <div><div class="section-kicker">MEMBER DIRECTORY</div><h2>利用者一覧</h2><p class="section-description">登録済み利用者の状態確認、プログラム編集、利用停止・再開を行います。</p></div>
+        <div><div class="section-kicker">MEMBER DIRECTORY</div><h2>利用者一覧</h2><p class="section-description">登録済み利用者の状態確認、初期パスワード再発行、プログラム編集、利用停止・再開を行います。</p></div>
       </div>
       <div class="directory-tools">
         <input id="userSearch" type="search" placeholder="利用者ID・メールアドレスで検索" oninput="filterUsers()" aria-label="利用者検索">
@@ -152,12 +159,12 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
   </div><!-- /membersTab -->
 
   <section id="qrTab" class="tab-panel card">
-    <div class="section-heading"><div><div class="section-kicker">MEMBER QR CODE</div><h2>利用者QRコード発行</h2><p class="section-description">利用者ごとのログイン用QRコードを発行します。読み取り後、登録されたGoogleアカウントでログインしてください。</p></div></div>
+    <div class="section-heading"><div><div class="section-kicker">MEMBER QR CODE</div><h2>利用者QRコード発行</h2><p class="section-description">利用者IDを入力済みのログイン画面へ移動するQRコードです。認証には利用者本人のID・パスワードが必要です。</p></div></div>
     <div class="qr-layout">
       <div>
         <label for="qrUserSelect">利用者を選択</label>
         <select id="qrUserSelect" onchange="generateMemberQR()"><option value="">利用者を選択してください</option></select>
-        <p class="small-note">QRコードは利用者IDを含む専用URLです。別のGoogleアカウントでログインした場合は利用できません。</p>
+        <p class="small-note">このQRコード自体にログイン権限はありません。簡易ログインURLは利用者本人の画面から発行します。</p>
         <div class="actions"><button class="primary" type="button" onclick="generateMemberQR()">QRコードを発行</button><button class="secondary" type="button" onclick="copyQrUrl()">URLをコピー</button><button class="secondary" type="button" onclick="downloadQr()">画像を保存</button></div>
         <div id="qrMessage" class="small-note" aria-live="polite"></div>
       </div>
@@ -205,6 +212,7 @@ const GOOGLE_CLIENT_ID='940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googl
 const WEB_APP_URL='https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec';
 const ADMIN_EMAIL='wit.kirinoha@gmail.com';
 let idToken=null,waiting=false,pendingRequestId=null,currentAction=null,currentUserId=null,currentSheetName=null,currentRows=[],usersCache=[],currentQrUrl="",requestTimer=null;
+let latestCredentialText='';
 document.addEventListener('input',e=>{if(['longTermGoal','midTermGoal','shortTermGoal','trainerMemoInput'].includes(e.target.id))markDirty();});
 
 let googleLoginInitialized=false;
@@ -304,10 +312,18 @@ window.addEventListener('message',event=>{
     usersCache=data.users||[];
     renderUsers(usersCache);
     populateQrUsers(usersCache);
-  }else if(currentAction==='adminAddUser'){
-    setMessage('message','利用者を登録しました。利用者ID：'+data.userId,'success');
-    document.getElementById('newEmail').value='';
-    document.getElementById('newProgramFileId').value='';
+  }else if(currentAction==='adminAddUser' || currentAction==='adminResetPassword'){
+    latestCredentialText='利用者ID：'+data.userId+'\n初期パスワード：'+data.temporaryPassword;
+    document.getElementById('credentialText').textContent=latestCredentialText;
+    document.getElementById('credentialNotice').style.display='block';
+    setMessage('message',data.message+' 初期ログイン情報を上部に表示しました。','success');
+    if(currentAction==='adminAddUser'){
+      document.getElementById('newEmail').value='';
+      document.getElementById('newProgramFileId').value='';
+    }
+    loadUsers();
+  }else if(currentAction==='adminRevokeAccessUrl'){
+    setMessage('message',data.message,'success');
     loadUsers();
   }else if(currentAction==='adminSetStatus'){
     setMessage('message',data.message,'success');
@@ -404,6 +420,22 @@ function addUser(){
   sendRequest({action:'adminAddUser',idToken:idToken,email:email,programFileId:programFileId});
 }
 
+function revokeUserAccessUrl(userId){
+  if(!confirm('この利用者の簡易ログインURLを無効化しますか？保存済みのURLからはログインできなくなります。'))return;
+  sendRequest({action:'adminRevokeAccessUrl',idToken:idToken,userId:userId});
+}
+
+function resetUserPassword(userId){
+  if(!confirm('この利用者の初期パスワードを再発行しますか？現在のパスワードは使えなくなり、次回ログイン時に変更が必要になります。'))return;
+  sendRequest({action:'adminResetPassword',idToken:idToken,userId:userId});
+}
+
+async function copyCredentials(){
+  if(!latestCredentialText)return;
+  try{await navigator.clipboard.writeText(latestCredentialText);alert('初期ログイン情報をコピーしました。');}
+  catch(e){alert('コピーできませんでした。表示された情報を安全な方法で転記してください。');}
+}
+
 function changeStatus(userId,status){
   const prompt=status==='停止'?'この利用者を停止しますか？':'この利用者の利用を再開しますか？';
   if(!confirm(prompt))return;
@@ -441,6 +473,8 @@ function filterUsers(){
     main.append(name,id,email,meta);
     const actions=document.createElement('div');actions.className='user-card-actions';
     const edit=document.createElement('button');edit.className='primary';edit.type='button';edit.textContent='プログラム編集';edit.onclick=()=>openProgram(user.userId);actions.appendChild(edit);
+    const reset=document.createElement('button');reset.className='secondary';reset.type='button';reset.textContent='初期PW再発行';reset.onclick=()=>resetUserPassword(user.userId);actions.appendChild(reset);
+    if(user.accessUrlActive){const revoke=document.createElement('button');revoke.className='stop';revoke.type='button';revoke.textContent='簡易URL無効化';revoke.onclick=()=>revokeUserAccessUrl(user.userId);actions.appendChild(revoke);}
     const toggle=document.createElement('button');toggle.className=user.status==='有効'?'stop':'activate';toggle.type='button';toggle.textContent=user.status==='有効'?'利用停止':'利用再開';toggle.onclick=()=>changeStatus(user.userId,user.status==='有効'?'停止':'有効');actions.appendChild(toggle);
     card.append(main,actions);wrap.appendChild(card);
   });
