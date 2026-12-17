@@ -1,2250 +1,630 @@
-<html lang="ja"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WIT SELF PROGRAM</title>
-
-  <style>
-    :root {
-      --ink: #24343b;
-      --muted: #69777b;
-      --line: #e2e6e3;
-      --paper: #f5f5f1;
-      --white: #ffffff;
-      --blue: #557f83;
-      --blue-dark: #426c70;
-      --green: #4d806b;
-      --shadow: 0 3px 12px rgba(36, 52, 59, .045);
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans JP", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
-      color: var(--ink);
-      background: var(--paper);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    header {
-      background: var(--white);
-      border-bottom: 1px solid var(--line);
-      padding: 17px 22px 15px;
-    }
-
-    .header-inner {
-      max-width: 900px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      gap: 13px;
-    }
-
-    .brand-logo {
-      width: 52px;
-      height: 52px;
-      object-fit: contain;
-      flex: 0 0 auto;
-    }
-
-    .brand-name {
-      font-size: 27px;
-      line-height: 1.1;
-      font-weight: 800;
-      letter-spacing: .04em;
-      color: var(--ink);
-    }
-
-    .subtitle {
-      margin-top: 5px;
-      color: var(--muted);
-      font-size: 12px;
-      letter-spacing: .04em;
-    }
-
-    .current-date {
-      margin-left: auto;
-      color: var(--muted);
-      font-size: 13px;
-      white-space: nowrap;
-    }
-
-    main {
-      max-width: 760px;
-      margin: 34px auto 60px;
-      padding: 0 18px;
-    }
-
-    .card {
-      background: var(--white);
-      border: 1px solid rgba(224, 232, 238, .85);
-      border-radius: 20px;
-      padding: 28px;
-      box-shadow: var(--shadow);
-    }
-
-    h1 {
-      font-size: 23px;
-      letter-spacing: .02em;
-      margin: 0 0 12px;
-      text-align: left;
-    }
-
-    h2 {
-      margin: 0 0 18px;
-      font-size: 19px;
-      letter-spacing: .01em;
-    }
-
-    .message {
-      color: var(--muted);
-      margin: 15px 0;
-      line-height: 1.8;
-      font-size: 14px;
-    }
-
-    #loginButton {
-      display: inline-block;
-      margin: 18px auto;
-      padding: 15px 25px;
-      border-radius: 12px;
-      background: var(--ink);
-      color: var(--white);
-      text-decoration: none;
-      font-weight: 700;
-      text-align: center;
-      box-shadow: 0 6px 16px rgba(23, 43, 58, .15);
-      transition: transform .15s ease, background .15s ease;
-    }
-
-    #loginButton:active { transform: scale(.98); }
-
-    .login-button-wrap {
-      display: flex;
-      justify-content: center;
-    }
-
-    #programArea { display: none; }
-
-    .user-name {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 9px;
-      font-size: 18px;
-      font-weight: 700;
-      margin: 0 0 22px;
-      color: var(--blue-dark);
-    }
-    .user-name-text { line-height: 1.5; }
-    .user-level-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 10px;
-      border: 1px solid #c8dfcf;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #f1f8f2, #e1f0e5);
-      color: #35694d;
-      font-size: 10px;
-      line-height: 1.2;
-      font-weight: 900;
-      letter-spacing: .07em;
-      box-shadow: 0 2px 7px rgba(53,105,77,.10);
-      vertical-align: middle;
-      animation: witNameBadgeIn .45s cubic-bezier(.2,.85,.25,1.2) both;
-    }
-    .user-level-badge .badge-star { font-size: 12px; }
-    @keyframes witNameBadgeIn { from { opacity: 0; transform: translateY(5px) scale(.88); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    @media(prefers-reduced-motion:reduce){.user-level-badge{animation:none}}
-
-    .goals-panel {
-      margin: -10px 0 20px;
-      padding: 15px 16px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: #f7fafc;
-    }
-    .goals-heading {
-      margin: 0 0 10px;
-      color: var(--blue-dark);
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: .06em;
-    }
-    .goal-row {
-      display: grid;
-      grid-template-columns: 48px minmax(0,1fr);
-      gap: 10px;
-      padding: 6px 0;
-      border-top: 1px solid #e8eef2;
-      font-size: 13px;
-      line-height: 1.6;
-    }
-    .goal-label { color: var(--muted); font-weight: 700; }
-    .goal-value { color: var(--ink); overflow-wrap: anywhere; white-space: pre-wrap; }
-    .trainer-memo {
-      margin: 22px 0 4px;
-      padding: 17px;
-      border: 1px solid #dce8ef;
-      border-left: 4px solid var(--blue);
-      border-radius: 12px;
-      background: #f5f9fc;
-    }
-    .trainer-memo-title {
-      margin: 0 0 9px;
-      color: var(--blue-dark);
-      font-size: 14px;
-      font-weight: 800;
-    }
-    .trainer-memo-content {
-      color: var(--ink);
-      font-size: 13px;
-      line-height: 1.8;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-    .trainer-memo-empty { color: var(--muted); }
-
-    .tabs {
-      display: flex;
-      gap: 7px;
-      padding: 5px;
-      margin: 22px 0 25px;
-      background: #f0f4f7;
-      border: 1px solid var(--line);
-      border-radius: 13px;
-    }
-
-    .tab-button {
-      flex: 1;
-      min-height: 43px;
-      padding: 10px 6px;
-      border: 0;
-      border-radius: 9px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .tab-button.active {
-      color: var(--white);
-      background: var(--ink);
-      box-shadow: 0 3px 9px rgba(23, 43, 58, .14);
-    }
-
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    .today-intro {
-      margin: 0 0 17px;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.7;
-    }
-
-    .exercise {
-      padding: 19px;
-      margin-bottom: 12px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: var(--white);
-      transition: border-color .15s ease, box-shadow .15s ease;
-    }
-
-    .exercise:has(input:checked) {
-      border-color: rgba(33, 134, 94, .35);
-      background: #fbfefc;
-    }
-
-    .exercise h3 {
-      margin: 0 0 9px;
-      font-size: 16px;
-      line-height: 1.5;
-    }
-
-    .exercise p {
-      margin: 5px 0;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.65;
-    }
-
-    .exercise-field {
-      margin-top: 11px;
-      padding: 10px 12px;
-      border-radius: 9px;
-      background: #f5f8fa;
-    }
-
-    .exercise-field-label {
-      display: block;
-      margin-bottom: 4px;
-      color: #71818d;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: .04em;
-    }
-
-    .exercise-field-value {
-      color: #263746;
-      font-size: 13px;
-      line-height: 1.65;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .exercise-empty {
-      color: #9aa6ae;
-      font-size: 12px;
-    }
-
-    .complete-label {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 15px;
-      padding-top: 13px;
-      border-top: 1px solid #edf1f4;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .complete-label input {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--green);
-    }
-
-    .completed-text {
-      margin: 0 0 8px;
-      color: var(--green);
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .analytics-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin: 14px 0 20px;
-    }
-
-    .analytics-card {
-      width: 100%;
-      padding: 17px 13px;
-      background: #f5f8fa;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      text-align: center;
-      color: var(--ink);
-      font: inherit;
-      cursor: pointer;
-      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
-    }
-
-    .analytics-card:active { transform: scale(.98); }
-    .analytics-card.selected {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 2px rgba(21, 155, 210, .12);
-    }
-
-    .analytics-card.primary {
-      color: var(--white);
-      background: linear-gradient(135deg, #0b82b9, #1aa7d6);
-      border: 0;
-    }
-
-    .analytics-card.primary .analytics-label { color: rgba(255,255,255,.86); }
-    .analytics-hint { margin-top: 7px; font-size: 10px; color: var(--muted); }
-    .analytics-card.primary .analytics-hint { color: rgba(255,255,255,.78); }
-
-    .analytics-detail {
-      margin: 0 0 22px;
-      padding: 17px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: #fff;
-    }
-
-    .analytics-detail[hidden] { display: none; }
-    .analytics-detail-title { margin: 0 0 13px; font-size: 15px; font-weight: 800; }
-    .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #edf1f4; font-size: 13px; }
-    .detail-row:last-child { border-bottom: 0; }
-    .detail-row strong { color: var(--blue-dark); white-space: nowrap; }
-    .detail-bars { display: grid; gap: 11px; }
-    .detail-bar-row { display: grid; grid-template-columns: 76px 1fr 35px; align-items: center; gap: 9px; font-size: 12px; }
-    .detail-bar-track { height: 9px; background: #edf2f5; border-radius: 99px; overflow: hidden; }
-    .detail-bar-fill { height: 100%; background: linear-gradient(90deg, #159bd2, #58bfdc); border-radius: inherit; }
-    .detail-bar-value { text-align: right; font-weight: 700; color: var(--blue-dark); }
-
-    .analytics-value {
-      font-size: 27px;
-      font-weight: 800;
-      line-height: 1.2;
-      letter-spacing: -.02em;
-    }
-
-    .analytics-label {
-      margin-top: 7px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.5;
-    }
-
-    .analytics-card.primary .analytics-label {
-      color: rgba(255,255,255,.86);
-    }
-
-    .milestone-card {
-      padding: 17px;
-      margin: 4px 0 25px;
-      border-radius: 15px;
-      background: #f0f8fc;
-      border: 1px solid #d9edf7;
-    }
-
-    .milestone-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .milestone-title {
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .milestone-caption {
-      color: var(--blue-dark);
-      font-size: 12px;
-      font-weight: 700;
-      text-align: right;
-    }
-
-    .progress-track {
-      height: 9px;
-      overflow: hidden;
-      border-radius: 99px;
-      background: #dce8ee;
-    }
-
-    .progress-fill {
-      height: 100%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, #149bd0, #36bddb);
-      transition: width .3s ease;
-    }
-
-    .milestone-note {
-      margin-top: 9px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.6;
-    }
-
-    .exercise-stats-title {
-      margin: 22px 0 11px;
-      font-size: 16px;
-    }
-
-    .exercise-stat {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 13px 14px;
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      margin-bottom: 8px;
-      background: var(--white);
-      font-size: 13px;
-    }
-
-    .exercise-stat-name {
-      min-width: 0;
-      overflow-wrap: anywhere;
-      font-weight: 700;
-    }
-
-    .exercise-stat-count {
-      flex-shrink: 0;
-      color: var(--blue-dark);
-      text-align: right;
-      line-height: 1.5;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .history-date {
-      margin: 22px 0 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--line);
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 13px 14px;
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      margin-bottom: 8px;
-      background: var(--white);
-      font-size: 13px;
-    }
-
-    .history-status {
-      color: var(--green);
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .empty-history {
-      text-align: center;
-      padding: 30px 12px;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.7;
-    }
-
-
-    .program-summary {
-      margin: 0 0 25px;
-      padding: 20px;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: linear-gradient(145deg, #ffffff, #f7fbfd);
-    }
-    .summary-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; }
-    .summary-heading h2 { margin:0; font-size:17px; }
-    .summary-date { color:var(--muted); font-size:11px; white-space:nowrap; }
-    .summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-    .summary-metric { min-width:0; padding:13px; border-radius:12px; background:#f1f6f9; }
-    .summary-metric-label { color:var(--muted); font-size:11px; line-height:1.5; }
-    .summary-metric-value { margin-top:5px; color:var(--ink); font-size:23px; line-height:1.25; font-weight:800; overflow-wrap:anywhere; }
-    .summary-metric-value small { font-size:12px; font-weight:700; color:var(--muted); }
-    .summary-metric-value-date { font-size:14px; line-height:1.5; letter-spacing:0; font-weight:700; overflow-wrap:anywhere; }
-    .summary-progress { margin-top:15px; }
-    .summary-progress-top { display:flex; justify-content:space-between; gap:10px; margin-bottom:7px; font-size:12px; font-weight:700; }
-    .summary-progress-track { height:8px; border-radius:99px; overflow:hidden; background:#e5edf2; }
-    .summary-progress-fill { height:100%; border-radius:inherit; background:linear-gradient(90deg,#159bd2,#49b9d6); transition:width .25s ease; }
-    .history-intro { margin:-4px 0 16px; color:var(--muted); font-size:12px; line-height:1.7; }
-    .history-session { margin-bottom:11px; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:#fff; }
-    .history-session-button { display:flex; width:100%; min-height:64px; align-items:center; justify-content:space-between; gap:12px; padding:13px 15px; border:0; background:#fff; color:var(--ink); text-align:left; cursor:pointer; }
-    .history-session-button:focus-visible { outline:2px solid var(--blue); outline-offset:-2px; }
-    .history-session-date { font-size:14px; font-weight:800; }
-    .history-session-sub { margin-top:4px; color:var(--muted); font-size:11px; }
-    .history-session-count { flex:0 0 auto; color:var(--blue-dark); font-size:13px; font-weight:800; }
-    .history-session-detail { padding:0 14px 13px; }
-    .history-session-detail[hidden] { display:none; }
-    .history-session-detail .history-item { margin-bottom:6px; }
-    .history-session-detail .history-item:last-child { margin-bottom:0; }
-
-    .history-year { margin: 14px 0; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:#fff; }
-    .history-year > summary, .history-month > summary { list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px 16px; font-weight:800; }
-    .history-year > summary::-webkit-details-marker, .history-month > summary::-webkit-details-marker { display:none; }
-    .history-year > summary { background:#f4f8fa; color:var(--ink); font-size:15px; }
-    .history-year-meta, .history-month-meta { color:var(--muted); font-size:11px; font-weight:600; }
-    .history-year-content { padding:8px 12px 12px; }
-    .history-month { margin:8px 0; border:1px solid var(--line); border-radius:11px; overflow:hidden; }
-    .history-month > summary { padding:12px 14px; color:var(--blue-dark); font-size:13px; background:#fff; }
-    .history-month-content { padding:0 10px 10px; background:#fff; }
-    .month-frequency { margin:0 0 12px; padding:13px 12px; border:1px solid #e3ebf0; border-radius:11px; background:#f8fbfc; }
-    .month-frequency-top { display:flex; align-items:flex-end; justify-content:space-between; gap:10px; margin-bottom:9px; }
-    .month-frequency-label { color:var(--muted); font-size:11px; font-weight:700; }
-    .month-frequency-count { color:var(--ink); font-size:19px; line-height:1.2; font-weight:800; white-space:nowrap; }
-    .month-frequency-count small { color:var(--muted); font-size:11px; font-weight:700; }
-    .month-frequency-track { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; margin:12px 0 4px; }
-    .month-frequency-day { aspect-ratio:1; min-width:0; display:grid; place-items:center; border:1px solid #dfe7e8; border-radius:50%; background:#fff; color:#a0abad; font-size:9px; font-weight:700; }
-    .month-frequency-day.is-complete { border-color:#4d806b; background:linear-gradient(145deg,#72a98b,#3f795e); color:#fff; box-shadow:0 2px 5px rgba(53,105,77,.16); }
-    .month-frequency-day.is-future { opacity:.42; }
-    .month-frequency-legend { display:flex; gap:12px; align-items:center; color:var(--muted); font-size:10px; margin-top:7px; }
-    .month-frequency-legend i { display:inline-block; width:8px; height:8px; border-radius:50%; background:#4d806b; margin-right:4px; vertical-align:middle; }
-    .month-frequency-status { color:var(--muted); font-size:10px; font-weight:700; }
-    .month-frequency-achieved { color:#16845b; font-weight:800; }
-    .month-frequency-bottom { display:flex; justify-content:space-between; gap:8px; margin-top:7px; color:var(--muted); font-size:10px; line-height:1.5; }
-    .month-frequency-achieved { color:#16845b; font-weight:800; }
-    .history-archive-note { color:var(--muted); font-size:11px; margin:0 0 10px; line-height:1.6; }
-
-    .history-empty-note { padding:18px 14px; border-radius:12px; background:#f5f8fa; color:var(--muted); font-size:12px; line-height:1.7; }
-    @media (max-width:380px) { .summary-metric { padding:11px; } .summary-metric-value { font-size:21px; } }
-
-
-    .prescription-line { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; padding:10px 12px; border-radius:9px; background:#f5f8fa; }
-    .prescription-line-main { min-width:0; }
-    .prescription-line-label { display:block; margin-bottom:3px; color:var(--muted); font-size:11px; font-weight:700; }
-    .prescription-line-value { color:#263746; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
-    .actual-edit-button { flex:0 0 auto; padding:5px 9px; border:1px solid #d7e5ec; border-radius:7px; background:#fff; color:var(--blue-dark); font-size:11px; font-weight:700; cursor:pointer; }
-    .actual-edit-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:9px; padding:11px; border:1px solid #e2eaf0; border-radius:9px; background:#fbfdfe; }
-    .actual-edit-fields[hidden] { display:none; }
-    .actual-edit-field label { display:block; margin-bottom:5px; color:var(--muted); font-size:11px; font-weight:700; }
-    .actual-edit-field input { width:100%; min-width:0; padding:9px 6px; border:1px solid #d7e1e8; border-radius:7px; background:#fff; color:var(--ink); font:inherit; font-size:13px; }
-    .actual-edit-help { grid-column:1/-1; margin:0; color:var(--muted); font-size:10px; line-height:1.5; }
-    .complete-label { display:flex; align-items:center; gap:10px; margin-top:13px; padding-top:12px; border-top:1px solid #edf1f4; font-size:14px; font-weight:700; cursor:pointer; }
-    .complete-label input { width:20px; height:20px; accent-color:var(--green); }
-    .completed-text { margin:0 0 8px; color:var(--green); font-size:12px; font-weight:700; }
-    .actual-saved-note { margin-top:7px; color:var(--green); font-size:11px; font-weight:700; }
-    @media(max-width:380px){ .actual-edit-fields{gap:6px;padding:9px}.actual-edit-field input{padding:8px 4px;font-size:12px}.prescription-line{padding:9px 10px} }
-
-    .error {
-      color: #c0392b;
-      text-align: center;
-      line-height: 1.7;
-    }
-
-    footer {
-      text-align: center;
-      color: #98a5ae;
-      font-size: 11px;
-      line-height: 1.9;
-      margin: 55px 10px 28px;
-      letter-spacing: .06em;
-    }
-
-    @media (max-width: 600px) {
-      header { padding: 14px 16px; }
-      .header-inner { gap: 10px; }
-      .brand-logo { width: 44px; height: 44px; }
-      .brand-name { font-size: 24px; }
-      .subtitle { font-size: 11px; }
-      .current-date { font-size: 11px; }
-      main { margin: 22px auto 45px; padding: 0 13px; }
-      .card { padding: 21px 16px; border-radius: 17px; }
-      h1 { font-size: 21px; }
-      .tab-button { font-size: 10px; white-space: nowrap; padding: 10px 2px; letter-spacing: -.03em; }
-      .analytics-value { font-size: 25px; }
-    }
-
-    @media (max-width: 380px) {
-      .current-date { max-width: 95px; white-space: normal; text-align: right; line-height: 1.5; }
-      .tab-button { font-size: 9px; padding-left: 1px; padding-right: 1px; }
-      .analytics-grid { gap: 7px; }
-      .analytics-card { padding: 14px 8px; }
-      .analytics-value { font-size: 22px; }
-      .exercise-stat { padding: 11px 10px; }
-    }
-
-    /* WIT visual refinement: calm, practical, low-gloss */
-    body { background: #f5f5f1; }
-    header { background: #fff; border-bottom-color: #e2e6e3; }
-    .card {
-      border-color: #e2e6e3;
-      border-radius: 14px;
-      box-shadow: 0 3px 12px rgba(36,52,59,.045);
-    }
-    #loginButton {
-      background: #426c70;
-      border-radius: 8px;
-      box-shadow: none;
-    }
-    #loginButton:hover { background: #365b5f; }
-    .tabs {
-      background: #f0f1ed;
-      border-color: #e2e6e3;
-      border-radius: 9px;
-    }
-    .tab-button { border-radius: 6px; }
-    .tab-button.active {
-      background: #426c70;
-      box-shadow: none;
-    }
-    .exercise, .history-item, .history-session {
-      border-color: #e2e6e3;
-      border-radius: 10px;
-      box-shadow: none;
-    }
-    .exercise:has(input:checked) {
-      border-color: #a8c2b5;
-      background: #f7faf7;
-    }
-    .exercise-field, .prescription-line, .actual-edit-fields,
-    .history-empty-note, .goals-panel {
-      background: #f6f7f4;
-    }
-    .program-summary {
-      border-color: #e2e6e3;
-      border-radius: 12px;
-      background: #fff;
-    }
-    .summary-metric { background: #f3f5f1; }
-    .milestone-card {
-      background: #f2f6f2;
-      border-color: #dce7df;
-      border-radius: 12px;
-    }
-    .progress-track, .summary-progress-track { background: #e7ebe6; }
-    .progress-fill, .summary-progress-fill,
-    .detail-bar-fill {
-      background: #6b9586;
-    }
-    .analytics-card {
-      background: #f7f8f5;
-      border-color: #e2e6e3;
-      border-radius: 10px;
-    }
-    .analytics-card.primary {
-      background: #557f83;
-      border: 1px solid #557f83;
-    }
-    .analytics-detail { border-radius: 10px; }
-    .trainer-memo {
-      background: #f5f7f4;
-      border-color: #e0e7e0;
-      border-left-color: #6b9586;
-      border-radius: 10px;
-    }
-    .actual-edit-button {
-      border-color: #d9e1dc;
-      color: #426c70;
-      border-radius: 6px;
-    }
-    button, input { font-family: inherit; }
-    button:focus-visible, a:focus-visible, input:focus-visible {
-      outline: 2px solid #6b9586;
-      outline-offset: 2px;
-    }
-    .complete-label { color: #34474a; }
-    .complete-label input { accent-color: #557f72; }
-    @media (max-width: 600px) {
-      main { margin-top: 18px; }
-      .card { padding: 20px 16px; }
-      .exercise { padding: 16px 14px; }
-    }
-
-  
-/* WIT loading overlay */
-#witLoadingOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(242,247,249,.88);backdrop-filter:blur(5px)}
-#witLoadingOverlay.is-visible{display:flex}
-.wit-loading-card{width:min(340px,100%);padding:30px 26px 26px;border:1px solid #dce7eb;border-radius:22px;background:#fff;text-align:center;box-shadow:0 18px 55px rgba(22,48,63,.14)}
-.wit-loader-mark{width:124px;height:124px;margin:0 auto 18px;position:relative;display:grid;place-items:center}
-.wit-loader-ring{position:absolute;inset:0;border:3px solid #e7eff2;border-top-color:#1685a8;border-right-color:#1d3548;border-radius:50%;animation:witSpin 1.2s linear infinite}
-.wit-loader-logo{width:92px;height:92px;object-fit:contain;display:block;position:relative;z-index:1}
-.wit-loading-title{margin:0;color:#17364a;font-size:18px;font-weight:800;letter-spacing:.03em}
-.wit-loading-message{margin:9px 0 0;color:#71818a;font-size:13px;line-height:1.7}
-.wit-loading-dots{display:flex;justify-content:center;gap:6px;margin-top:17px}
-.wit-loading-dots i{width:6px;height:6px;border-radius:50%;background:#1685a8;animation:witPulse 1.1s ease-in-out infinite}
-.wit-loading-dots i:nth-child(2){animation-delay:.15s}.wit-loading-dots i:nth-child(3){animation-delay:.3s}
-@keyframes witSpin{to{transform:rotate(360deg)}}@keyframes witPulse{0%,80%,100%{opacity:.25;transform:scale(.75)}40%{opacity:1;transform:scale(1.15)}}
-@media(prefers-reduced-motion:reduce){.wit-loader-ring,.wit-loading-dots i{animation:none}}
-
-
-/* 月間目標達成時のレベルアップ演出 */
-.wit-levelup-overlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(19,35,39,.58);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .25s ease}
-.wit-levelup-overlay.is-visible{opacity:1;pointer-events:auto}
-.wit-levelup-card{position:relative;width:min(390px,100%);padding:34px 25px 28px;border:1px solid rgba(255,255,255,.8);border-radius:24px;background:linear-gradient(145deg,#fff 0%,#f2f8f4 100%);text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.25);transform:translateY(18px) scale(.94);transition:transform .42s cubic-bezier(.2,.85,.25,1.2);overflow:hidden}
-.wit-levelup-overlay.is-visible .wit-levelup-card{transform:translateY(0) scale(1)}
-.wit-levelup-badge{width:82px;height:82px;margin:0 auto 17px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#d9efdf,#a9d5b8);color:#286348;font-size:38px;box-shadow:0 0 0 9px rgba(116,174,135,.12);animation:witBadgePop .65s .12s both}
-.wit-levelup-eyebrow{margin:0;color:#648675;font-size:11px;font-weight:800;letter-spacing:.22em}
-.wit-levelup-title{margin:7px 0 8px;color:#203d32;font-size:30px;line-height:1.2;font-weight:900;letter-spacing:.04em}
-.wit-levelup-message{margin:0;color:#53665d;font-size:14px;line-height:1.8}
-.wit-levelup-count{display:inline-block;margin-top:17px;padding:8px 17px;border-radius:999px;background:#e5f1e8;color:#35694d;font-size:13px;font-weight:800}
-.wit-levelup-close{display:block;width:100%;margin-top:23px;padding:13px;border:0;border-radius:12px;background:#426f58;color:white;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
-.wit-levelup-spark{position:absolute;width:7px;height:7px;border-radius:2px;background:#9ac9a8;animation:witSpark 1.15s ease-out both;pointer-events:none}
-@keyframes witBadgePop{0%{transform:scale(.3) rotate(-25deg);opacity:0}65%{transform:scale(1.15) rotate(8deg)}100%{transform:scale(1) rotate(0);opacity:1}}
-@keyframes witSpark{0%{transform:translate(0,0) scale(.2) rotate(0);opacity:0}18%{opacity:1}100%{transform:translate(var(--sx),var(--sy)) scale(0) rotate(180deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){.wit-levelup-overlay,.wit-levelup-card{transition:none}.wit-levelup-badge,.wit-levelup-spark{animation:none}}
-
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WIT ADMIN</title>
+<script src="https://accounts.google.com/gsi/client" async defer onload="initializeGoogleLogin()"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--navy:#183247;--blue:#159bd2;--blue-dark:#0878ad;--ink:#203443;--muted:#788994;--line:#e4ebef;--paper:#f3f7f9;--white:#fff;--green:#23845d;--red:#b94a43;--shadow:0 10px 30px rgba(27,55,73,.06)}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+header{background:var(--white);border-bottom:1px solid var(--line);padding:16px 24px}
+.header-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.logo-mark{width:52px;height:52px;object-fit:contain;flex:0 0 auto}
+.brand-name{font-size:22px;font-weight:850;letter-spacing:.06em;line-height:1.1}.subtitle{font-size:10px;color:var(--muted);letter-spacing:.16em;margin-top:5px}
+.header-tag{margin-left:auto;padding:7px 11px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.05em}
+main{max-width:1180px;margin:34px auto 64px;padding:0 22px}
+.card{background:var(--white);padding:26px;border:1px solid rgba(224,233,238,.9);border-radius:17px;margin-bottom:18px;box-shadow:var(--shadow)}
+h1{font-size:24px;letter-spacing:.01em;margin:0 0 8px}h2{font-size:18px;letter-spacing:.01em;margin:0}
+.section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+.section-kicker{font-size:10px;font-weight:850;letter-spacing:.15em;color:var(--blue-dark);margin-bottom:6px}
+.section-description{font-size:13px;color:var(--muted);line-height:1.7;margin:7px 0 0}
+#adminArea,#editorArea{display:none}
+#loginArea{max-width:520px;margin:70px auto;text-align:center;padding:38px 28px}
+#loginArea h1{font-size:25px}.login-mark{width:64px;height:64px;object-fit:contain;margin:0 auto 18px;display:block}
+#googleButton{display:flex;justify-content:center;margin:24px auto 18px}#status{color:var(--muted);font-size:13px;line-height:1.7}
+.dashboard-hero{padding:26px 28px;background:linear-gradient(120deg,#183247,#24536d);color:#fff;border:0;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.dashboard-hero h1{font-size:23px;margin:0 0 8px}.dashboard-hero p{margin:0;color:rgba(255,255,255,.76);font-size:13px;line-height:1.7}
+#adminEmail{margin:10px 0 0;color:rgba(255,255,255,.78);font-size:12px}
+.dashboard-grid{display:grid;grid-template-columns:minmax(280px, .78fr) minmax(0,1.6fr);gap:18px;align-items:start}
+.dashboard-grid .card{height:100%}
+label{display:block;font-size:12px;font-weight:750;color:#536674;margin:15px 0 7px}
+input,select,textarea{width:100%;padding:12px 13px;border:1px solid #d9e3e9;border-radius:9px;font:inherit;font-size:14px;color:var(--ink);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(21,155,210,.12)}
+textarea{min-height:82px;resize:vertical}
+button{border:0;border-radius:9px;padding:11px 15px;cursor:pointer;font:inherit;font-size:13px;font-weight:750;transition:transform .12s,filter .12s}
+button:hover{filter:brightness(.97)}button:active{transform:scale(.98)}
+.primary{background:var(--navy);color:#fff}.secondary{background:#edf3f6;color:#365064}.stop{background:#fff0ee;color:var(--red)}.activate{background:#eaf7f0;color:var(--green)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid #edf1f4;white-space:nowrap}
+th{background:#f7fafb;color:#758792;font-size:11px;font-weight:800;letter-spacing:.04em}
+tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:800}
+.badge.active{background:#e8f6ef;color:var(--green)}.badge.inactive{background:#fff0ee;color:var(--red)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.exercise-row{border:1px solid var(--line);border-radius:13px;padding:17px;margin:12px 0;background:#fcfefe}.exercise-row.dragging{opacity:.45}.drag-handle{cursor:grab;font-size:18px;margin-right:8px}.row-tools{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.deleted-row{opacity:.45;border-style:dashed}
+.row-title{font-size:12px;font-weight:850;margin-bottom:10px;color:var(--blue-dark);letter-spacing:.03em}
+#message,#editorMessage{margin-top:12px;font-size:13px;line-height:1.7}.error{color:#c0392b}.success{color:var(--green)}
+.small-note{color:var(--muted);font-size:12px;line-height:1.75}
+.editor-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+#selectedUser{padding:10px 12px;background:#f2f7fa;border-radius:9px;color:#35556a;font-weight:700}
+#editorArea{scroll-margin-top:20px}
+
+.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:7px;background:#eaf0f3;border-radius:12px}
+.admin-tab{background:transparent;color:#526978;padding:11px 18px;border-radius:8px}
+.admin-tab.active{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(20,50,70,.08)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.qr-layout{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(260px,1.2fr);gap:22px;align-items:start}
+.qr-preview{border:1px dashed #cbd8df;border-radius:14px;min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:#fbfdfe;text-align:center}
+#qrCanvas img,#qrCanvas canvas{max-width:100%;height:auto!important;margin:auto}
+.qr-placeholder{color:var(--muted);font-size:13px;line-height:1.8}
+.qr-user-title{font-size:16px;font-weight:800;color:var(--navy);margin:14px 0 4px}
+.qr-user-sub{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:700px){.qr-layout{grid-template-columns:1fr}.admin-tabs{display:grid;grid-template-columns:1fr 1fr}.admin-tab{padding:10px 8px;font-size:12px}}
+@media(max-width:850px){.dashboard-grid{grid-template-columns:1fr}.dashboard-hero{align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){header{padding:13px 16px}.header-inner{gap:10px}.logo-mark{width:46px;height:46px}.brand-name{font-size:20px}.header-tag{font-size:9px;padding:6px 8px}main{margin:20px auto 42px;padding:0 12px}.card{padding:20px 16px;border-radius:14px}.dashboard-hero{padding:22px 19px}.dashboard-hero h1{font-size:20px}#loginArea{margin:35px auto;padding:30px 18px}.form-grid{grid-template-columns:1fr}.section-heading{margin-bottom:16px}}
+
+/* Overview-first admin redesign */
+.directory-tools{display:grid;grid-template-columns:minmax(220px,1fr) 190px auto;gap:10px;align-items:center;margin:18px 0 14px}.directory-tools input,.directory-tools select{margin:0}.directory-count{font-size:12px;color:var(--muted);text-align:right}.user-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.user-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff}.user-card-main{min-width:0}.user-card-id{font-weight:850;color:var(--navy);font-size:11px}.user-card-name{font-weight:850;color:var(--navy);font-size:16px;line-height:1.4}.user-card-email{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin-top:4px}.user-card-meta{display:flex;align-items:center;gap:8px;margin-top:9px}.user-card-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.user-card-actions button{padding:9px 11px}.editor-shell{padding:24px}.editor-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}.editor-top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dirty-state{font-size:11px;color:var(--muted);padding:7px 9px;background:#f2f5f7;border-radius:99px}.dirty-state.dirty{color:#9a5b08;background:#fff4dc}.editor-jump{position:sticky;top:0;z-index:5;display:flex;gap:7px;flex-wrap:wrap;padding:10px 0;margin:14px 0 4px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}.editor-jump a{text-decoration:none;color:#31536a;background:#edf3f6;padding:8px 13px;border-radius:99px;font-size:12px;font-weight:750}.editor-section{padding:20px 0;border-bottom:1px solid var(--line);scroll-margin-top:65px}.editor-section:last-of-type{border-bottom:0}.editor-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.editor-section-heading h3{font-size:17px;margin:0}.section-hint{font-size:11px;color:var(--muted)}.goal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.goal-grid label{margin:0}.goal-grid textarea{min-height:100px}
+/* Program editor: mirror the source sheet fields without splitting its prescription cell. */
+.program-table-head,.exercise-row{display:grid;grid-template-columns:minmax(220px,1.15fr) minmax(155px,.85fr) minmax(170px,.8fr) minmax(360px,2fr) 88px;gap:12px;align-items:stretch}
+.program-table-head{padding:9px 12px;background:#f5f8fa;color:#758792;font-size:11px;font-weight:800;border-radius:8px 8px 0 0}
+.exercise-row{padding:12px;border:1px solid var(--line);border-top:0;background:#fff;min-width:0}
+.exercise-row:last-child{border-radius:0 0 9px 9px}
+.exercise-row input,.exercise-row textarea{margin:0;padding:11px 13px;font-size:14px;min-height:48px;width:100%;min-width:0}
+.exercise-row textarea{min-height:92px;line-height:1.6;resize:vertical;white-space:pre-wrap}
+.exercise-row .exercise-name-cell{display:flex;align-items:center;gap:9px;min-width:0}
+.exercise-row .order-label{flex:0 0 auto;font-size:12px;font-weight:850;color:var(--blue-dark);white-space:nowrap}
+.exercise-row .drag-handle{cursor:grab;color:var(--blue-dark);font-size:18px;flex:0 0 auto}
+.exercise-row .exercise-name-cell input{font-weight:700}
+.exercise-row .delete-cell{display:flex;align-items:flex-start;justify-content:center}
+.exercise-row .delete-cell button{padding:10px 9px;font-size:12px;white-space:nowrap}
+.exercise-row.dragging{opacity:.45}.deleted-row{opacity:.5;background:#f7f7f7}
+.memo-large{min-height:110px}.editor-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:18px}.empty-state{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px;font-size:13px}
+@media(max-width:1200px){.program-table-head,.exercise-row{grid-template-columns:minmax(190px,1.1fr) minmax(130px,.8fr) minmax(150px,.8fr) minmax(280px,1.7fr) 78px;gap:8px}}
+@media(max-width:900px){.user-cards{grid-template-columns:1fr}.goal-grid{grid-template-columns:1fr}.program-table-head{display:none}.exercise-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:12px}.exercise-row .exercise-name-cell{grid-column:1/-1}.exercise-row .note-cell{grid-column:1/-1}.exercise-row .delete-cell{grid-column:1/-1;justify-content:flex-end}.editor-top{flex-direction:column}.editor-top-actions{width:100%}}
+@media(max-width:600px){.directory-tools{grid-template-columns:1fr 1fr}.directory-tools input{grid-column:1/-1}.directory-count{grid-column:1/-1;text-align:left}.editor-shell{padding:18px 14px}.exercise-row{grid-template-columns:1fr}.exercise-row .exercise-name-cell,.exercise-row .note-cell,.exercise-row .delete-cell{grid-column:auto}.editor-bottom{align-items:flex-start;flex-direction:column}.editor-jump{top:0}}
+
+
+.usage-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}.usage-kpi{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px}.usage-kpi-label{font-size:11px;color:var(--muted);font-weight:750}.usage-kpi-value{font-size:25px;font-weight:850;color:var(--navy);margin-top:6px}.usage-kpi-unit{font-size:11px;color:var(--muted);margin-left:4px}
+.analytics-area{display:none}.analytics-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.analytics-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.analytics-metric{background:#f5f8fa;border-radius:11px;padding:13px}.analytics-metric small{display:block;color:var(--muted);font-size:10px}.analytics-metric strong{display:block;color:var(--navy);font-size:20px;margin-top:4px}.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.analytics-panel{border:1px solid var(--line);border-radius:13px;padding:16px;min-width:0}.analytics-panel h3{font-size:13px;margin:0 0 14px}.bar-list{display:grid;gap:11px}.bar-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(90px,2fr) 38px;gap:9px;align-items:center;font-size:11px}.bar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar-track{height:9px;border-radius:99px;background:#edf2f5;overflow:hidden}.bar-fill{height:100%;border-radius:99px;background:var(--blue)}.bar-value{text-align:right;font-weight:800;color:var(--navy)}.analytics-history{margin-top:14px}.analytics-history table{min-width:0;width:100%}.analytics-history td{white-space:normal}.muted-empty{padding:18px;text-align:center;color:var(--muted);font-size:12px;background:#f7fafb;border-radius:10px}
+@media(max-width:800px){.usage-kpis,.analytics-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.usage-kpis{gap:8px}.usage-kpi{padding:12px}.usage-kpi-value{font-size:21px}.analytics-head{flex-direction:column}.bar-row{grid-template-columns:minmax(80px,1fr) minmax(70px,1.5fr) 32px}}
+
+
+.usage-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.user-card-meta{display:block;min-width:0}
+.user-card-meta .badge{margin-right:8px;vertical-align:middle}
+.user-card-activity{display:inline-block;max-width:100%;margin-top:7px;font-size:11px;line-height:1.35;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.user-card-actions{max-width:245px}
+.user-card-actions button{font-size:11px;padding:8px 9px}
+.danger{background:#fff0ee;color:var(--red)}
+.credential-notice{margin-top:16px;padding:14px;border:1px solid #cfe5d9;border-radius:11px;background:#f3faf6}
+.credential-heading{font-size:13px;font-weight:850;color:var(--green);margin-bottom:5px}
+.credential-text{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;font:12px/1.8 ui-monospace,monospace;color:var(--ink)}
+@media(max-width:600px){.usage-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.user-card{grid-template-columns:minmax(0,1fr)}.user-card-actions{max-width:none;justify-content:flex-start}}
+
+
+/* Admin loading overlay */
+#adminLoadingOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(241,247,250,.88);backdrop-filter:blur(5px)}
+#adminLoadingOverlay.is-visible{display:flex}
+.admin-loading-card{width:min(340px,100%);padding:30px 26px;border:1px solid #dce7eb;border-radius:20px;background:#fff;text-align:center;box-shadow:0 18px 55px rgba(22,48,63,.14)}
+.admin-loading-ring{width:58px;height:58px;margin:0 auto 18px;border:4px solid #e7eff2;border-top-color:#159bd2;border-right-color:#183247;border-radius:50%;animation:adminSpin 1s linear infinite}
+.admin-loading-title{font-size:17px;font-weight:850;color:var(--navy)}.admin-loading-text{margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.7}
+@keyframes adminSpin{to{transform:rotate(360deg)}}
+/* Directory: readable hierarchy and clearer action grouping */
+.user-cards{grid-template-columns:1fr;gap:9px}
+.user-card{grid-template-columns:minmax(0,1fr) minmax(210px,auto);padding:16px 18px;border-radius:13px;align-items:center}
+.user-card-main{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(120px,.65fr) minmax(180px,1.2fr);column-gap:14px;row-gap:5px;align-items:center}
+.user-card-name{font-size:15px}.user-card-id{font-size:10px;color:#82919a;font-weight:650}.user-card-email{margin:0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-card-meta{grid-column:1/-1;margin-top:4px;display:flex;align-items:center;gap:12px}.user-card-activity{margin:0;max-width:none;font-size:11px;white-space:normal}
+.user-card-actions{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(88px,1fr));gap:6px}.user-card-actions button{min-width:0;padding:8px 9px;font-size:11px}
+.directory-tools{grid-template-columns:minmax(220px,1fr) 190px auto}
+@media(max-width:900px){.user-card{grid-template-columns:1fr}.user-card-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.user-card-email{grid-column:1/-1}.user-card-actions{display:flex;justify-content:flex-start}}
+@media(max-width:600px){.user-card-main{grid-template-columns:1fr}.user-card-id,.user-card-email{grid-column:1}.user-card-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.admin-loading-ring{animation:none}}
 </style>
 </head>
-
 <body>
-<div id="witLevelUpOverlay" class="wit-levelup-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="witLevelUpTitle">
-  <div class="wit-levelup-card">
-    <div class="wit-levelup-badge" aria-hidden="true">★</div>
-    <p class="wit-levelup-eyebrow">MONTHLY MILESTONE</p>
-    <h2 class="wit-levelup-title" id="witLevelUpTitle">LEVEL UP!</h2>
-    <p class="wit-levelup-message">今月のトレーニング目安を達成しました。<br>積み重ねた一日一日が、確かな前進です。</p>
-    <div class="wit-levelup-count">WEEKLY RHYTHM · 3 DAYS / WEEK</div>
-    <button type="button" class="wit-levelup-close" id="witLevelUpClose">この調子で続けよう</button>
-  </div>
+<div id="adminLoadingOverlay" aria-hidden="true" role="status" aria-live="polite">
+  <div class="admin-loading-card"><div class="admin-loading-ring" aria-hidden="true"></div><div class="admin-loading-title" id="adminLoadingTitle">管理者ログイン中</div><p class="admin-loading-text" id="adminLoadingText">管理者権限と利用者情報を確認しています。</p></div>
 </div>
-
-<div id="witLoadingOverlay" role="status" aria-live="polite" aria-hidden="true">
-  <div class="wit-loading-card">
-    <div class="wit-loader-mark" aria-hidden="true"><div class="wit-loader-ring"></div><img class="wit-loader-logo" src="data:image/webp;base64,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" alt=""></div>
-    <p class="wit-loading-title" id="witLoadingTitle">読み込み中</p>
-    <p class="wit-loading-message" id="witLoadingMessage">情報を確認しています。しばらくお待ちください。</p>
-    <div class="wit-loading-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-  </div>
-</div>
-
-
 <header>
   <div class="header-inner">
-    <img class="brand-logo" src="./WIT_logo.png" alt="WITロゴ">
-    <div class="brand-copy">
-      <div class="brand-name">WIT</div>
-      <div class="subtitle">健康・スポーツ科学センターWIT</div>
-    </div>
-    <div class="current-date" id="currentDate">2026年12月10日（木）</div>
+    <img class="logo-mark" src="./WIT_logo.png" alt="WITロゴ">
+    <div><div class="brand-name">WIT</div><div class="subtitle">ADMIN MANAGEMENT SYSTEM</div></div>
+    <div class="header-tag">STAFF PORTAL</div>
   </div>
 </header>
-
 <main>
+<section class="card" id="loginArea">
+  <img class="login-mark" src="./WIT_logo.png" alt="WITロゴ">
+  <div class="section-kicker">WIT ADMINISTRATION</div>
+  <h1>管理者ログイン</h1>
+  <p class="section-description">管理者アカウントでログインしてください。</p>
+  <div id="googleButton"></div>
+  <p id="status">Google認証をお待ちしています。</p>
+</section>
 
-  <section class="card" id="loginArea">
+<section id="adminArea">
+  <div class="usage-kpis" aria-label="利用状況サマリー">
+    <div class="usage-kpi"><div class="usage-kpi-label">登録利用者</div><div class="usage-kpi-value" id="kpiTotalUsers">—</div></div>
+    <div class="usage-kpi"><div class="usage-kpi-label">有効利用者</div><div class="usage-kpi-value" id="kpiActiveUsers">—</div></div>
+    <div class="usage-kpi"><div class="usage-kpi-label">直近30日利用者</div><div class="usage-kpi-value" id="kpiActive30">—</div></div>
+  </div>
+  <div class="card dashboard-hero">
+    <div>
+      <div class="section-kicker" style="color:#9edcf2">MANAGEMENT CONSOLE</div>
+      <h1>管理ダッシュボード</h1>
+      <p>利用者の利用状況を確認し、必要な管理操作を行います。</p>
+      <p id="adminEmail"></p>
+    </div>
+    <button class="secondary" onclick="loadUsers()">↻　利用者一覧を更新</button>
+  </div>
 
-    <h1>WIT SELF PROGRAM</h1>
+  <nav class="admin-tabs" aria-label="管理メニュー">
+    <button class="admin-tab active" type="button" onclick="switchAdminTab('members',this)">利用者管理</button>
+    <button class="admin-tab" type="button" onclick="switchAdminTab('qr',this)">QRコード発行</button>
+  </nav>
 
-    <p class="message">WITから発行された利用者IDとパスワードを入力してください。</p>
-    <label for="loginUserId" style="display:block;text-align:left;font-size:13px;font-weight:700;margin:18px 0 6px">利用者ID</label>
-    <input id="loginUserId" type="text" autocomplete="username" placeholder="WITから発行されたID" style="width:100%;padding:13px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
-    <label for="loginPassword" style="display:block;text-align:left;font-size:13px;font-weight:700;margin:14px 0 6px">パスワード</label>
-    <input id="loginPassword" type="password" autocomplete="current-password" placeholder="パスワード" style="width:100%;padding:13px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
-    <div class="login-button-wrap"><button id="passwordLoginButton" type="button" onclick="loginWithPassword()" style="margin-top:18px;padding:14px 28px;border:0;border-radius:10px;background:var(--ink);color:#fff;font:inherit;font-weight:700">ログイン</button></div>
-    <p class="message" id="status">ログイン情報を入力してください。</p>
-    <details style="margin-top:14px;text-align:left;border-top:1px solid var(--line);padding-top:12px">
-      <summary style="cursor:pointer;color:var(--blue-dark);font-size:13px;font-weight:700">パスワードを忘れた場合</summary>
-      <p class="message" style="margin-top:10px">セキュリティ保護のため、利用者IDだけでの自動リセットはできません。WITへ利用者IDを伝えて再発行を依頼してください。管理者が本人確認後に一時パスワードを発行します。次回ログイン時に新しいパスワードへの変更が必要です。</p>
-    </details>
-    <section id="passwordChangeArea" style="display:none;text-align:left;margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:12px;background:#f8fafb">
-      <h2 style="font-size:17px">初回パスワード変更</h2>
-      <p class="message">安全のため、新しいパスワードを設定してください（12文字以上）。</p>
-      <label for="newPassword" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">新しいパスワード</label>
-      <input id="newPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
-      <label for="confirmPassword" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">新しいパスワード（確認）</label>
-      <input id="confirmPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
-      <button type="button" onclick="changeInitialPassword()" style="margin-top:14px;padding:12px 20px;border:0;border-radius:9px;background:var(--ink);color:#fff;font:inherit;font-weight:700">パスワードを変更</button>
+  <div id="membersTab" class="tab-panel active">
+  <div class="dashboard-grid">
+    <section class="card">
+      <div class="section-heading"><div><div class="section-kicker">NEW MEMBER</div><h2>新規利用者登録</h2><p class="section-description">利用者のGoogleアカウントと個人プログラムを紐づけます。</p></div></div>
+      <label for="newEmail">Googleアカウント（メールアドレス）</label>
+      <input id="newEmail" type="email" placeholder="example@gmail.com" autocomplete="email">
+      <label for="newProgramFileId">プログラムファイルID</label>
+      <input id="newProgramFileId" type="text" placeholder="GoogleスプレッドシートのID">
+      <div class="actions"><button class="primary" onclick="addUser()">＋ 利用者を登録</button></div>
+      <div id="message" aria-live="polite"></div>
+      <div id="credentialNotice" class="credential-notice" style="display:none" aria-live="polite">
+        <div class="credential-heading">初期ログイン情報</div>
+        <p class="small-note">利用者へ安全な方法で共有してください。初期パスワードは次回ログイン時に変更が必要です。</p>
+        <pre id="credentialText" class="credential-text"></pre>
+        <button class="secondary" type="button" onclick="copyCredentials()">ログイン情報をコピー</button>
+      </div>
     </section>
 
+    <section class="card">
+      <div class="section-heading">
+        <div><div class="section-kicker">MEMBER DIRECTORY</div><h2>利用者一覧</h2><p class="section-description">登録済み利用者の利用状況を確認し、利用停止・再開を行います。</p></div>
+      </div>
+      <div class="directory-tools">
+        <input id="userSearch" type="search" placeholder="利用者名で検索" oninput="filterUsers()" aria-label="利用者検索">
+        <select id="userStatusFilter" onchange="filterUsers()" aria-label="利用状態で絞り込み"><option value="all">すべての利用者</option><option value="有効">有効のみ</option><option value="停止">停止中のみ</option></select>
+        <div class="directory-count" id="directoryCount"></div>
+      </div>
+      <div id="userCards" class="user-cards"></div>
+    </section>
+  </div>
+  <section class="card" id="overallUsageCard">
+    <div class="section-heading"><div><div class="section-kicker">USAGE TREND</div><h2>全体の月別利用状況</h2><p class="section-description">各月に記録したトレーニング日数の合計です。</p></div><button class="secondary" type="button" onclick="loadUsers()">データを更新</button></div>
+    <div id="overallMonthlyChart" class="bar-list"><div class="muted-empty">利用状況を読み込んでいます。</div></div>
   </section>
 
+  </section><!-- /membersTab -->
 
-  <section class="card" id="programArea">
-
-    <h1>MY PROGRAM</h1>
-
-    <div class="user-name" id="userName"></div>
-    <div id="userGoals"></div>
-
-    <div class="tabs">
-      <button class="tab-button active" data-tab="today" type="button">プログラム</button>
-      <button class="tab-button" data-tab="history" type="button">トレーニング履歴</button>
-      <button class="tab-button" data-tab="mypage" type="button">マイページ</button>
-    </div>
-
-    <div class="tab-panel active" id="today">
-      <div id="programSummary"></div>
-      <p class="today-intro">
-        プログラム内容を確認し、実施した種目にチェックを入れて記録しましょう。
-      </p>
-      <div id="exerciseList"></div>
-    </div>
-
-    <div class="tab-panel" id="history">
-      <h2>トレーニング履歴</h2>
-      <p class="history-intro">月ごとの実施日数を、月12回の目安と比較して表示します。厚生労働省は筋力トレーニングを週2〜3日推奨しており、月12回は週3日×4週に換算したWITの目安です。実施した種目数ではなく、トレーニングを行った日数で集計します。</p>
-      <div id="trainingHistory"></div>
-    </div>
-    <div class="tab-panel" id="mypage">
-      <h2>マイページ</h2>
-      <p class="message">アカウント・ログイン方法・ご自身の目標を管理できます。</p>
-
-      <section style="margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:13px;background:#fbfcfc">
-        <h2 style="font-size:16px">目標設定</h2>
-        <p class="message">目標はいつでも変更できます。トレーナーが設定したトレーニング内容には影響しません。</p>
-        <label for="myLongTerm" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">長期目標</label>
-        <textarea id="myLongTerm" rows="2" maxlength="2000" style="width:100%;padding:11px;border:1px solid #dce3e6;border-radius:9px;font:inherit;box-sizing:border-box"></textarea>
-        <label for="myMidTerm" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">中期目標</label>
-        <textarea id="myMidTerm" rows="2" maxlength="2000" style="width:100%;padding:11px;border:1px solid #dce3e6;border-radius:9px;font:inherit;box-sizing:border-box"></textarea>
-        <label for="myShortTerm" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">短期目標</label>
-        <textarea id="myShortTerm" rows="2" maxlength="2000" style="width:100%;padding:11px;border:1px solid #dce3e6;border-radius:9px;font:inherit;box-sizing:border-box"></textarea>
-        <button type="button" onclick="saveMyGoals()" style="margin-top:14px;padding:11px 17px;border:0;border-radius:9px;background:var(--ink);color:#fff;font:inherit;font-weight:700">目標を保存</button>
-        <p id="myGoalsStatus" class="message" aria-live="polite"></p>
-      </section>
-
-      <section style="margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:13px;background:#fbfcfc">
-        <h2 style="font-size:16px">ログイン設定</h2>
-        <p class="message">簡易ログインURLを保存すると、次回からID・パスワードを入力せずにログインできます。URLを知っている人は誰でもあなたのアカウントにアクセスできます。第三者に共有しないでください。</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onclick="issueSimpleLoginUrl()" style="padding:11px 15px;border:0;border-radius:9px;background:var(--ink);color:#fff;font-weight:700">URLを発行・再発行</button><button type="button" onclick="revokeSimpleLoginUrl()" style="padding:11px 15px;border:1px solid #d9e2e5;border-radius:9px;background:#fff;color:var(--ink);font-weight:700">URLを無効化</button></div>
-        <div id="accessUrlResult" style="display:none;margin-top:12px;overflow-wrap:anywhere;font-size:12px;line-height:1.7"></div>
-      </section>
-
-      <section style="margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:13px;background:#fbfcfc">
-        <h2 style="font-size:16px">パスワードの変更</h2>
-        <p class="message">現在のパスワードを確認したうえで、新しいパスワードに変更します（12文字以上）。</p>
-        <label for="currentPassword" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">現在のパスワード</label>
-        <input id="currentPassword" type="password" autocomplete="current-password" style="width:100%;padding:12px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
-        <label for="accountNewPassword" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">新しいパスワード</label>
-        <input id="accountNewPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
-        <label for="accountConfirmPassword" style="display:block;font-size:13px;font-weight:700;margin:12px 0 6px">新しいパスワード（確認）</label>
-        <input id="accountConfirmPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;border:1px solid #dce3e6;border-radius:9px;font:inherit">
-        <button type="button" onclick="changeAccountPassword()" style="margin-top:14px;padding:12px 18px;border:0;border-radius:9px;background:var(--ink);color:#fff;font:inherit;font-weight:700">パスワードを変更</button>
-        <p id="accountPasswordStatus" class="message" aria-live="polite"></p>
-      </section>
+  <section id="qrTab" class="tab-panel card">
+    <div class="section-heading"><div><div class="section-kicker">MEMBER QR CODE</div><h2>利用者QRコード発行</h2><p class="section-description">利用者ごとのログイン用QRコードを発行します。読み取り後、登録されたGoogleアカウントでログインしてください。</p></div></div>
+    <div class="qr-layout">
+      <div>
+        <label for="qrUserSelect">利用者を選択</label>
+        <select id="qrUserSelect" onchange="generateMemberQR()"><option value="">利用者を選択してください</option></select>
+        <p class="small-note">QRコードは利用者IDを含む専用URLです。別のGoogleアカウントでログインした場合は利用できません。</p>
+        <div class="actions"><button class="primary" type="button" onclick="generateMemberQR()">QRコードを発行</button><button class="secondary" type="button" onclick="copyQrUrl()">URLをコピー</button><button class="secondary" type="button" onclick="downloadQr()">画像を保存</button></div>
+        <div id="qrMessage" class="small-note" aria-live="polite"></div>
+      </div>
+      <div class="qr-preview"><div id="qrCanvas"></div><div id="qrPlaceholder" class="qr-placeholder">利用者を選択すると<br>QRコードが表示されます。</div><div id="qrUserTitle" class="qr-user-title"></div><div id="qrUserSub" class="qr-user-sub"></div></div>
     </div>
   </section>
 
+<section class="card analytics-area" id="analyticsArea">
+  <div class="analytics-head"><div><div class="section-kicker">MEMBER INSIGHTS</div><h2 id="analyticsTitle">利用者の利用状況</h2><p class="section-description" id="analyticsSubtitle"></p></div><button class="secondary" type="button" onclick="closeAnalytics()">利用者一覧へ戻る</button></div>
+  <div class="analytics-metrics">
+    <div class="analytics-metric"><small>累計実施日数</small><strong id="detailTotalDays">—</strong></div>
+    <div class="analytics-metric"><small>累計記録件数</small><strong id="detailTotalRecords">—</strong></div>
+    <div class="analytics-metric"><small>今月の実施日数</small><strong id="detailMonthDays">—</strong></div>
+    <div class="analytics-metric"><small>最終実施日</small><strong id="detailLastDate" style="font-size:14px">—</strong></div>
+  </div>
+  <div class="analytics-grid">
+    <div class="analytics-panel"><h3>月別トレーニング実施日数</h3><div id="memberMonthlyChart" class="bar-list"></div></div>
+    <div class="analytics-panel"><h3>種目別実施回数 TOP10</h3><div id="memberExerciseChart" class="bar-list"></div></div>
+  </div>
+  <div class="analytics-panel analytics-history"><h3>最近のトレーニング履歴</h3><div id="memberRecentHistory"></div></div>
+</section>
 </main>
 
-
-<footer>
-  健康・スポーツ科学センターWIT<br>
-  TRAINING · RECOVERY · PERFORMANCE
-</footer>
-
-
-<iframe name="apiFrame" id="apiFrame" style="display:none">
-</iframe>
-
-
-<form id="apiForm" method="POST" target="apiFrame" action="https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec">
-
-  <input type="hidden" name="payload" id="payload">
-
+<iframe name="apiFrame" id="apiFrame" style="display:none"></iframe>
+<form id="apiForm" method="POST" target="apiFrame" action="">
+<input type="hidden" name="payload" id="payload">
 </form>
 
-
 <script>
+const GOOGLE_CLIENT_ID='940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googleusercontent.com';
+// 本番WebアプリURL
+const WEB_APP_URL='https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec';
+const ADMIN_EMAIL='wit.kirinoha@gmail.com';
+let idToken=null,waiting=false,pendingRequestId=null,currentAction=null,currentUserId=null,currentSheetName=null,currentRows=[],usersCache=[],currentQrUrl="",requestTimer=null,latestCredentialText="";
+document.addEventListener('input',e=>{if(['longTermGoal','midTermGoal','shortTermGoal','trainerMemoInput'].includes(e.target.id))markDirty();});
 
-  // 本番Apps Script WebアプリURL（管理者画面と共通）
-  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec';
+function showAdminLoading(title='管理者ログイン中', message='管理者権限と利用者情報を確認しています。'){
+  document.getElementById('adminLoadingTitle').textContent=title;
+  document.getElementById('adminLoadingText').textContent=message;
+  const overlay=document.getElementById('adminLoadingOverlay');overlay.classList.add('is-visible');overlay.setAttribute('aria-hidden','false');
+}
+function hideAdminLoading(){const overlay=document.getElementById('adminLoadingOverlay');overlay.classList.remove('is-visible');overlay.setAttribute('aria-hidden','true');}
 
-  const expectedUserId =
-    new URLSearchParams(window.location.search).get('userId');
+function initializeGoogleLogin(){
+  if(!window.google||!google.accounts){document.getElementById('status').textContent='Googleログインを読み込めませんでした。ページを再読み込みしてください。';return;}
+  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleCredentialResponse});
+  google.accounts.id.renderButton(document.getElementById('googleButton'),{theme:'outline',size:'large',width:300,text:'signin_with',locale:'ja'});
+}
 
+function handleCredentialResponse(response){
+  if(!WEB_APP_URL || WEB_APP_URL.includes('PASTE_')){
+    document.getElementById('status').textContent='本番WebアプリURLが未設定です。管理者画面の接続設定を確認してください。';
+    return;
+  }
+  idToken=response.credential;
+  showAdminLoading('管理者ログイン中','管理者権限と利用者情報を確認しています。');
+  document.getElementById('status').textContent='管理者権限を確認しています…';
+  sendRequest({action:'adminGetUsageOverview',idToken:idToken});
+}
 
-  let sessionToken = null;
-  let mustChangePassword = false;
+function sendRequest(data){
+  if(waiting){setMessage(['adminGetUsers','adminGetUsageOverview'].includes(currentAction)?'status':(currentAction==='adminGetProgram'?'editorMessage':'message'),'別の処理を実行中です。しばらくお待ちください。','error');return;}
+  const form=document.getElementById('apiForm');
+  if(!WEB_APP_URL || WEB_APP_URL.includes('PASTE_')){
+    setMessage(data.action==='adminGetProgram'?'editorMessage':(['adminGetUsers','adminGetUsageOverview'].includes(data.action)?'status':'message'),'本番WebアプリURLが未設定です。','error');return;
+  }
+  form.action=WEB_APP_URL;
+  waiting=true;
+  if(data.action==='adminGetUsageOverview' && !document.getElementById('adminArea').style.display) showAdminLoading('管理者ログイン中','利用者一覧と利用状況を読み込んでいます。');
+  if(data.action==='adminGetProgram') showAdminLoading('プログラムを読み込んでいます','利用者のプログラム情報を取得しています。');
+  pendingRequestId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(16).slice(2);
+  currentAction=data.action;
+  data.requestId=pendingRequestId;
+  document.getElementById('payload').value=JSON.stringify(data);
+  try{form.submit();}catch(err){waiting=false;pendingRequestId=null;setMessage(['adminGetUsers','adminGetUsageOverview'].includes(data.action)?'status':'message','通信を開始できませんでした：'+err.message,'error');return;}
+  clearTimeout(requestTimer);
+  requestTimer=setTimeout(()=>{
+    if(waiting){
+      waiting=false;pendingRequestId=null;hideAdminLoading();
+      const target=['adminGetUsers','adminGetUsageOverview'].includes(currentAction)?'status':(currentAction==='adminGetProgram'?'editorMessage':'message');
+      setMessage(target,'サーバーからの応答がありません。本番URL・デプロイ権限・通信先を確認してください。','error');
+    }
+  },(['adminGetUsageOverview','adminGetUserAnalytics'].includes(currentAction)?60000:15000));
+}
 
-  let waiting = false;
+window.addEventListener('message',event=>{
+  const allowedOrigin=event.origin==='https://script.google.com'||event.origin.endsWith('.googleusercontent.com');
+  if(!allowedOrigin)return;
+  const data=event.data;
+  if(!data||typeof data!=='object'||!waiting||data.requestId!==pendingRequestId)return;
+  waiting=false;pendingRequestId=null;clearTimeout(requestTimer);
+  hideAdminLoading();
 
-  let pendingRequestId = null;
-
-  let pendingAction = null;
-
-  let pendingExerciseId = null;
-
-  let requestTimer = null;
-
-  let currentProgram = null;
-  let requestStartedAt = null;
-  let loginPerformance = null;
-
-  let currentHistory = [];
-  let pendingHistorySnapshot = null;
-  let pendingRankUpTriggered = false;
-
-
-  /* =====================================
-     日付処理
-  ===================================== */
-
-  function getTodayString() {
-
-    const now = new Date();
-
-    return [
-      now.getFullYear(),
-      String(now.getMonth() + 1).padStart(2, '0'),
-      String(now.getDate()).padStart(2, '0')
-    ].join('-');
-
+  if(!data.success){
+    const target=['adminGetUsers','adminGetUsageOverview'].includes(currentAction)?'status':(currentAction==='adminGetProgram'?'editorMessage':'message');
+    setMessage(target,data.message||'処理に失敗しました。','error');
+    return;
   }
 
-
-  function parseDate(dateString) {
-
-    if (!dateString) return null;
-
-    const parts = String(dateString).split('-');
-
-    if (parts.length !== 3) return null;
-
-    return new Date(
-      Number(parts[0]),
-      Number(parts[1]) - 1,
-      Number(parts[2])
-    );
-
+  if(currentAction==='adminGetUsers'){
+    document.getElementById('loginArea').style.display='none';
+    document.getElementById('adminArea').style.display='block';
+    document.getElementById('adminEmail').textContent='管理者：'+ADMIN_EMAIL;
+    usersCache=data.users||[];
+    renderUsers(usersCache);
+    populateQrUsers(usersCache);
+    sendRequest({action:'adminGetUsageOverview',idToken:idToken});
+  }else if(currentAction==='adminGetUsageOverview'){
+    document.getElementById('loginArea').style.display='none';
+    document.getElementById('adminArea').style.display='block';
+    document.getElementById('adminEmail').textContent='管理者：'+ADMIN_EMAIL;
+    renderUsageOverview(data);
+    usersCache=data.users||[];
+    renderUsers(usersCache);
+    populateQrUsers(usersCache);
+  }else if(currentAction==='adminGetUserAnalytics'){
+    renderUserAnalytics(data);
+  }else if(currentAction==='adminAddUser'||currentAction==='adminResetPassword'){
+    const user=usersCache.find(u=>String(u.userId)===String(data.userId));
+    const userName=data.userName||(user&&user.userName)||'利用者名未取得';
+    latestCredentialText='利用者名：'+userName+'\n利用者ID：'+data.userId+'\n初期パスワード：'+data.temporaryPassword;
+    document.getElementById('credentialText').textContent=latestCredentialText;
+    document.getElementById('credentialNotice').style.display='block';
+    setMessage('message',data.message+' 初期ログイン情報を表示しました。','success');
+    if(currentAction==='adminAddUser'){document.getElementById('newEmail').value='';document.getElementById('newProgramFileId').value='';}
+    loadUsers();
+  }else if(currentAction==='adminSetStatus'||currentAction==='adminDeleteUser'||currentAction==='adminRevokeAccessUrl'){
+    setMessage('message',data.message,'success');
+    loadUsers();
+  }else if(currentAction==='adminGetProgram'){
+    currentRows=(data.rows||[]).map(r=>({...r}));
+    currentUserId=data.userId;
+    currentSheetName=data.sheetName||null;
+    document.getElementById("longTermGoal").value=(data.goals&&data.goals.longTerm)||"";
+    document.getElementById("midTermGoal").value=(data.goals&&data.goals.midTerm)||"";
+    document.getElementById("shortTermGoal").value=(data.goals&&data.goals.shortTerm)||"";
+    document.getElementById("trainerMemoInput").value=data.trainerMemo||"";
+    document.getElementById('selectedUser').textContent=(data.userName||data.userId)+' / '+data.email+' / '+(data.sheetName||'日付シート');
+    renderProgramEditor(currentRows);
+    document.getElementById('editorArea').style.display='block';
+    document.getElementById('dirtyState').textContent='未編集';document.getElementById('dirtyState').classList.remove('dirty');
+    document.getElementById('editorArea').scrollIntoView({behavior:'smooth'});
+    setMessage('editorMessage','','');
+  }else if(currentAction==='adminSaveProgram'){
+    setMessage('editorMessage',data.message,'success');
+    sendRequest({action:'adminGetProgram',idToken:idToken,userId:currentUserId,sheetName:currentSheetName});
   }
-
-
-  function formatDate(dateString) {
-
-    const date = parseDate(dateString);
-
-    if (!date) return dateString;
-
-    return (
-      date.getFullYear() + '年' +
-      (date.getMonth() + 1) + '月' +
-      date.getDate() + '日'
-    );
-
-  }
-
-
-  /* =====================================
-     リクエストID生成
-  ===================================== */
-
-  function createRequestId() {
-
-    if (
-      window.crypto &&
-      window.crypto.randomUUID
-    ) {
-      return window.crypto.randomUUID();
-    }
-
-    const bytes = new Uint8Array(16);
-
-    window.crypto.getRandomValues(bytes);
-
-    return Array.from(bytes)
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('');
-
-  }
-
-
-  /* =====================================
-     利用者ログイン（ID・パスワード／簡易URL）
-  ===================================== */
-
-  function loginWithPassword() {
-    const userId = document.getElementById('loginUserId').value.trim();
-    const password = document.getElementById('loginPassword').value;
-    if (!userId || !password) { showError('利用者IDとパスワードを入力してください。'); return; }
-    document.getElementById('status').textContent = 'ログインしています…';
-    sendToServer({ action: 'loginWithPassword', userId: userId, password: password });
-  }
-
-  function consumeAccessUrl() {
-    const hash = window.location.hash || '';
-    if (!hash.startsWith('#access=')) return false;
-    const token = new URLSearchParams(hash.substring(1)).get('access') || '';
-    // URLの認証情報を履歴・アドレス欄から速やかに除去する。
-    window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
-    if (!token) { showError('簡易ログインURLを確認できませんでした。'); return true; }
-    document.getElementById('status').textContent = '簡易ログインしています…';
-    sendToServer({ action: 'loginWithAccessToken', accessToken: token });
-    return true;
-  }
-
-  function handleLoginSuccess(data) {
-    if (!data.sessionToken || !data.userId) { showError('ログイン情報を作成できませんでした。'); return; }
-    sessionToken = data.sessionToken;
-    mustChangePassword = data.mustChangePassword === true;
-    if (mustChangePassword) {
-      hideWitLoading();
-      document.getElementById('passwordChangeArea').style.display = 'block';
-      document.getElementById('loginUserId').disabled = true;
-      document.getElementById('loginPassword').disabled = true;
-      document.getElementById('passwordLoginButton').disabled = true;
-      document.getElementById('status').textContent = '初回ログインです。新しいパスワードを設定してください。';
-      return;
-    }
-    document.getElementById('status').textContent = 'ログインしました。';
-    sendToServer({ action: 'getProgram', sessionToken: sessionToken });
-  }
-
-  function changeInitialPassword() {
-    const a = document.getElementById('newPassword').value;
-    const b = document.getElementById('confirmPassword').value;
-    if (a.length < 12) { showError('新しいパスワードは12文字以上にしてください。'); return; }
-    if (a !== b) { showError('確認用パスワードが一致しません。'); return; }
-    sendToServer({ action: 'changeUserPassword', sessionToken: sessionToken, newPassword: a });
-  }
-
-  function changeAccountPassword() {
-    const current = document.getElementById('currentPassword').value;
-    const next = document.getElementById('accountNewPassword').value;
-    const confirmNext = document.getElementById('accountConfirmPassword').value;
-    const status = document.getElementById('accountPasswordStatus');
-    if (!current) { status.textContent = '現在のパスワードを入力してください。'; return; }
-    if (next.length < 12) { status.textContent = '新しいパスワードは12文字以上にしてください。'; return; }
-    if (next !== confirmNext) { status.textContent = '新しいパスワードが一致しません。'; return; }
-    if (current === next) { status.textContent = '現在と異なるパスワードを設定してください。'; return; }
-    status.textContent = 'パスワードを更新しています…';
-    sendToServer({ action: 'changeUserPassword', sessionToken: sessionToken, currentPassword: current, newPassword: next, changeType: 'self' });
-  }
-
-  function saveMyGoals() {
-    if (!sessionToken) return;
-    const goals = {
-      longTerm: document.getElementById('myLongTerm').value.trim(),
-      midTerm: document.getElementById('myMidTerm').value.trim(),
-      shortTerm: document.getElementById('myShortTerm').value.trim()
-    };
-    document.getElementById('myGoalsStatus').textContent = '目標を保存しています…';
-    sendToServer({ action: 'saveMyGoals', sessionToken: sessionToken, goals: goals });
-  }
-
-  function issueSimpleLoginUrl() {
-    if (!sessionToken) return;
-    if (!confirm('簡易ログインURLを発行します。既存のURLがある場合は使えなくなります。URLを知っている人は誰でもログインできます。発行しますか？')) return;
-    sendToServer({ action: 'issueAccessUrl', sessionToken: sessionToken });
-  }
-
-  function revokeSimpleLoginUrl() {
-    if (!sessionToken) return;
-    if (!confirm('現在の簡易ログインURLを無効化しますか？保存済みのURLからはログインできなくなります。')) return;
-    sendToServer({ action: 'revokeAccessUrl', sessionToken: sessionToken });
-  }
-
-  /* =====================================
-     サーバー通信
-  ===================================== */
-
-  function showWitLoading(action) {
-    const messages = {
-      loginWithPassword: ['ログインしています', '認証情報を確認しています。'],
-      loginWithAccessToken: ['ログインしています', '安全にログイン処理を行っています。'],
-      getProgram: ['プログラムを読み込んでいます', '個人プログラムと実施履歴を取得しています。'],
-      changeUserPassword: ['パスワードを更新しています', '安全に情報を更新しています。']
-    };
-    // ローディング画面はログイン認証時のみ表示する
-    if (!['loginWithPassword', 'loginWithAccessToken'].includes(action)) return;
-    const item = messages[action];
-    document.getElementById('witLoadingTitle').textContent = item[0];
-    document.getElementById('witLoadingMessage').textContent = item[1];
-    const overlay = document.getElementById('witLoadingOverlay');
-    overlay.classList.add('is-visible'); overlay.setAttribute('aria-hidden','false');
-  }
-  function hideWitLoading() {
-    const overlay = document.getElementById('witLoadingOverlay');
-    if (overlay) { overlay.classList.remove('is-visible'); overlay.setAttribute('aria-hidden','true'); }
-  }
-
-  function sendToServer(data) {
-
-    if (waiting) return;
-
-    waiting = true;
-
-    pendingRequestId = createRequestId();
-
-    pendingAction = data.action;
-    requestStartedAt = performance.now();
-    if (['loginWithPassword', 'loginWithAccessToken'].includes(data.action)) showWitLoading(data.action);
-
-    data.requestId = pendingRequestId;
-
-
-    const apiForm = document.getElementById('apiForm');
-    apiForm.action = WEB_APP_URL;
-    document.getElementById('payload').value =
-      JSON.stringify(data);
-
-
-    apiForm.submit();
-
-
-    clearTimeout(requestTimer);
-
-
-    requestTimer = setTimeout(() => {
-
-      if (waiting) {
-
-        waiting = false;
-        hideWitLoading();
-
-        pendingRequestId = null;
-
-        if (
-          ['saveCompletion', 'saveTrainingRecord', 'cancelTrainingRecord'].includes(pendingAction)
-        ) {
-
-          alert(
-            '記録の保存を確認できませんでした。通信状況を確認し、履歴を再読み込みしてください。'
-          );
-          const pendingButton = document.querySelector(
-            '.complete-checkbox[data-exercise-id="' + pendingExerciseId + '"]'
-          );
-          if (pendingButton) {
-            pendingButton.checked = pendingAction === 'cancelTrainingRecord';
-            pendingButton.disabled = false;
-          }
-          pendingExerciseId = null;
-
-        } else {
-
-          document.getElementById('status').textContent =
-            'サーバーから応答がありません。時間をおいて再度お試しください。';
-
-        }
-
-        pendingAction = null;
-
-      }
-
-    }, 30000);
-
-  }
-
-
-  /* =====================================
-     サーバー応答
-  ===================================== */
-
-  window.addEventListener('message', function(event) {
-
-    const allowedOrigin =
-      event.origin === 'https://script.google.com' ||
-      event.origin.endsWith('.googleusercontent.com');
-
-    if (!allowedOrigin) return;
-
-
-    let data = event.data;
-
-
-    if (typeof data === 'string') {
-
-      try {
-
-        data = JSON.parse(data);
-
-      } catch (error) {
-
-        return;
-
-      }
-
-    }
-
-
-    if (!data || typeof data !== 'object') {
-      return;
-    }
-
-
-    if (!waiting) return;
-
-    if (
-      data.requestId !== pendingRequestId
-    ) {
-      return;
-    }
-
-
-    waiting = false;
-
-    clearTimeout(requestTimer);
-
-    pendingRequestId = null;
-
-
-    const completedAction = pendingAction;
-    const clientElapsedMs = requestStartedAt == null ? null : Math.round(performance.now() - requestStartedAt);
-    requestStartedAt = null;
-    if (data.serverTimingMs != null) {
-      console.info('[WIT SELF PROGRAM timing]', {action: completedAction, clientElapsedMs, serverTimingMs: data.serverTimingMs, stages: data.stageTimingMs || null});
-    }
-    if (completedAction === 'loginWithPassword' || completedAction === 'loginWithAccessToken') {
-      loginPerformance = {startedAt: performance.now(), authClientMs: clientElapsedMs, authServerMs: data.serverTimingMs || null};
-    }
-    if (completedAction === 'getProgram' && loginPerformance) {
-      console.info('[WIT SELF PROGRAM login total]', {totalClientMs: Math.round(performance.now() - loginPerformance.startedAt) + (loginPerformance.authClientMs || 0), authClientMs: loginPerformance.authClientMs, authServerMs: loginPerformance.authServerMs, programClientMs: clientElapsedMs, programServerMs: data.serverTimingMs || null, stages: data.stageTimingMs || null});
-      loginPerformance = null;
-    }
-
-    pendingAction = null;
-
-    // ID/PW・簡易URL認証が成功した直後は、続けて個人プログラムを取得する。
-    // この間ローディングを閉じないことで「待ってください」画面への一瞬の切替を防ぐ。
-    // 認証失敗・初回PW変更要求・最終的なプログラム取得完了時に閉じる。
-    if (
-      completedAction !== 'loginWithPassword' &&
-      completedAction !== 'loginWithAccessToken' &&
-      completedAction !== 'getProgram'
-    ) {
-      hideWitLoading();
-    }
-
-
-    if (!data.success) {
-
-      hideWitLoading();
-
-      if (
-        ['saveCompletion', 'saveTrainingRecord', 'cancelTrainingRecord'].includes(completedAction)
-      ) {
-
-        alert(
-          data.message ||
-          (completedAction === 'cancelTrainingRecord'
-            ? '実施記録を取り消せませんでした。通信状況を確認してください。'
-            : '実施記録を保存できませんでした。通信状況を確認してください。')
-        );
-
-        if (pendingHistorySnapshot) {
-          currentHistory = pendingHistorySnapshot;
-          pendingHistorySnapshot = null;
-          pendingRankUpTriggered = false;
-          if (currentProgram) renderExercises(currentProgram.exercises);
-          renderHistory();
-          renderMonthlyLevelBadge();
-        }
-        const failedButton = document.querySelector(
-          '.complete-checkbox[data-exercise-id="' + pendingExerciseId + '"]'
-        );
-        if (failedButton) {
-          failedButton.checked = completedAction === 'cancelTrainingRecord';
-          failedButton.disabled = false;
-        }
-        pendingExerciseId = null;
-
-      } else {
-
-        showError(
-          data.message ||
-          '処理に失敗しました。'
-        );
-
-      }
-
-      return;
-
-    }
-
-
-    if (completedAction === 'loginWithPassword' || completedAction === 'loginWithAccessToken') {
-      handleLoginSuccess(data);
-      return;
-    }
-
-    if (completedAction === 'changeUserPassword') {
-      mustChangePassword = false;
-      document.getElementById('passwordChangeArea').style.display = 'none';
-      document.getElementById('loginPassword').value = '';
-      const selfChange = data.changeType === 'self' || document.getElementById('accountPasswordStatus').textContent.includes('更新しています');
-      if (selfChange) {
-        ['currentPassword','accountNewPassword','accountConfirmPassword'].forEach(id => document.getElementById(id).value = '');
-        document.getElementById('accountPasswordStatus').textContent = 'パスワードを変更しました。次回ログインから新しいパスワードを使用してください。';
-      } else {
-        document.getElementById('status').textContent = 'パスワードを変更しました。プログラムを読み込んでいます…';
-        sendToServer({ action: 'getProgram', sessionToken: sessionToken });
-      }
-      return;
-    }
-
-    if (completedAction === 'issueAccessUrl') {
-      const box = document.getElementById('accessUrlResult');
-      box.style.display = 'block';
-      box.textContent = data.accessUrl || '';
-      const copy = document.createElement('button');
-      copy.type = 'button'; copy.textContent = 'URLをコピー';
-      copy.style.cssText = 'display:block;margin-top:8px;padding:9px 13px;border:0;border-radius:8px;background:var(--blue-dark);color:#fff;font-weight:700';
-      copy.onclick = async () => { try { await navigator.clipboard.writeText(data.accessUrl); copy.textContent = 'コピーしました'; } catch(e) { copy.textContent = 'コピーできませんでした'; } };
-      box.appendChild(copy);
-      alert('簡易ログインURLを発行しました。第三者に共有しないでください。');
-      return;
-    }
-
-    if (completedAction === 'saveMyGoals') {
-      const savedGoals = {
-        longTerm: document.getElementById('myLongTerm').value.trim(),
-        midTerm: document.getElementById('myMidTerm').value.trim(),
-        shortTerm: document.getElementById('myShortTerm').value.trim()
-      };
-
-      // マイページの保存結果をホームのGOALS表示にも即時反映する。
-      currentProgram = currentProgram || {};
-      currentProgram.personalGoals = savedGoals;
-      currentProgram.goals = savedGoals;
-      renderUserGoals(savedGoals);
-
-      document.getElementById('myGoalsStatus').textContent =
-        '目標を保存しました。ホーム画面にも反映しました。';
-      return;
-    }
-
-    if (completedAction === 'revokeAccessUrl') {
-      const box = document.getElementById('accessUrlResult'); box.style.display = 'none'; box.innerHTML = '';
-      alert(data.message || '簡易ログインURLを無効化しました。');
-      return;
-    }
-
-    if (Array.isArray(data.exercises)) {
-
-      if (
-        expectedUserId &&
-        String(data.user.id) !==
-        String(expectedUserId)
-      ) {
-
-        showError(
-          'このQRコードは別の利用者用です。'
-        );
-
-        return;
-
-      }
-
-      showProgram(data);
-
-      return;
-
-    }
-
-
-    if (completedAction === 'saveTrainingRecord') {
-      pendingHistorySnapshot = null;
-      pendingExerciseId = null;
-      if (pendingRankUpTriggered) {
-        pendingRankUpTriggered = false;
-        window.setTimeout(showMonthlyLevelUp, 180);
-      }
-      return;
-    }
-
-    if (completedAction === 'saveCompletion') {
-      pendingHistorySnapshot = null;
-      pendingExerciseId = null;
-      if (pendingRankUpTriggered) {
-        pendingRankUpTriggered = false;
-        window.setTimeout(showMonthlyLevelUp, 180);
-      }
-      return;
-    }
-
-    if (completedAction === 'cancelTrainingRecord') {
-      pendingHistorySnapshot = null;
-      pendingExerciseId = null;
-      return;
-    }
-
+});
+
+function switchAdminTab(tab,button){
+  document.querySelectorAll('.admin-tab').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(el=>el.classList.remove('active'));
+  if(button)button.classList.add('active');
+  document.getElementById(tab==='qr'?'qrTab':'membersTab').classList.add('active');
+}
+
+function populateQrUsers(users){
+  const select=document.getElementById('qrUserSelect');
+  const previous=select.value;
+  select.innerHTML='<option value="">利用者を選択してください</option>';
+  users.forEach(user=>{
+    const option=document.createElement('option');
+    option.value=user.userId;
+    option.textContent=(user.userName||user.userId)+' ／ '+user.email+'（'+user.status+'）';
+    select.appendChild(option);
   });
+  if(users.some(user=>user.userId===previous))select.value=previous;
+  if(select.value)generateMemberQR();
+}
 
-
-  /* =====================================
-     プログラム表示
-  ===================================== */
-
-  function showProgram(data) {
-
-    currentProgram = data;
-
-    currentHistory = Array.isArray(data.history)
-      ? data.history
-      : [];
-
-
-    document.getElementById('loginArea').style.display =
-      'none';
-
-    document.getElementById('programArea').style.display =
-      'block';
-
-
-    const userNameElement = document.getElementById('userName');
-    userNameElement.textContent = data.user.name || '利用者';
-    renderMonthlyLevelBadge();
-
-
-    renderUserGoals(data.goals || {});
-    document.getElementById('myLongTerm').value = (data.personalGoals || {}).longTerm || '';
-    document.getElementById('myMidTerm').value = (data.personalGoals || {}).midTerm || '';
-    document.getElementById('myShortTerm').value = (data.personalGoals || {}).shortTerm || '';
-    renderExercises(data.exercises);
-    renderTrainerMemo(data.trainerMemo || '');
-    renderHistory();
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => hideWitLoading());
-    });
+function generateMemberQR(){
+  const select=document.getElementById('qrUserSelect');
+  const user=usersCache.find(item=>item.userId===select.value);
+  const canvas=document.getElementById('qrCanvas');
+  canvas.innerHTML='';currentQrUrl='';
+  document.getElementById('qrUserTitle').textContent='';
+  document.getElementById('qrUserSub').textContent='';
+  document.getElementById('qrPlaceholder').style.display='block';
+  document.getElementById('qrMessage').textContent='';
+  if(!user)return;
+  if(user.status!=='有効'){
+    document.getElementById('qrMessage').textContent='利用停止中のアカウントです。利用再開後に発行してください。';
+    return;
   }
-
-
-
-  function renderUserGoals(goals) {
-    const container = document.getElementById('userGoals');
-    container.innerHTML = '';
-    const items = [
-      ['長期', goals.longTerm],
-      ['中期', goals.midTerm],
-      ['短期', goals.shortTerm]
-    ].filter(item => item[1] && String(item[1]).trim());
-    if (!items.length) return;
-
-    const panel = document.createElement('section');
-    panel.className = 'goals-panel';
-    const heading = document.createElement('h2');
-    heading.className = 'goals-heading';
-    heading.textContent = 'YOUR GOALS';
-    panel.appendChild(heading);
-    items.forEach(([labelText, valueText]) => {
-      const row = document.createElement('div');
-      row.className = 'goal-row';
-      const label = document.createElement('div');
-      label.className = 'goal-label';
-      label.textContent = labelText;
-      const value = document.createElement('div');
-      value.className = 'goal-value';
-      value.textContent = valueText;
-      row.append(label, value);
-      panel.appendChild(row);
-    });
-    container.appendChild(panel);
+  if(typeof QRCode==='undefined'){
+    document.getElementById('qrMessage').textContent='QRコード生成ライブラリを読み込めませんでした。ページを再読み込みしてください。';
+    return;
   }
-
-  function renderTrainerMemo(memoText) {
-    const list = document.getElementById('exerciseList');
-    const panel = document.createElement('section');
-    panel.className = 'trainer-memo';
-    const title = document.createElement('h2');
-    title.className = 'trainer-memo-title';
-    title.textContent = 'トレーナーメモ';
-    const content = document.createElement('div');
-    content.className = 'trainer-memo-content';
-    if (memoText && String(memoText).trim()) {
-      content.textContent = memoText;
-    } else {
-      content.textContent = '現在、メモはありません。';
-      content.classList.add('trainer-memo-empty');
-    }
-    panel.append(title, content);
-    list.appendChild(panel);
-  }
-
-  /* =====================================
-     当日実施済み判定
-  ===================================== */
-
-  function isCompletedToday(exerciseId) {
-
-    const today = getTodayString();
-
-    return currentHistory.some(item => {
-
-      return (
-        String(item.exerciseId) ===
-        String(exerciseId) &&
-        item.date === today &&
-        item.status === '完了'
-      );
-
-    });
-
-  }
-
-
-  /* =====================================
-     種目表示
-  ===================================== */
-
-  function parsePrescriptionValues(text) {
-    const source = String(text || '');
-    const weightMatch = source.match(/(\d+(?:\.\d+)?)\s*(?:kg|ＫＧ|キロ)/i);
-    const repsMatch = source.match(/(\d+)\s*(?:回|rep(?:s)?)/i);
-    const setsMatch = source.match(/(\d+)\s*(?:セット|set(?:s)?)/i);
-    return {
-      weight: weightMatch ? weightMatch[1] : '',
-      reps: repsMatch ? repsMatch[1] : '',
-      sets: setsMatch ? setsMatch[1] : ''
-    };
-  }
-
-  function isDetailedRecordToday(exerciseId) {
-    const today = getTodayString();
-    return currentHistory.some(item =>
-      String(item.exerciseId) === String(exerciseId) &&
-      item.date === today &&
-      item.status === '完了' &&
-      (item.actualWeight !== undefined || item.actualReps !== undefined || item.actualSets !== undefined)
-    );
-  }
-
-  function renderExercises(exercises) {
-    const list = document.getElementById('exerciseList');
-    list.innerHTML = '';
-
-    if (!exercises.length) {
-      list.textContent = '現在、登録されている種目はありません。';
-      return;
-    }
-
-    exercises.forEach(exercise => {
-      const box = document.createElement('div');
-      box.className = 'exercise';
-
-      const title = document.createElement('h3');
-      title.textContent = exercise.name;
-
-      function createExerciseField(labelText, valueText) {
-        const field = document.createElement('div');
-        field.className = 'exercise-field';
-        const fieldLabel = document.createElement('span');
-        fieldLabel.className = 'exercise-field-label';
-        fieldLabel.textContent = labelText;
-        const fieldValue = document.createElement('div');
-        fieldValue.className = 'exercise-field-value';
-
-        if (valueText && String(valueText).trim()) {
-          fieldValue.textContent = valueText;
-        } else {
-          fieldValue.textContent = '未設定';
-          fieldValue.classList.add('exercise-empty');
-        }
-
-        field.appendChild(fieldLabel);
-        field.appendChild(fieldValue);
-        return field;
-      }
-
-      box.appendChild(title);
-      box.appendChild(createExerciseField('目的・カテゴリー', exercise.category));
-      box.appendChild(createExerciseField('ポイント', exercise.note));
-
-      const baseline = parsePrescriptionValues(exercise.prescription);
-      const existingToday = currentHistory.find(item =>
-        String(item.exerciseId) === String(exercise.id) &&
-        item.date === getTodayString() && item.status === '完了'
-      );
-      const alreadyDetailed = isDetailedRecordToday(exercise.id);
-      const initialValues = {
-        weight: existingToday && existingToday.actualWeight !== undefined ? existingToday.actualWeight : baseline.weight,
-        reps: existingToday && existingToday.actualReps !== undefined ? existingToday.actualReps : baseline.reps,
-        sets: existingToday && existingToday.actualSets !== undefined ? existingToday.actualSets : baseline.sets
-      };
-
-      const prescriptionLine = document.createElement('div');
-      prescriptionLine.className = 'prescription-line';
-      const prescriptionMain = document.createElement('div');
-      prescriptionMain.className = 'prescription-line-main';
-      const prescriptionLabel = document.createElement('span');
-      prescriptionLabel.className = 'prescription-line-label';
-      prescriptionLabel.textContent = '重量・回数・セット数';
-      const prescriptionValue = document.createElement('div');
-      prescriptionValue.className = 'prescription-line-value';
-      prescriptionValue.textContent = exercise.prescription || '未設定';
-      prescriptionMain.append(prescriptionLabel, prescriptionValue);
-
-      const fields = document.createElement('div');
-      fields.className = 'actual-edit-fields';
-      fields.hidden = true;
-      const inputSpecs = [
-        { key: 'weight', label: '重量（kg）', value: initialValues.weight, step: '0.1' },
-        { key: 'reps', label: '回数', value: initialValues.reps, step: '1' },
-        { key: 'sets', label: 'セット数', value: initialValues.sets, step: '1' }
-      ];
-      const inputs = {};
-      inputSpecs.forEach(spec => {
-        const field = document.createElement('div');
-        field.className = 'actual-edit-field';
-        const label = document.createElement('label');
-        label.textContent = spec.label;
-        const input = document.createElement('input');
-        input.type = 'number'; input.min = '0'; input.step = spec.step;
-        input.inputMode = 'decimal'; input.placeholder = '変更する場合のみ入力';
-        input.value = spec.value === undefined || spec.value === null ? '' : spec.value;
-        input.setAttribute('aria-label', spec.label);
-        field.append(label, input); fields.appendChild(field); inputs[spec.key] = input;
-      });
-      const help = document.createElement('p');
-      help.className = 'actual-edit-help';
-      help.textContent = '変更したい項目だけ数値を修正してください。空欄の項目は基準値のまま記録します。';
-      fields.appendChild(help);
-
-      const editButton = document.createElement('button');
-      editButton.type = 'button'; editButton.className = 'actual-edit-button';
-      editButton.textContent = '変更';
-      editButton.addEventListener('click', function() {
-        fields.hidden = !fields.hidden;
-        editButton.textContent = fields.hidden ? '変更' : '閉じる';
-      });
-      prescriptionLine.append(prescriptionMain, editButton);
-      box.append(prescriptionLine, fields);
-
-      const label = document.createElement('label');
-      label.className = 'complete-label';
-      const checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
-      checkbox.className = 'complete-checkbox';
-      checkbox.dataset.exerciseId = exercise.id;
-      checkbox.checked = !!existingToday;
-      checkbox.disabled = false;
-      const labelText = document.createElement('span');
-      labelText.textContent = existingToday ? '実施済み（タップで取り消し）' : '実施完了';
-      label.append(checkbox, labelText);
-
-      if (existingToday) {
-        const completedText = document.createElement('div');
-        completedText.className = 'completed-text';
-        completedText.textContent = '✓ 本日実施済み';
-        box.appendChild(completedText);
-      }
-
-      if (alreadyDetailed) {
-        const note = document.createElement('div');
-        note.className = 'actual-saved-note';
-        note.textContent = '✓ 実施内容も保存済み';
-        box.appendChild(note);
-      }
-
-      checkbox.addEventListener('change', function() {
-        if (waiting) {
-          checkbox.checked = !checkbox.checked;
-          return;
-        }
-
-        checkbox.disabled = true;
-        pendingExerciseId = exercise.id;
-
-        // すでに実施済みのチェックを外した場合は、当日分の記録を取り消す。
-        if (!checkbox.checked) {
-          pendingHistorySnapshot = currentHistory.map(item => ({...item}));
-          removeLocalHistory(exercise.id); // 画面は先に更新し、通信完了を待たせない
-          sendToServer({
-            action: 'cancelTrainingRecord',
-            sessionToken: sessionToken,
-            exerciseId: exercise.id
-          });
-          return;
-        }
-
-        const actual = {
-          actualWeight: inputs.weight.value.trim() || String(baseline.weight || ''),
-          actualReps: inputs.reps.value.trim() || String(baseline.reps || ''),
-          actualSets: inputs.sets.value.trim() || String(baseline.sets || '')
-        };
-        const invalid = Object.entries(actual).some(([key, value]) => {
-          if (value === '') return false;
-          const n = Number(value);
-          return !Number.isFinite(n) || n < 0 ||
-            ((key === 'actualReps' || key === 'actualSets') && (!Number.isInteger(n) || n <= 0));
-        });
-        if (invalid) {
-          alert('変更した数値を確認してください。回数・セット数は1以上の整数で入力してください。');
-          checkbox.checked = false;
-          checkbox.disabled = false;
-          pendingExerciseId = null;
-          fields.hidden = false;
-          editButton.textContent = '閉じる';
-          return;
-        }
-
-        pendingHistorySnapshot = currentHistory.map(item => ({...item}));
-        const beforeDays = getCompletedDaysInMonth(getTodayString());
-        updateLocalHistory(exercise.id, {
-          actualWeight: actual.actualWeight === '' ? '' : Number(actual.actualWeight),
-          actualReps: actual.actualReps === '' ? '' : Number(actual.actualReps),
-          actualSets: actual.actualSets === '' ? '' : Number(actual.actualSets)
-        }); // 楽観的UI更新：保存応答を待たずにチェック済み表示へ
-        pendingRankUpTriggered = beforeDays < getMonthlyRankTarget(getTodayString()) && getCompletedDaysInMonth(getTodayString()) >= getMonthlyRankTarget(getTodayString());
-        sendToServer({
-          action: 'saveTrainingRecord',
-          sessionToken: sessionToken,
-          exerciseId: exercise.id,
-          actualWeight: actual.actualWeight === '' ? '' : Number(actual.actualWeight),
-          actualReps: actual.actualReps === '' ? '' : Number(actual.actualReps),
-          actualSets: actual.actualSets === '' ? '' : Number(actual.actualSets)
-        });
-      });
-
-      box.appendChild(label);
-      list.appendChild(box);
-    });
-  }
-
-
-  /* =====================================
-     月間目標達成演出
-  ===================================== */
-  function getDaysInMonth(dateString) {
-    const parts = String(dateString || getTodayString()).split('-').map(Number);
-    return new Date(parts[0], parts[1], 0).getDate();
-  }
-
-  // 週3回を月の日数に換算。月ごとの日数に応じて必要日数を切り上げる。
-  function getMonthlyRankTarget(dateString) {
-    return Math.ceil(getDaysInMonth(dateString) * 3 / 7);
-  }
-
-  function getCompletedDaysInMonth(dateString) {
-    const prefix = String(dateString || '').slice(0, 7);
-    return new Set(getCompletedHistory().filter(item => String(item.date).slice(0, 7) === prefix).map(item => item.date)).size;
-  }
-
-  // 週3回相当の実施頻度を達成した月は、利用者名の横にランクバッジを表示。
-  function renderMonthlyLevelBadge() {
-    const nameElement = document.getElementById('userName');
-    if (!nameElement) return;
-    const existingBadge = nameElement.querySelector('.user-level-badge');
-    if (existingBadge) existingBadge.remove();
-    const today = getTodayString();
-    const target = getMonthlyRankTarget(today);
-    if (getCompletedDaysInMonth(today) < target) return;
-    const badge = document.createElement('span');
-    badge.className = 'user-level-badge';
-    badge.setAttribute('aria-label', '今月の週3回相当のトレーニング頻度を達成');
-    badge.innerHTML = '<span class="badge-star" aria-hidden="true">★</span><span>LEVEL UP</span>';
-    nameElement.appendChild(badge);
-  }
-
-  function showMonthlyLevelUp() {
-    const overlay = document.getElementById('witLevelUpOverlay');
-    if (!overlay) return;
-    const countLabel = overlay.querySelector('.wit-levelup-count');
-    if (countLabel) countLabel.textContent = 'WEEKLY RHYTHM · ' + getMonthlyRankTarget(getTodayString()) + ' DAYS THIS MONTH';
-    overlay.classList.add('is-visible');
-    overlay.setAttribute('aria-hidden', 'false');
-    const card = overlay.querySelector('.wit-levelup-card');
-    if (card) {
-      card.querySelectorAll('.wit-levelup-spark').forEach(node => node.remove());
-      for (let i = 0; i < 18; i++) {
-        const spark = document.createElement('i');
-        spark.className = 'wit-levelup-spark';
-        spark.style.left = (8 + Math.random() * 84) + '%';
-        spark.style.top = (12 + Math.random() * 58) + '%';
-        spark.style.setProperty('--sx', (Math.random() * 150 - 75) + 'px');
-        spark.style.setProperty('--sy', (Math.random() * 150 - 75) + 'px');
-        spark.style.animationDelay = (Math.random() * .22) + 's';
-        card.appendChild(spark);
-      }
-    }
-    const close = () => {
-      overlay.classList.remove('is-visible');
-      overlay.setAttribute('aria-hidden', 'true');
-    };
-    const button = document.getElementById('witLevelUpClose');
-    if (button) button.onclick = close;
-    overlay.onclick = event => { if (event.target === overlay) close(); };
-    if (button) button.focus();
-  }
-
-  /* =====================================
-     保存後のローカル履歴更新
-  ===================================== */
-
-  function updateLocalHistory(exerciseId, actualValues) {
-    if (!currentProgram) return;
-
-    const exercise = currentProgram.exercises.find(
-      item => String(item.id) === String(exerciseId)
-    );
-    if (!exercise) return;
-
-    const today = getTodayString();
-    const existingIndex = currentHistory.findIndex(item =>
-      String(item.exerciseId) === String(exerciseId) &&
-      item.date === today &&
-      item.status === '完了'
-    );
-
-    const historyItem = {
-      date: today,
-      exerciseId: exercise.id,
-      exerciseName: exercise.name,
-      status: '完了',
-      actualWeight: actualValues.actualWeight,
-      actualReps: actualValues.actualReps,
-      actualSets: actualValues.actualSets
-    };
-
-    if (existingIndex >= 0) {
-      currentHistory[existingIndex] = {
-        ...currentHistory[existingIndex],
-        ...historyItem
-      };
-    } else {
-      currentHistory.push(historyItem);
-    }
-
-    renderExercises(currentProgram.exercises);
-    renderHistory();
-    renderMonthlyLevelBadge();
-  }
-
-
-  function removeLocalHistory(exerciseId) {
-    const today = getTodayString();
-    currentHistory = currentHistory.filter(item => !(
-      String(item.exerciseId) === String(exerciseId) &&
-      item.date === today &&
-      item.status === '完了'
-    ));
-    if (currentProgram) renderExercises(currentProgram.exercises);
-    renderHistory();
-    renderMonthlyLevelBadge();
-  }
-
-
-  /* =====================================
-     プログラム概要・トレーニング履歴
-  ===================================== */
-
-  function getCompletedHistory() {
-    return currentHistory.filter(item =>
-      item.status === '完了' && parseDate(item.date)
-    );
-  }
-
-  function getUniqueDates(items) {
-    return Array.from(new Set(items.map(item => item.date))).sort();
-  }
-
-  function renderHistory() {
-    renderProgramSummary();
-    renderTrainingHistory();
-  }
-
-  function renderProgramSummary() {
-    const container = document.getElementById('programSummary');
-    if (!container) return;
-    container.innerHTML = '';
-
-    const exercises = currentProgram && Array.isArray(currentProgram.exercises)
-      ? currentProgram.exercises : [];
-    const today = getTodayString();
-    const todayItems = getCompletedHistory().filter(item => item.date === today);
-    const todayExerciseIds = new Set(todayItems.map(item => String(item.exerciseId)));
-    const completedCount = todayExerciseIds.size;
-    const totalCount = exercises.length;
-    const rate = totalCount ? Math.round(completedCount / totalCount * 100) : 0;
-    const allDates = getUniqueDates(getCompletedHistory());
-    const monthPrefix = today.slice(0, 7);
-    const monthDays = allDates.filter(date => date.slice(0, 7) === monthPrefix).length;
-    const previousDates = allDates.filter(date => date < today);
-    const previousDate = previousDates.length ? previousDates[previousDates.length - 1] : null;
-
-    const panel = document.createElement('section');
-    panel.className = 'program-summary';
-
-    const heading = document.createElement('div');
-    heading.className = 'summary-heading';
-    const title = document.createElement('h2');
-    title.textContent = 'プログラムの実施状況';
-    const date = document.createElement('span');
-    date.className = 'summary-date';
-    date.textContent = formatDate(today);
-    heading.appendChild(title);
-    heading.appendChild(date);
-
-    const grid = document.createElement('div');
-    grid.className = 'summary-grid';
-
-    const metrics = [
-      { label: '完了種目', value: completedCount + '／' + totalCount, suffix: '種目' },
-      { label: '前回実施', value: previousDate ? formatDate(previousDate) : '—', suffix: '', compactDate: true },
-      { label: '今月の記録日数', value: String(monthDays), suffix: '日' },
-      { label: '本日の達成率', value: String(rate), suffix: '%' }
-    ];
-
-    metrics.forEach(metric => {
-      const box = document.createElement('div');
-      box.className = 'summary-metric' + (metric.compactDate ? ' summary-metric-previous-date' : '');
-      const label = document.createElement('div');
-      label.className = 'summary-metric-label';
-      label.textContent = metric.label;
-      const value = document.createElement('div');
-      value.className = 'summary-metric-value' + (metric.compactDate ? ' summary-metric-value-date' : '');
-      value.textContent = metric.value;
-      if (metric.suffix) {
-        const suffix = document.createElement('small');
-        suffix.textContent = ' ' + metric.suffix;
-        value.appendChild(suffix);
-      }
-      box.appendChild(label);
-      box.appendChild(value);
-      grid.appendChild(box);
-    });
-
-    const progress = document.createElement('div');
-    progress.className = 'summary-progress';
-    const progressTop = document.createElement('div');
-    progressTop.className = 'summary-progress-top';
-    const progressLabel = document.createElement('span');
-    progressLabel.textContent = '本日の実施進捗';
-    const progressValue = document.createElement('strong');
-    progressValue.textContent = rate + '%';
-    progressTop.appendChild(progressLabel);
-    progressTop.appendChild(progressValue);
-    const track = document.createElement('div');
-    track.className = 'summary-progress-track';
-    const fill = document.createElement('div');
-    fill.className = 'summary-progress-fill';
-    fill.style.width = rate + '%';
-    track.appendChild(fill);
-    progress.appendChild(progressTop);
-    progress.appendChild(track);
-
-    panel.appendChild(heading);
-    panel.appendChild(grid);
-    panel.appendChild(progress);
-    container.appendChild(panel);
-  }
-
-  function renderTrainingHistory() {
-    const container = document.getElementById('trainingHistory');
-    if (!container) return;
-    container.innerHTML = '';
-
-    const completed = getCompletedHistory();
-    if (!completed.length) {
-      const empty = document.createElement('div');
-      empty.className = 'history-empty-note';
-      empty.textContent = 'まだトレーニング記録がありません。種目を実施した日にチェックを入れると、ここに履歴が表示されます。';
-      container.appendChild(empty);
-      return;
-    }
-
-    // 年 → 月 → 日の3階層で表示。元の履歴データは移動・分割しない。
-    const years = new Map();
-    completed.forEach(item => {
-      const date = parseDate(item.date);
-      if (!date) return;
-      const year = date.getFullYear();
-      const month = date.getMonth() + 1;
-      if (!years.has(year)) years.set(year, new Map());
-      const months = years.get(year);
-      if (!months.has(month)) months.set(month, new Map());
-      const days = months.get(month);
-      if (!days.has(item.date)) days.set(item.date, []);
-      days.get(item.date).push(item);
-    });
-
-    const yearKeys = Array.from(years.keys()).sort((a,b) => b-a);
-    yearKeys.forEach((year, yearIndex) => {
-      const months = years.get(year);
-      const yearDays = Array.from(months.values()).reduce((sum, days) => sum + days.size, 0);
-      const yearRecords = Array.from(months.values()).reduce((sum, days) =>
-        sum + Array.from(days.values()).reduce((n, items) => n + new Set(items.map(x => String(x.exerciseId))).size, 0), 0);
-
-      const yearNode = document.createElement('details');
-      yearNode.className = 'history-year';
-      yearNode.open = yearIndex === 0;
-      const yearSummary = document.createElement('summary');
-      const yearTitle = document.createElement('span'); yearTitle.textContent = year + '年';
-      const yearMeta = document.createElement('span'); yearMeta.className = 'history-year-meta';
-      yearMeta.textContent = yearDays + '日・' + yearRecords + '種目';
-      yearSummary.append(yearTitle, yearMeta);
-      const yearContent = document.createElement('div'); yearContent.className = 'history-year-content';
-      const note = document.createElement('p'); note.className = 'history-archive-note';
-      note.textContent = '月を選択すると、その月の実施日を確認できます。';
-      yearContent.appendChild(note);
-
-      Array.from(months.keys()).sort((a,b) => b-a).forEach((month, monthIndex) => {
-        const days = months.get(month);
-        const monthRecords = Array.from(days.values()).reduce((sum, items) =>
-          sum + new Set(items.map(x => String(x.exerciseId))).size, 0);
-        const monthNode = document.createElement('details');
-        monthNode.className = 'history-month';
-        monthNode.open = yearIndex === 0 && monthIndex === 0;
-        const monthSummary = document.createElement('summary');
-        const monthTitle = document.createElement('span'); monthTitle.textContent = month + '月';
-        const monthMeta = document.createElement('span'); monthMeta.className = 'history-month-meta';
-        monthMeta.textContent = days.size + '日・' + monthRecords + '種目';
-        monthSummary.append(monthTitle, monthMeta);
-        const monthContent = document.createElement('div'); monthContent.className = 'history-month-content';
-
-        // 月の日数分の丸で実施日を可視化。週3回相当を月間ランクアップラインとする。
-        const daysInMonth = new Date(year, month, 0).getDate();
-        const monthlyTarget = Math.ceil(daysInMonth * 3 / 7);
-        const isRankUp = days.size >= monthlyTarget;
-        const frequency = document.createElement('section');
-        frequency.className = 'month-frequency';
-        frequency.setAttribute('aria-label', month + '月のトレーニング頻度');
-        const frequencyTop = document.createElement('div');
-        frequencyTop.className = 'month-frequency-top';
-        const frequencyLabel = document.createElement('span');
-        frequencyLabel.className = 'month-frequency-label';
-        frequencyLabel.textContent = '月間トレーニング頻度';
-        const frequencyCount = document.createElement('strong');
-        frequencyCount.className = 'month-frequency-count';
-        frequencyCount.textContent = days.size + ' / ' + daysInMonth + '日';
-        frequencyTop.append(frequencyLabel, frequencyCount);
-        const frequencyTrack = document.createElement('div');
-        frequencyTrack.className = 'month-frequency-track';
-        frequencyTrack.setAttribute('role', 'img');
-        frequencyTrack.setAttribute('aria-label', daysInMonth + '日中' + days.size + '日実施');
-        const today = getTodayString();
-        const isCurrentMonth = today.slice(0,7) === year + '-' + String(month).padStart(2,'0');
-        const completedDateSet = new Set(days.keys());
-        for (let day = 1; day <= daysInMonth; day++) {
-          const dateKey = year + '-' + String(month).padStart(2,'0') + '-' + String(day).padStart(2,'0');
-          const dot = document.createElement('span');
-          dot.className = 'month-frequency-day' + (completedDateSet.has(dateKey) ? ' is-complete' : '') + (isCurrentMonth && dateKey > today ? ' is-future' : '');
-          dot.textContent = day;
-          dot.title = month + '月' + day + '日' + (completedDateSet.has(dateKey) ? '・実施済み' : '');
-          frequencyTrack.appendChild(dot);
-        }
-        const frequencyBottom = document.createElement('div');
-        frequencyBottom.className = 'month-frequency-bottom';
-        const frequencyHint = document.createElement('span');
-        frequencyHint.textContent = 'ランクアップ目安：週3回相当（' + monthlyTarget + '日）';
-        const frequencyStatus = document.createElement('span');
-        frequencyStatus.textContent = isRankUp ? '★ RANK UP' : 'あと' + (monthlyTarget - days.size) + '日';
-        if (isRankUp) frequencyStatus.className = 'month-frequency-achieved';
-        frequencyBottom.append(frequencyHint, frequencyStatus);
-        frequency.append(frequencyTop, frequencyTrack, frequencyBottom);
-        const legend = document.createElement('div');
-        legend.className = 'month-frequency-legend';
-        legend.innerHTML = '<span><i aria-hidden="true"></i>実施日</span><span>○ 未実施日</span>';
-        frequency.appendChild(legend);
-        monthContent.appendChild(frequency);
-
-        Array.from(days.keys()).sort((a,b) => b.localeCompare(a)).forEach(date => {
-          const items = days.get(date);
-          const uniqueItems = [];
-          const seen = new Set();
-          items.forEach(item => {
-            const key = String(item.exerciseId);
-            if (!seen.has(key)) { seen.add(key); uniqueItems.push(item); }
-          });
-
-          const session = document.createElement('section');
-          session.className = 'history-session';
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'history-session-button';
-          button.setAttribute('aria-expanded', 'false');
-          const dateGroup = document.createElement('div');
-          const dateLabel = document.createElement('div'); dateLabel.className = 'history-session-date'; dateLabel.textContent = formatDate(date);
-          const sub = document.createElement('div'); sub.className = 'history-session-sub'; sub.textContent = '実施した種目を確認';
-          dateGroup.append(dateLabel, sub);
-          const count = document.createElement('div'); count.className = 'history-session-count'; count.textContent = uniqueItems.length + '種目　＋';
-          button.append(dateGroup, count);
-
-          const detail = document.createElement('div'); detail.className = 'history-session-detail'; detail.hidden = true;
-          uniqueItems.forEach(item => {
-            const row = document.createElement('div'); row.className = 'history-item';
-            const name = document.createElement('span'); name.textContent = item.exerciseName || '種目';
-            const status = document.createElement('span'); status.className = 'history-status';
-            const linkedExercise = currentProgram && Array.isArray(currentProgram.exercises)
-              ? currentProgram.exercises.find(exercise => String(exercise.id) === String(item.exerciseId)) : null;
-            const prescriptionText = linkedExercise && linkedExercise.prescription ? String(linkedExercise.prescription).trim() : 'メニュー内容未設定';
-            const baseline = parsePrescriptionValues(prescriptionText);
-            const actualFields = [
-              { key: 'actualWeight', baseline: baseline.weight },
-              { key: 'actualReps', baseline: baseline.reps },
-              { key: 'actualSets', baseline: baseline.sets }
-            ];
-            const changedFields = actualFields.filter(field => {
-              const actual = item[field.key];
-              if (actual === undefined || actual === null || actual === '') return false;
-              if (field.baseline === '' || field.baseline === undefined || field.baseline === null) return true;
-              const actualNumber = Number(actual), baselineNumber = Number(field.baseline);
-              if (Number.isFinite(actualNumber) && Number.isFinite(baselineNumber)) return actualNumber !== baselineNumber;
-              return String(actual).trim() !== String(field.baseline).trim();
-            });
-            if (changedFields.length) {
-              const actualDisplay = [
-                item.actualWeight !== '' && item.actualWeight !== undefined && item.actualWeight !== null ? item.actualWeight + 'kg' : '',
-                item.actualReps !== '' && item.actualReps !== undefined && item.actualReps !== null ? item.actualReps + '回' : '',
-                item.actualSets !== '' && item.actualSets !== undefined && item.actualSets !== null ? item.actualSets + 'セット' : ''
-              ].filter(Boolean);
-              status.textContent = actualDisplay.join(' × ');
-            } else status.textContent = prescriptionText;
-            row.append(name, status); detail.appendChild(row);
-          });
-          button.addEventListener('click', function() {
-            const opening = detail.hidden; detail.hidden = !opening;
-            button.setAttribute('aria-expanded', String(opening));
-            count.textContent = uniqueItems.length + '種目　' + (opening ? '−' : '+');
-          });
-          session.append(button, detail); monthContent.appendChild(session);
-        });
-        monthNode.append(monthSummary, monthContent);
-        yearContent.appendChild(monthNode);
-      });
-      yearNode.append(yearSummary, yearContent);
-      container.appendChild(yearNode);
-    });
-  }
-
-  /* =====================================
-     タブ切り替え
-  ===================================== */
-
-  document.querySelectorAll('.tab-button')
-    .forEach(button => {
-
-      button.addEventListener('click', function() {
-
-        const target = this.dataset.tab;
-
-
-        document.querySelectorAll('.tab-button')
-          .forEach(item => {
-
-            item.classList.remove('active');
-
-          });
-
-
-        document.querySelectorAll('.tab-panel')
-          .forEach(item => {
-
-            item.classList.remove('active');
-
-          });
-
-
-        this.classList.add('active');
-
-
-        document.getElementById(target)
-          .classList.add('active');
-
-      });
-
-    });
-
-
-  /* =====================================
-     エラー表示
-  ===================================== */
-
-  function showError(message) {
-
-    const status =
-      document.getElementById('status');
-
-
-    document.getElementById('loginArea').style.display =
-      'block';
-
-    document.getElementById('programArea').style.display =
-      'none';
-
-
-    status.className = 'message error';
-
-    status.textContent = message;
-
-  }
-
-
-  /* =====================================
-     初期化
-  ===================================== */
-
-  function renderCurrentDate() {
-    const now = new Date();
-    const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
-    const dateText =
-      now.getFullYear() + '年' +
-      (now.getMonth() + 1) + '月' +
-      now.getDate() + '日（' +
-      weekdays[now.getDay()] + '）';
-
-    document.getElementById('currentDate').textContent = dateText;
-  }
-
-  renderCurrentDate();
-  document.getElementById('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') loginWithPassword(); });
-  if (!consumeAccessUrl()) {
-    const rememberedId = new URLSearchParams(window.location.search).get('userId');
-    if (rememberedId) document.getElementById('loginUserId').value = rememberedId;
-  }
-
+  currentQrUrl='https://wit029.github.io/wit-self-program/?userId='+encodeURIComponent(user.userId);
+  new QRCode(canvas,{text:currentQrUrl,width:220,height:220,colorDark:'#183247',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  document.getElementById('qrPlaceholder').style.display='none';
+  document.getElementById('qrUserTitle').textContent=user.userName||user.userId;
+  document.getElementById('qrUserSub').textContent=user.email+' ／ ID：'+user.userId;
+}
+
+async function copyQrUrl(){
+  if(!currentQrUrl){document.getElementById('qrMessage').textContent='先に利用者を選択してください。';return;}
+  try{await navigator.clipboard.writeText(currentQrUrl);document.getElementById('qrMessage').textContent='ログイン用URLをコピーしました。';}
+  catch(e){document.getElementById('qrMessage').textContent='URLをコピーできませんでした。';}
+}
+
+function downloadQr(){
+  if(!currentQrUrl){document.getElementById('qrMessage').textContent='先に利用者を選択してください。';return;}
+  const canvas=document.querySelector('#qrCanvas canvas');
+  const img=document.querySelector('#qrCanvas img');
+  const source=canvas?canvas.toDataURL('image/png'):(img?img.src:'');
+  if(!source){document.getElementById('qrMessage').textContent='QRコードを生成できませんでした。';return;}
+  const userId=document.getElementById('qrUserSelect').value;
+  const a=document.createElement('a');a.href=source;a.download='WIT_QR_'+userId+'.png';a.click();
+}
+
+
+function addUser(){
+  const email=document.getElementById('newEmail').value.trim();
+  const programFileId=document.getElementById('newProgramFileId').value.trim();
+  if(!email||!programFileId){setMessage('message','メールアドレスとプログラムファイルIDを入力してください。','error');return;}
+  if(!confirm('この内容で新しい利用者を登録しますか？'))return;
+  sendRequest({action:'adminAddUser',idToken:idToken,email:email,programFileId:programFileId});
+}
+
+function resetUserPassword(userId){
+  const user=usersCache.find(u=>String(u.userId)===String(userId));
+  const label=(user&&user.userName)||userId;
+  if(!confirm('「'+label+'」の初期パスワードを再発行しますか？\n現在のパスワードは使えなくなり、次回ログイン時に変更が必要になります。'))return;
+  sendRequest({action:'adminResetPassword',idToken:idToken,userId:userId});
+}
+
+async function copyCredentials(){
+  if(!latestCredentialText)return;
+  try{await navigator.clipboard.writeText(latestCredentialText);alert('初期ログイン情報をコピーしました。');}
+  catch(e){alert('コピーできませんでした。表示された情報を安全な方法で転記してください。');}
+}
+
+function deleteUser(userId,userName){
+  const label=(userName&&userName.trim())?userName.trim():userId;
+  const message='「'+label+'」(ID：'+userId+') の登録を削除しますか？\n\n利用者一覧と認証情報から削除され、パスワード・簡易ログインURLは無効になります。\n個人プログラムのスプレッドシートや、そこに保存された記録データ自体は削除されません。';
+  if(!confirm(message))return;
+  if(!confirm('最終確認：この利用者の登録を削除します。よろしいですか？'))return;
+  sendRequest({action:'adminDeleteUser',idToken:idToken,userId:userId});
+}
+
+function changeStatus(userId,status){
+  const prompt=status==='停止'?'この利用者を停止しますか？':'この利用者の利用を再開しますか？';
+  if(!confirm(prompt))return;
+  sendRequest({action:'adminSetStatus',idToken:idToken,userId:userId,status:status});
+}
+
+function openProgram(userId){
+  currentUserId=userId;
+  setMessage('editorMessage','プログラムを読み込んでいます。','');
+  document.getElementById('editorArea').style.display='block';
+  document.getElementById('programEditor').innerHTML='';
+  document.getElementById('editorArea').scrollIntoView({behavior:'smooth'});
+  sendRequest({action:'adminGetProgram',idToken:idToken,userId:userId});
+}
+
+function renderUsers(users){
+  usersCache=users||[];
+  filterUsers();
+}
+function filterUsers(){
+  const q=(document.getElementById('userSearch')?.value||'').trim().toLowerCase();
+  const status=document.getElementById('userStatusFilter')?.value||'all';
+  const filtered=usersCache.filter(u=>(status==='all'||u.status===status)&&(!q||String(u.userName||'').toLowerCase().includes(q)||String(u.email||'').toLowerCase().includes(q)));
+  const wrap=document.getElementById('userCards');wrap.innerHTML='';
+  document.getElementById('directoryCount').textContent=filtered.length+' / '+usersCache.length+' 名';
+  if(!filtered.length){wrap.innerHTML='<div class="empty-state">該当する利用者はいません。</div>';return;}
+  filtered.forEach(user=>{
+    const card=document.createElement('article');card.className='user-card';
+    const main=document.createElement('div');main.className='user-card-main';
+    const name=document.createElement('div');name.className='user-card-name';name.textContent=(user.userName&&user.userName.trim())?user.userName:'氏名未取得';
+    const id=document.createElement('div');id.className='user-card-id';id.textContent='ID：'+user.userId;
+    const email=document.createElement('div');email.className='user-card-email';email.textContent=user.email;
+    const meta=document.createElement('div');meta.className='user-card-meta';
+    const badge=document.createElement('span');badge.className='badge '+(user.status==='有効'?'active':'inactive');badge.textContent=user.status;meta.appendChild(badge);
+    const activity=document.createElement('span');activity.className='user-card-activity';const lastDate=user.lastTrainingDate?formatAdminDate(user.lastTrainingDate).replace(/年|月/g,'/').replace('日',''):'記録なし';activity.textContent='最終実施：'+lastDate+'　｜　今月：'+(user.currentMonthTrainingDays||0)+'日';activity.title=activity.textContent;meta.appendChild(activity);
+    main.append(name,id,email,meta);
+    const actions=document.createElement('div');actions.className='user-card-actions';
+    const detail=document.createElement('button');detail.className='primary';detail.type='button';detail.textContent='利用状況';detail.onclick=()=>openAnalytics(user.userId);actions.appendChild(detail);
+    const reset=document.createElement('button');reset.className='secondary';reset.type='button';reset.textContent='初期PW再発行';reset.onclick=()=>resetUserPassword(user.userId);actions.appendChild(reset);
+    const toggle=document.createElement('button');toggle.className=user.status==='有効'?'stop':'activate';toggle.type='button';toggle.textContent=user.status==='有効'?'利用停止':'利用再開';toggle.onclick=()=>changeStatus(user.userId,user.status==='有効'?'停止':'有効');actions.appendChild(toggle);
+    const del=document.createElement('button');del.className='danger';del.type='button';del.textContent='登録削除';del.onclick=()=>deleteUser(user.userId,user.userName||'');actions.appendChild(del);
+    card.append(main,actions);wrap.appendChild(card);
+  });
+}
+
+function loadUsers(){
+  document.getElementById('status').textContent='利用者情報を読み込んでいます…';
+  sendRequest({action:'adminGetUsageOverview',idToken:idToken});
+}
+function renderUsageOverview(data){
+  const s=data.summary||{};
+  document.getElementById('kpiTotalUsers').textContent=Number(s.totalUsers||0)+'名';
+  document.getElementById('kpiActiveUsers').textContent=Number(s.activeUsers||0)+'名';
+  document.getElementById('kpiActive30').textContent=Number(s.activeLast30Days||0)+'名';
+  renderBarChart('overallMonthlyChart',(data.monthly||[]).slice(-12).map(x=>({label:x.month,value:x.trainingDays})), '日');
+}
+function renderBarChart(elementId, rows, unit){
+  const el=document.getElementById(elementId); if(!el)return; el.innerHTML='';
+  if(!rows||!rows.length){el.innerHTML='<div class="muted-empty">まだ記録がありません。</div>';return;}
+  const max=Math.max(1,...rows.map(x=>Number(x.value)||0));
+  rows.forEach(row=>{
+    const line=document.createElement('div');line.className='bar-row';
+    const label=document.createElement('div');label.className='bar-label';label.textContent=row.label;
+    const track=document.createElement('div');track.className='bar-track';
+    const fill=document.createElement('div');fill.className='bar-fill';fill.style.width=Math.max(0,Math.min(100,(Number(row.value)||0)/max*100))+'%';track.appendChild(fill);
+    const value=document.createElement('div');value.className='bar-value';value.textContent=(Number(row.value)||0)+unit;
+    line.append(label,track,value);el.appendChild(line);
+  });
+}
+function openAnalytics(userId){
+  document.getElementById('analyticsArea').style.display='block';
+  document.getElementById('analyticsArea').scrollIntoView({behavior:'smooth',block:'start'});
+  document.getElementById('analyticsTitle').textContent='利用状況を読み込んでいます…';
+  document.getElementById('analyticsSubtitle').textContent='';
+  sendRequest({action:'adminGetUserAnalytics',idToken:idToken,userId:userId});
+}
+function closeAnalytics(){
+  document.getElementById('analyticsArea').style.display='none';
+  document.getElementById('adminArea').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function formatAdminDate(value){
+  const m=String(value||'').match(/^(\d{4})[.\/-](\d{1,2})[.\/-](\d{1,2})/);
+  return m?Number(m[1])+'年'+Number(m[2])+'月'+Number(m[3])+'日':(value||'—');
+}
+function renderUserAnalytics(data){
+  const user=data.user||{}, stats=data.stats||{};
+  document.getElementById('analyticsTitle').textContent=(user.userName||user.userId||'利用者')+' の利用状況';
+  document.getElementById('analyticsSubtitle').textContent=(user.userId||'')+' ／ '+(user.email||'')+' ／ '+(user.status||'');
+  document.getElementById('detailTotalDays').textContent=Number(stats.totalTrainingDays||0)+'日';
+  document.getElementById('detailTotalRecords').textContent=Number(stats.totalRecords||0)+'件';
+  document.getElementById('detailMonthDays').textContent=Number(stats.currentMonthTrainingDays||0)+'日';
+  document.getElementById('detailLastDate').textContent=formatAdminDate(stats.lastTrainingDate);
+  renderBarChart('memberMonthlyChart',(stats.monthly||[]).slice(-12).map(x=>({label:x.month,value:x.trainingDays})),'日');
+  renderBarChart('memberExerciseChart',(stats.exercises||[]).map(x=>({label:x.name,value:x.count})),'回');
+  const history=(data.history||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,20);
+  const host=document.getElementById('memberRecentHistory');host.innerHTML='';
+  if(!history.length){host.innerHTML='<div class="muted-empty">まだトレーニング記録がありません。</div>';return;}
+  const table=document.createElement('table');
+  table.innerHTML='<thead><tr><th>実施日</th><th>種目</th><th>実施内容</th></tr></thead>';
+  const tbody=document.createElement('tbody');
+  history.forEach(item=>{
+    const tr=document.createElement('tr');
+    const date=document.createElement('td');date.textContent=formatAdminDate(item.date);
+    const name=document.createElement('td');name.textContent=item.exerciseName||'種目';
+    const detail=document.createElement('td');
+    const values=[item.actualWeight?item.actualWeight+'kg':'',item.actualReps?item.actualReps+'回':'',item.actualSets?item.actualSets+'セット':''].filter(Boolean);
+    detail.textContent=values.length?values.join(' × '):'完了';
+    tr.append(date,name,detail);tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);host.appendChild(table);
+}
+
+function markDirty(){const el=document.getElementById('dirtyState');if(el){el.textContent='未保存の変更あり';el.classList.add('dirty');}}
+function renderProgramEditor(rows){
+  const container=document.getElementById('programEditor');container.innerHTML='';
+  document.getElementById('exerciseCount').textContent=rows.filter(r=>!r.deleted).length+'種目';
+  rows.forEach((row,index)=>{
+    const block=document.createElement('div');block.className='exercise-row'+(row.deleted?' deleted-row':'');block.draggable=true;block.dataset.index=index;
+    block.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',String(index));block.classList.add('dragging');});
+    block.addEventListener('dragend',()=>block.classList.remove('dragging'));
+    block.addEventListener('dragover',e=>e.preventDefault());
+    block.addEventListener('drop',e=>{e.preventDefault();const from=Number(e.dataTransfer.getData('text/plain'));const to=Number(block.dataset.index);if(from===to||!Number.isInteger(from)||from<0||from>=currentRows.length)return;const moved=currentRows.splice(from,1)[0];currentRows.splice(to,0,moved);renderProgramEditor(currentRows);markDirty();});
+
+    // 1列目に種目名そのものを置き、重複表示をなくす。
+    const nameCell=document.createElement('div');nameCell.className='exercise-name-cell';
+    const handle=document.createElement('span');handle.className='drag-handle';handle.textContent='☰';handle.title='ドラッグして並び替え';
+    const order=document.createElement('span');order.className='order-label';order.textContent=String(index+1).padStart(2,'0');
+    const name=document.createElement('input');name.type='text';name.value=row.name||'';name.placeholder='種目名';name.disabled=!!row.deleted;name.setAttribute('aria-label','種目'+(index+1)+' 種目名');
+    name.addEventListener('input',()=>{row.name=name.value;markDirty();});
+    nameCell.append(handle,order,name);
+
+    const categoryCell=document.createElement('div');categoryCell.className='category-cell';
+    const category=document.createElement('input');category.type='text';category.value=row.category||'';category.placeholder='カテゴリー';category.disabled=!!row.deleted;category.setAttribute('aria-label','種目'+(index+1)+' カテゴリー');
+    category.addEventListener('input',()=>{row.category=category.value;markDirty();});categoryCell.appendChild(category);
+
+    // スプレッドシートの既存「回数」欄（I列）を文字列のまま扱う。
+    const loadRepCell=document.createElement('div');loadRepCell.className='load-rep-cell';
+    const loadRep=document.createElement('input');loadRep.type='text';loadRep.value=row.prescription||'';loadRep.placeholder='例：10×2／5呼吸';loadRep.disabled=!!row.deleted;loadRep.setAttribute('aria-label','種目'+(index+1)+' 負荷・回数');
+    loadRep.addEventListener('input',()=>{row.prescription=loadRep.value;markDirty();});loadRepCell.appendChild(loadRep);
+
+    const noteCell=document.createElement('div');noteCell.className='note-cell';
+    const note=document.createElement('textarea');note.value=row.note||'';note.placeholder='動作のポイント・注意点・指導内容';note.disabled=!!row.deleted;note.setAttribute('aria-label','種目'+(index+1)+' 指導ポイント');
+    note.addEventListener('input',()=>{row.note=note.value;markDirty();});noteCell.appendChild(note);
+
+    const deleteCell=document.createElement('div');deleteCell.className='delete-cell';
+    const del=document.createElement('button');del.className='stop';del.type='button';del.textContent=row.deleted?'取消':'削除';del.onclick=()=>{row.deleted=!row.deleted;renderProgramEditor(currentRows);markDirty();};deleteCell.appendChild(del);
+    block.append(nameCell,categoryCell,loadRepCell,noteCell,deleteCell);container.appendChild(block);
+  });
+}
+function addExercise(){currentRows.push({isNew:true,category:'',name:'',prescription:'',note:''});renderProgramEditor(currentRows);markDirty();}
+function saveProgram(){
+  if(!currentUserId){setMessage('editorMessage','編集対象のプログラムが読み込まれていません。','error');return;}
+  const rows=currentRows.filter(r=>!r.isNew||(!r.deleted&&String(r.name||'').trim())).map(r=>({...r}));
+  const goals={longTerm:document.getElementById('longTermGoal').value,midTerm:document.getElementById('midTermGoal').value,shortTerm:document.getElementById('shortTermGoal').value};
+  if(!confirm('目標・プログラム・トレーナーメモの変更を保存しますか？'))return;
+  sendRequest({action:'adminSaveProgram',idToken:idToken,userId:currentUserId,sheetName:currentSheetName,rows:rows,goals:goals,trainerMemo:document.getElementById('trainerMemoInput').value});
+}
+
+function closeEditor(){
+  document.getElementById('editorArea').style.display='none';
+  currentUserId=null;currentSheetName=null;currentRows=[];
+}
+
+function setMessage(id,message,type){
+  const element=document.getElementById(id);
+  if(!element)return;
+  element.textContent=message;
+  element.className=type||'';
+}
 </script>
-
-
-</body></html>
+</body>
+</html>
