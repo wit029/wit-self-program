@@ -524,6 +524,18 @@
     .history-session-detail[hidden] { display:none; }
     .history-session-detail .history-item { margin-bottom:6px; }
     .history-session-detail .history-item:last-child { margin-bottom:0; }
+
+    .history-year { margin: 14px 0; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:#fff; }
+    .history-year > summary, .history-month > summary { list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px 16px; font-weight:800; }
+    .history-year > summary::-webkit-details-marker, .history-month > summary::-webkit-details-marker { display:none; }
+    .history-year > summary { background:#f4f8fa; color:var(--ink); font-size:15px; }
+    .history-year-meta, .history-month-meta { color:var(--muted); font-size:11px; font-weight:600; }
+    .history-year-content { padding:8px 12px 12px; }
+    .history-month { margin:8px 0; border:1px solid var(--line); border-radius:11px; overflow:hidden; }
+    .history-month > summary { padding:12px 14px; color:var(--blue-dark); font-size:13px; background:#fff; }
+    .history-month-content { padding:0 10px 10px; background:#fff; }
+    .history-archive-note { color:var(--muted); font-size:11px; margin:0 0 10px; line-height:1.6; }
+
     .history-empty-note { padding:18px 14px; border-radius:12px; background:#f5f8fa; color:var(--muted); font-size:12px; line-height:1.7; }
     @media (max-width:380px) { .summary-metric { padding:11px; } .summary-metric-value { font-size:21px; } }
 
@@ -1813,14 +1825,7 @@
     container.innerHTML = '';
 
     const completed = getCompletedHistory();
-    const grouped = {};
-    completed.forEach(item => {
-      if (!grouped[item.date]) grouped[item.date] = [];
-      grouped[item.date].push(item);
-    });
-
-    const dates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
-    if (!dates.length) {
+    if (!completed.length) {
       const empty = document.createElement('div');
       empty.className = 'history-empty-note';
       empty.textContent = 'まだトレーニング記録がありません。種目を実施した日にチェックを入れると、ここに履歴が表示されます。';
@@ -1828,110 +1833,123 @@
       return;
     }
 
-    dates.forEach(date => {
-      const items = grouped[date];
-      const uniqueItems = [];
-      const seen = new Set();
-      items.forEach(item => {
-        const key = String(item.exerciseId);
-        if (!seen.has(key)) {
-          seen.add(key);
-          uniqueItems.push(item);
-        }
-      });
+    // 年 → 月 → 日の3階層で表示。元の履歴データは移動・分割しない。
+    const years = new Map();
+    completed.forEach(item => {
+      const date = parseDate(item.date);
+      if (!date) return;
+      const year = date.getFullYear();
+      const month = date.getMonth() + 1;
+      if (!years.has(year)) years.set(year, new Map());
+      const months = years.get(year);
+      if (!months.has(month)) months.set(month, new Map());
+      const days = months.get(month);
+      if (!days.has(item.date)) days.set(item.date, []);
+      days.get(item.date).push(item);
+    });
 
-      const session = document.createElement('section');
-      session.className = 'history-session';
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'history-session-button';
-      button.setAttribute('aria-expanded', 'false');
+    const yearKeys = Array.from(years.keys()).sort((a,b) => b-a);
+    yearKeys.forEach((year, yearIndex) => {
+      const months = years.get(year);
+      const yearDays = Array.from(months.values()).reduce((sum, days) => sum + days.size, 0);
+      const yearRecords = Array.from(months.values()).reduce((sum, days) =>
+        sum + Array.from(days.values()).reduce((n, items) => n + new Set(items.map(x => String(x.exerciseId))).size, 0), 0);
 
-      const dateGroup = document.createElement('div');
-      const dateLabel = document.createElement('div');
-      dateLabel.className = 'history-session-date';
-      dateLabel.textContent = formatDate(date);
-      const sub = document.createElement('div');
-      sub.className = 'history-session-sub';
-      sub.textContent = '実施した種目を確認';
-      dateGroup.appendChild(dateLabel);
-      dateGroup.appendChild(sub);
+      const yearNode = document.createElement('details');
+      yearNode.className = 'history-year';
+      yearNode.open = yearIndex === 0;
+      const yearSummary = document.createElement('summary');
+      const yearTitle = document.createElement('span'); yearTitle.textContent = year + '年';
+      const yearMeta = document.createElement('span'); yearMeta.className = 'history-year-meta';
+      yearMeta.textContent = yearDays + '日・' + yearRecords + '種目';
+      yearSummary.append(yearTitle, yearMeta);
+      const yearContent = document.createElement('div'); yearContent.className = 'history-year-content';
+      const note = document.createElement('p'); note.className = 'history-archive-note';
+      note.textContent = '月を選択すると、その月の実施日を確認できます。';
+      yearContent.appendChild(note);
 
-      const count = document.createElement('div');
-      count.className = 'history-session-count';
-      count.textContent = uniqueItems.length + '種目　＋';
-      button.appendChild(dateGroup);
-      button.appendChild(count);
+      Array.from(months.keys()).sort((a,b) => b-a).forEach((month, monthIndex) => {
+        const days = months.get(month);
+        const monthRecords = Array.from(days.values()).reduce((sum, items) =>
+          sum + new Set(items.map(x => String(x.exerciseId))).size, 0);
+        const monthNode = document.createElement('details');
+        monthNode.className = 'history-month';
+        monthNode.open = yearIndex === 0 && monthIndex === 0;
+        const monthSummary = document.createElement('summary');
+        const monthTitle = document.createElement('span'); monthTitle.textContent = month + '月';
+        const monthMeta = document.createElement('span'); monthMeta.className = 'history-month-meta';
+        monthMeta.textContent = days.size + '日・' + monthRecords + '種目';
+        monthSummary.append(monthTitle, monthMeta);
+        const monthContent = document.createElement('div'); monthContent.className = 'history-month-content';
 
-      const detail = document.createElement('div');
-      detail.className = 'history-session-detail';
-      detail.hidden = true;
-      uniqueItems.forEach(item => {
-        const row = document.createElement('div');
-        row.className = 'history-item';
-        const name = document.createElement('span');
-        name.textContent = item.exerciseName || '種目';
-        const status = document.createElement('span');
-        status.className = 'history-status';
-        // 処方内容と実施値を比較し、数値を変更した場合のみ実施値を表示する。
-        const linkedExercise = currentProgram && Array.isArray(currentProgram.exercises)
-          ? currentProgram.exercises.find(exercise =>
-              String(exercise.id) === String(item.exerciseId))
-          : null;
-        const prescriptionText = linkedExercise && linkedExercise.prescription
-          ? String(linkedExercise.prescription).trim()
-          : 'メニュー内容未設定';
-        const baseline = parsePrescriptionValues(prescriptionText);
-        const actualFields = [
-          { key: 'actualWeight', baseline: baseline.weight },
-          { key: 'actualReps', baseline: baseline.reps },
-          { key: 'actualSets', baseline: baseline.sets }
-        ];
-        const changedFields = actualFields.filter(field => {
-          const actual = item[field.key];
-          if (actual === undefined || actual === null || actual === '') return false;
-          if (field.baseline === '' || field.baseline === undefined || field.baseline === null) {
-            return true;
-          }
-          const actualNumber = Number(actual);
-          const baselineNumber = Number(field.baseline);
-          if (Number.isFinite(actualNumber) && Number.isFinite(baselineNumber)) {
-            return actualNumber !== baselineNumber;
-          }
-          return String(actual).trim() !== String(field.baseline).trim();
+        Array.from(days.keys()).sort((a,b) => b.localeCompare(a)).forEach(date => {
+          const items = days.get(date);
+          const uniqueItems = [];
+          const seen = new Set();
+          items.forEach(item => {
+            const key = String(item.exerciseId);
+            if (!seen.has(key)) { seen.add(key); uniqueItems.push(item); }
+          });
+
+          const session = document.createElement('section');
+          session.className = 'history-session';
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'history-session-button';
+          button.setAttribute('aria-expanded', 'false');
+          const dateGroup = document.createElement('div');
+          const dateLabel = document.createElement('div'); dateLabel.className = 'history-session-date'; dateLabel.textContent = formatDate(date);
+          const sub = document.createElement('div'); sub.className = 'history-session-sub'; sub.textContent = '実施した種目を確認';
+          dateGroup.append(dateLabel, sub);
+          const count = document.createElement('div'); count.className = 'history-session-count'; count.textContent = uniqueItems.length + '種目　＋';
+          button.append(dateGroup, count);
+
+          const detail = document.createElement('div'); detail.className = 'history-session-detail'; detail.hidden = true;
+          uniqueItems.forEach(item => {
+            const row = document.createElement('div'); row.className = 'history-item';
+            const name = document.createElement('span'); name.textContent = item.exerciseName || '種目';
+            const status = document.createElement('span'); status.className = 'history-status';
+            const linkedExercise = currentProgram && Array.isArray(currentProgram.exercises)
+              ? currentProgram.exercises.find(exercise => String(exercise.id) === String(item.exerciseId)) : null;
+            const prescriptionText = linkedExercise && linkedExercise.prescription ? String(linkedExercise.prescription).trim() : 'メニュー内容未設定';
+            const baseline = parsePrescriptionValues(prescriptionText);
+            const actualFields = [
+              { key: 'actualWeight', baseline: baseline.weight },
+              { key: 'actualReps', baseline: baseline.reps },
+              { key: 'actualSets', baseline: baseline.sets }
+            ];
+            const changedFields = actualFields.filter(field => {
+              const actual = item[field.key];
+              if (actual === undefined || actual === null || actual === '') return false;
+              if (field.baseline === '' || field.baseline === undefined || field.baseline === null) return true;
+              const actualNumber = Number(actual), baselineNumber = Number(field.baseline);
+              if (Number.isFinite(actualNumber) && Number.isFinite(baselineNumber)) return actualNumber !== baselineNumber;
+              return String(actual).trim() !== String(field.baseline).trim();
+            });
+            if (changedFields.length) {
+              const actualDisplay = [
+                item.actualWeight !== '' && item.actualWeight !== undefined && item.actualWeight !== null ? item.actualWeight + 'kg' : '',
+                item.actualReps !== '' && item.actualReps !== undefined && item.actualReps !== null ? item.actualReps + '回' : '',
+                item.actualSets !== '' && item.actualSets !== undefined && item.actualSets !== null ? item.actualSets + 'セット' : ''
+              ].filter(Boolean);
+              status.textContent = actualDisplay.join(' × ');
+            } else status.textContent = prescriptionText;
+            row.append(name, status); detail.appendChild(row);
+          });
+          button.addEventListener('click', function() {
+            const opening = detail.hidden; detail.hidden = !opening;
+            button.setAttribute('aria-expanded', String(opening));
+            count.textContent = uniqueItems.length + '種目　' + (opening ? '−' : '+');
+          });
+          session.append(button, detail); monthContent.appendChild(session);
         });
-
-        if (changedFields.length) {
-          const actualDisplay = [
-            item.actualWeight !== '' && item.actualWeight !== undefined && item.actualWeight !== null
-              ? item.actualWeight + 'kg' : '',
-            item.actualReps !== '' && item.actualReps !== undefined && item.actualReps !== null
-              ? item.actualReps + '回' : '',
-            item.actualSets !== '' && item.actualSets !== undefined && item.actualSets !== null
-              ? item.actualSets + 'セット' : ''
-          ].filter(Boolean);
-          status.textContent = actualDisplay.join(' × ');
-        } else {
-          status.textContent = prescriptionText;
-        }
-        row.appendChild(name);
-        row.appendChild(status);
-        detail.appendChild(row);
+        monthNode.append(monthSummary, monthContent);
+        yearContent.appendChild(monthNode);
       });
-
-      button.addEventListener('click', function() {
-        const opening = detail.hidden;
-        detail.hidden = !opening;
-        button.setAttribute('aria-expanded', String(opening));
-        count.textContent = uniqueItems.length + '種目　' + (opening ? '−' : '+');
-      });
-
-      session.appendChild(button);
-      session.appendChild(detail);
-      container.appendChild(session);
+      yearNode.append(yearSummary, yearContent);
+      container.appendChild(yearNode);
     });
   }
-
 
   /* =====================================
      タブ切り替え
