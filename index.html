@@ -1257,8 +1257,20 @@
     }
 
     if (completedAction === 'saveMyGoals') {
-      document.getElementById('myGoalsStatus').textContent = '目標を保存しました。';
-      currentProgram.personalGoals = {longTerm:document.getElementById('myLongTerm').value, midTerm:document.getElementById('myMidTerm').value, shortTerm:document.getElementById('myShortTerm').value};
+      const savedGoals = {
+        longTerm: document.getElementById('myLongTerm').value.trim(),
+        midTerm: document.getElementById('myMidTerm').value.trim(),
+        shortTerm: document.getElementById('myShortTerm').value.trim()
+      };
+
+      // マイページの保存結果をホームのGOALS表示にも即時反映する。
+      currentProgram = currentProgram || {};
+      currentProgram.personalGoals = savedGoals;
+      currentProgram.goals = savedGoals;
+      renderUserGoals(savedGoals);
+
+      document.getElementById('myGoalsStatus').textContent =
+        '目標を保存しました。ホーム画面にも反映しました。';
       return;
     }
 
