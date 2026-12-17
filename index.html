@@ -129,13 +129,14 @@
     .user-name {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       flex-wrap: wrap;
       gap: 9px;
       font-size: 18px;
       font-weight: 700;
       margin: 0 0 22px;
       color: var(--blue-dark);
+      text-align: left;
     }
     .user-name-text { line-height: 1.5; }
     .user-level-badge {
@@ -565,8 +566,14 @@
     .month-frequency-label { color:var(--muted); font-size:11px; font-weight:700; }
     .month-frequency-count { color:var(--ink); font-size:19px; line-height:1.2; font-weight:800; white-space:nowrap; }
     .month-frequency-count small { color:var(--muted); font-size:11px; font-weight:700; }
-    .month-frequency-track { height:10px; border-radius:99px; overflow:hidden; background:#e5edf2; }
-    .month-frequency-fill { height:100%; border-radius:inherit; background:linear-gradient(90deg,#159bd2,#49b9d6); }
+    .month-frequency-track { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; margin:12px 0 4px; }
+    .month-frequency-day { aspect-ratio:1; min-width:0; display:grid; place-items:center; border:1px solid #dfe7e8; border-radius:50%; background:#fff; color:#a0abad; font-size:9px; font-weight:700; }
+    .month-frequency-day.is-complete { border-color:#4d806b; background:linear-gradient(145deg,#72a98b,#3f795e); color:#fff; box-shadow:0 2px 5px rgba(53,105,77,.16); }
+    .month-frequency-day.is-future { opacity:.42; }
+    .month-frequency-legend { display:flex; gap:12px; align-items:center; color:var(--muted); font-size:10px; margin-top:7px; }
+    .month-frequency-legend i { display:inline-block; width:8px; height:8px; border-radius:50%; background:#4d806b; margin-right:4px; vertical-align:middle; }
+    .month-frequency-status { color:var(--muted); font-size:10px; font-weight:700; }
+    .month-frequency-achieved { color:#16845b; font-weight:800; }
     .month-frequency-bottom { display:flex; justify-content:space-between; gap:8px; margin-top:7px; color:var(--muted); font-size:10px; line-height:1.5; }
     .month-frequency-achieved { color:#16845b; font-weight:800; }
     .history-archive-note { color:var(--muted); font-size:11px; margin:0 0 10px; line-height:1.6; }
@@ -759,7 +766,7 @@
     <p class="wit-levelup-eyebrow">MONTHLY MILESTONE</p>
     <h2 class="wit-levelup-title" id="witLevelUpTitle">LEVEL UP!</h2>
     <p class="wit-levelup-message">今月のトレーニング目安を達成しました。<br>積み重ねた一日一日が、確かな前進です。</p>
-    <div class="wit-levelup-count">MONTHLY GOAL · 12 DAYS</div>
+    <div class="wit-levelup-count">WEEKLY RHYTHM · 3 DAYS / WEEK</div>
     <button type="button" class="wit-levelup-close" id="witLevelUpClose">この調子で続けよう</button>
   </div>
 </div>
@@ -927,6 +934,8 @@
   let loginPerformance = null;
 
   let currentHistory = [];
+  let pendingHistorySnapshot = null;
+  let pendingRankUpTriggered = false;
 
 
   /* =====================================
@@ -1274,6 +1283,14 @@
             : '実施記録を保存できませんでした。通信状況を確認してください。')
         );
 
+        if (pendingHistorySnapshot) {
+          currentHistory = pendingHistorySnapshot;
+          pendingHistorySnapshot = null;
+          pendingRankUpTriggered = false;
+          if (currentProgram) renderExercises(currentProgram.exercises);
+          renderHistory();
+          renderMonthlyLevelBadge();
+        }
         const failedButton = document.querySelector(
           '.complete-checkbox[data-exercise-id="' + pendingExerciseId + '"]'
         );
@@ -1378,29 +1395,27 @@
 
 
     if (completedAction === 'saveTrainingRecord') {
-      const savedExerciseId = pendingExerciseId;
-      const savedValues = data.savedValues || {};
-      updateLocalHistory(savedExerciseId, savedValues);
+      pendingHistorySnapshot = null;
       pendingExerciseId = null;
+      if (pendingRankUpTriggered) {
+        pendingRankUpTriggered = false;
+        window.setTimeout(showMonthlyLevelUp, 180);
+      }
       return;
     }
 
     if (completedAction === 'saveCompletion') {
-      const today = getTodayString();
-      const beforeDays = getCompletedDaysInMonth(today);
-      updateLocalHistory(pendingExerciseId, {});
-      const afterDays = getCompletedDaysInMonth(today);
+      pendingHistorySnapshot = null;
       pendingExerciseId = null;
-      if (beforeDays < 12 && afterDays >= 12) {
+      if (pendingRankUpTriggered) {
+        pendingRankUpTriggered = false;
         window.setTimeout(showMonthlyLevelUp, 180);
-      } else {
-        alert(data.message || '実施記録を保存しました。');
       }
       return;
     }
 
     if (completedAction === 'cancelTrainingRecord') {
-      removeLocalHistory(pendingExerciseId);
+      pendingHistorySnapshot = null;
       pendingExerciseId = null;
       return;
     }
@@ -1684,6 +1699,8 @@
 
         // すでに実施済みのチェックを外した場合は、当日分の記録を取り消す。
         if (!checkbox.checked) {
+          pendingHistorySnapshot = currentHistory.map(item => ({...item}));
+          removeLocalHistory(exercise.id); // 画面は先に更新し、通信完了を待たせない
           sendToServer({
             action: 'cancelTrainingRecord',
             sessionToken: sessionToken,
@@ -1713,6 +1730,14 @@
           return;
         }
 
+        pendingHistorySnapshot = currentHistory.map(item => ({...item}));
+        const beforeDays = getCompletedDaysInMonth(getTodayString());
+        updateLocalHistory(exercise.id, {
+          actualWeight: actual.actualWeight === '' ? '' : Number(actual.actualWeight),
+          actualReps: actual.actualReps === '' ? '' : Number(actual.actualReps),
+          actualSets: actual.actualSets === '' ? '' : Number(actual.actualSets)
+        }); // 楽観的UI更新：保存応答を待たずにチェック済み表示へ
+        pendingRankUpTriggered = beforeDays < getMonthlyRankTarget(getTodayString()) && getCompletedDaysInMonth(getTodayString()) >= getMonthlyRankTarget(getTodayString());
         sendToServer({
           action: 'saveTrainingRecord',
           sessionToken: sessionToken,
@@ -1732,33 +1757,42 @@
   /* =====================================
      月間目標達成演出
   ===================================== */
+  function getDaysInMonth(dateString) {
+    const parts = String(dateString || getTodayString()).split('-').map(Number);
+    return new Date(parts[0], parts[1], 0).getDate();
+  }
+
+  // 週3回を月の日数に換算。月ごとの日数に応じて必要日数を切り上げる。
+  function getMonthlyRankTarget(dateString) {
+    return Math.ceil(getDaysInMonth(dateString) * 3 / 7);
+  }
+
   function getCompletedDaysInMonth(dateString) {
     const prefix = String(dateString || '').slice(0, 7);
     return new Set(getCompletedHistory().filter(item => String(item.date).slice(0, 7) === prefix).map(item => item.date)).size;
   }
 
-  // 当月12日以上の実施を、利用者名の横に達成バッジとして表示する。
-  // 実施日数は種目数ではなく、完了記録のあるユニークな日付で集計。
+  // 週3回相当の実施頻度を達成した月は、利用者名の横にランクバッジを表示。
   function renderMonthlyLevelBadge() {
     const nameElement = document.getElementById('userName');
     if (!nameElement) return;
-
     const existingBadge = nameElement.querySelector('.user-level-badge');
     if (existingBadge) existingBadge.remove();
-
     const today = getTodayString();
-    if (getCompletedDaysInMonth(today) < 12) return;
-
+    const target = getMonthlyRankTarget(today);
+    if (getCompletedDaysInMonth(today) < target) return;
     const badge = document.createElement('span');
     badge.className = 'user-level-badge';
-    badge.setAttribute('aria-label', '今月のトレーニング目安達成');
-    badge.innerHTML = '<span class="badge-star" aria-hidden="true">★</span><span>MONTHLY GOAL</span>';
+    badge.setAttribute('aria-label', '今月の週3回相当のトレーニング頻度を達成');
+    badge.innerHTML = '<span class="badge-star" aria-hidden="true">★</span><span>LEVEL UP</span>';
     nameElement.appendChild(badge);
   }
 
   function showMonthlyLevelUp() {
     const overlay = document.getElementById('witLevelUpOverlay');
     if (!overlay) return;
+    const countLabel = overlay.querySelector('.wit-levelup-count');
+    if (countLabel) countLabel.textContent = 'WEEKLY RHYTHM · ' + getMonthlyRankTarget(getTodayString()) + ' DAYS THIS MONTH';
     overlay.classList.add('is-visible');
     overlay.setAttribute('aria-hidden', 'false');
     const card = overlay.querySelector('.wit-levelup-card');
@@ -2010,10 +2044,10 @@
         monthSummary.append(monthTitle, monthMeta);
         const monthContent = document.createElement('div'); monthContent.className = 'history-month-content';
 
-        // 月ごとの来館頻度は「種目数」ではなく、重複を除いた実施日数で評価する。
-        // 月12回は厚労省の週2〜3日推奨のうち、週3日×4週に換算したWIT独自の目安。
-        const monthlyTarget = 12;
-        const achievedRate = Math.round(days.size / monthlyTarget * 100);
+        // 月の日数分の丸で実施日を可視化。週3回相当を月間ランクアップラインとする。
+        const daysInMonth = new Date(year, month, 0).getDate();
+        const monthlyTarget = Math.ceil(daysInMonth * 3 / 7);
+        const isRankUp = days.size >= monthlyTarget;
         const frequency = document.createElement('section');
         frequency.className = 'month-frequency';
         frequency.setAttribute('aria-label', month + '月のトレーニング頻度');
@@ -2024,31 +2058,36 @@
         frequencyLabel.textContent = '月間トレーニング頻度';
         const frequencyCount = document.createElement('strong');
         frequencyCount.className = 'month-frequency-count';
-        frequencyCount.textContent = days.size + ' ';
-        const frequencyUnit = document.createElement('small');
-        frequencyUnit.textContent = '/ ' + monthlyTarget + '日';
-        frequencyCount.appendChild(frequencyUnit);
+        frequencyCount.textContent = days.size + ' / ' + daysInMonth + '日';
         frequencyTop.append(frequencyLabel, frequencyCount);
         const frequencyTrack = document.createElement('div');
         frequencyTrack.className = 'month-frequency-track';
-        frequencyTrack.setAttribute('role', 'progressbar');
-        frequencyTrack.setAttribute('aria-valuemin', '0');
-        frequencyTrack.setAttribute('aria-valuemax', String(monthlyTarget));
-        frequencyTrack.setAttribute('aria-valuenow', String(Math.min(days.size, monthlyTarget)));
-        frequencyTrack.setAttribute('aria-label', days.size + '日実施、目安12日');
-        const frequencyFill = document.createElement('div');
-        frequencyFill.className = 'month-frequency-fill';
-        frequencyFill.style.width = Math.min(100, achievedRate) + '%';
-        frequencyTrack.appendChild(frequencyFill);
+        frequencyTrack.setAttribute('role', 'img');
+        frequencyTrack.setAttribute('aria-label', daysInMonth + '日中' + days.size + '日実施');
+        const today = getTodayString();
+        const isCurrentMonth = today.slice(0,7) === year + '-' + String(month).padStart(2,'0');
+        const completedDateSet = new Set(days.keys());
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateKey = year + '-' + String(month).padStart(2,'0') + '-' + String(day).padStart(2,'0');
+          const dot = document.createElement('span');
+          dot.className = 'month-frequency-day' + (completedDateSet.has(dateKey) ? ' is-complete' : '') + (isCurrentMonth && dateKey > today ? ' is-future' : '');
+          dot.textContent = day;
+          dot.title = month + '月' + day + '日' + (completedDateSet.has(dateKey) ? '・実施済み' : '');
+          frequencyTrack.appendChild(dot);
+        }
         const frequencyBottom = document.createElement('div');
         frequencyBottom.className = 'month-frequency-bottom';
         const frequencyHint = document.createElement('span');
-        frequencyHint.textContent = '目安：月12日（週3日×4週）';
+        frequencyHint.textContent = 'ランクアップ目安：週3回相当（' + monthlyTarget + '日）';
         const frequencyStatus = document.createElement('span');
-        frequencyStatus.textContent = days.size >= monthlyTarget ? '目安達成' : '目安まであと' + (monthlyTarget - days.size) + '日';
-        if (days.size >= monthlyTarget) frequencyStatus.className = 'month-frequency-achieved';
+        frequencyStatus.textContent = isRankUp ? '★ RANK UP' : 'あと' + (monthlyTarget - days.size) + '日';
+        if (isRankUp) frequencyStatus.className = 'month-frequency-achieved';
         frequencyBottom.append(frequencyHint, frequencyStatus);
         frequency.append(frequencyTop, frequencyTrack, frequencyBottom);
+        const legend = document.createElement('div');
+        legend.className = 'month-frequency-legend';
+        legend.innerHTML = '<span><i aria-hidden="true"></i>実施日</span><span>○ 未実施日</span>';
+        frequency.appendChild(legend);
         monthContent.appendChild(frequency);
 
         Array.from(days.keys()).sort((a,b) => b.localeCompare(a)).forEach(date => {
