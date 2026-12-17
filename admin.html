@@ -90,10 +90,23 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
 @media(max-width:600px){.directory-tools{grid-template-columns:1fr 1fr}.directory-tools input{grid-column:1/-1}.directory-count{grid-column:1/-1;text-align:left}.editor-shell{padding:18px 14px}.exercise-row{grid-template-columns:1fr}.exercise-row .exercise-name-cell,.exercise-row .note-cell,.exercise-row .delete-cell{grid-column:auto}.editor-bottom{align-items:flex-start;flex-direction:column}.editor-jump{top:0}}
 
 
-.usage-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}.usage-kpi{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px}.usage-kpi-label{font-size:11px;color:var(--muted);font-weight:750}.usage-kpi-value{font-size:25px;font-weight:850;color:var(--navy);margin-top:6px}.usage-kpi-unit{font-size:11px;color:var(--muted);margin-left:4px}
-.analytics-area{display:none}.analytics-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.analytics-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}.analytics-metric{background:#f5f8fa;border-radius:11px;padding:13px}.analytics-metric small{display:block;color:var(--muted);font-size:10px}.analytics-metric strong{display:block;color:var(--navy);font-size:20px;margin-top:4px}.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.analytics-panel{border:1px solid var(--line);border-radius:13px;padding:16px;min-width:0}.analytics-panel h3{font-size:13px;margin:0 0 14px}.bar-list{display:grid;gap:11px}.bar-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(90px,2fr) 38px;gap:9px;align-items:center;font-size:11px}.bar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar-track{height:9px;border-radius:99px;background:#edf2f5;overflow:hidden}.bar-fill{height:100%;border-radius:99px;background:var(--blue)}.bar-value{text-align:right;font-weight:800;color:var(--navy)}.analytics-history{margin-top:14px}.analytics-history table{min-width:0;width:100%}.analytics-history td{white-space:normal}.muted-empty{padding:18px;text-align:center;color:var(--muted);font-size:12px;background:#f7fafb;border-radius:10px}
+.usage-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}.usage-kpi{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px}.usage-kpi-label{font-size:11px;color:var(--muted);font-weight:750}.usage-kpi-value{font-size:25px;font-weight:850;color:var(--navy);margin-top:6px}.usage-kpi-unit{font-size:11px;color:var(--muted);margin-left:4px}
+.analytics-area{display:none}.analytics-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.analytics-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.analytics-metric{background:#f5f8fa;border-radius:11px;padding:13px}.analytics-metric small{display:block;color:var(--muted);font-size:10px}.analytics-metric strong{display:block;color:var(--navy);font-size:20px;margin-top:4px}.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.analytics-panel{border:1px solid var(--line);border-radius:13px;padding:16px;min-width:0}.analytics-panel h3{font-size:13px;margin:0 0 14px}.bar-list{display:grid;gap:11px}.bar-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(90px,2fr) 38px;gap:9px;align-items:center;font-size:11px}.bar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar-track{height:9px;border-radius:99px;background:#edf2f5;overflow:hidden}.bar-fill{height:100%;border-radius:99px;background:var(--blue)}.bar-value{text-align:right;font-weight:800;color:var(--navy)}.analytics-history{margin-top:14px}.analytics-history table{min-width:0;width:100%}.analytics-history td{white-space:normal}.muted-empty{padding:18px;text-align:center;color:var(--muted);font-size:12px;background:#f7fafb;border-radius:10px}
 @media(max-width:800px){.usage-kpis,.analytics-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.usage-kpis{gap:8px}.usage-kpi{padding:12px}.usage-kpi-value{font-size:21px}.analytics-head{flex-direction:column}.bar-row{grid-template-columns:minmax(80px,1fr) minmax(70px,1.5fr) 32px}}
+
+
+.usage-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.user-card-meta{display:block;min-width:0}
+.user-card-meta .badge{margin-right:8px;vertical-align:middle}
+.user-card-activity{display:inline-block;max-width:100%;margin-top:7px;font-size:11px;line-height:1.35;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.user-card-actions{max-width:245px}
+.user-card-actions button{font-size:11px;padding:8px 9px}
+.danger{background:#fff0ee;color:var(--red)}
+.credential-notice{margin-top:16px;padding:14px;border:1px solid #cfe5d9;border-radius:11px;background:#f3faf6}
+.credential-heading{font-size:13px;font-weight:850;color:var(--green);margin-bottom:5px}
+.credential-text{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;font:12px/1.8 ui-monospace,monospace;color:var(--ink)}
+@media(max-width:600px){.usage-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.user-card{grid-template-columns:minmax(0,1fr)}.user-card-actions{max-width:none;justify-content:flex-start}}
 
 </style>
 </head>
@@ -120,7 +133,6 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
     <div class="usage-kpi"><div class="usage-kpi-label">登録利用者</div><div class="usage-kpi-value" id="kpiTotalUsers">—</div></div>
     <div class="usage-kpi"><div class="usage-kpi-label">有効利用者</div><div class="usage-kpi-value" id="kpiActiveUsers">—</div></div>
     <div class="usage-kpi"><div class="usage-kpi-label">直近30日利用者</div><div class="usage-kpi-value" id="kpiActive30">—</div></div>
-    <div class="usage-kpi"><div class="usage-kpi-label">累計実施記録</div><div class="usage-kpi-value" id="kpiTotalRecords">—</div></div>
   </div>
   <div class="card dashboard-hero">
     <div>
@@ -147,6 +159,12 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
       <input id="newProgramFileId" type="text" placeholder="GoogleスプレッドシートのID">
       <div class="actions"><button class="primary" onclick="addUser()">＋ 利用者を登録</button></div>
       <div id="message" aria-live="polite"></div>
+      <div id="credentialNotice" class="credential-notice" style="display:none" aria-live="polite">
+        <div class="credential-heading">初期ログイン情報</div>
+        <p class="small-note">利用者へ安全な方法で共有してください。初期パスワードは次回ログイン時に変更が必要です。</p>
+        <pre id="credentialText" class="credential-text"></pre>
+        <button class="secondary" type="button" onclick="copyCredentials()">ログイン情報をコピー</button>
+      </div>
     </section>
 
     <section class="card">
@@ -208,7 +226,7 @@ const GOOGLE_CLIENT_ID='940570931831-p1p4vp5763o73191gqnagjg9k4c6ip4a.apps.googl
 // 本番WebアプリURL
 const WEB_APP_URL='https://script.google.com/macros/s/AKfycbxpKgH8jpeZGQflaFVYY0q0QE1L74fN5DrS1rU8gTa4VrAWKGZ96eu37ushBE0eqibB/exec';
 const ADMIN_EMAIL='wit.kirinoha@gmail.com';
-let idToken=null,waiting=false,pendingRequestId=null,currentAction=null,currentUserId=null,currentSheetName=null,currentRows=[],usersCache=[],currentQrUrl="",requestTimer=null;
+let idToken=null,waiting=false,pendingRequestId=null,currentAction=null,currentUserId=null,currentSheetName=null,currentRows=[],usersCache=[],currentQrUrl="",requestTimer=null,latestCredentialText="";
 document.addEventListener('input',e=>{if(['longTermGoal','midTermGoal','shortTermGoal','trainerMemoInput'].includes(e.target.id))markDirty();});
 
 function initializeGoogleLogin(){
@@ -281,12 +299,16 @@ window.addEventListener('message',event=>{
     populateQrUsers(usersCache);
   }else if(currentAction==='adminGetUserAnalytics'){
     renderUserAnalytics(data);
-  }else if(currentAction==='adminAddUser'){
-    setMessage('message','利用者を登録しました。利用者ID：'+data.userId,'success');
-    document.getElementById('newEmail').value='';
-    document.getElementById('newProgramFileId').value='';
+  }else if(currentAction==='adminAddUser'||currentAction==='adminResetPassword'){
+    const user=usersCache.find(u=>String(u.userId)===String(data.userId));
+    const userName=data.userName||(user&&user.userName)||'利用者名未取得';
+    latestCredentialText='利用者名：'+userName+'\n利用者ID：'+data.userId+'\n初期パスワード：'+data.temporaryPassword;
+    document.getElementById('credentialText').textContent=latestCredentialText;
+    document.getElementById('credentialNotice').style.display='block';
+    setMessage('message',data.message+' 初期ログイン情報を表示しました。','success');
+    if(currentAction==='adminAddUser'){document.getElementById('newEmail').value='';document.getElementById('newProgramFileId').value='';}
     loadUsers();
-  }else if(currentAction==='adminSetStatus'){
+  }else if(currentAction==='adminSetStatus'||currentAction==='adminDeleteUser'||currentAction==='adminRevokeAccessUrl'){
     setMessage('message',data.message,'success');
     loadUsers();
   }else if(currentAction==='adminGetProgram'){
@@ -380,6 +402,27 @@ function addUser(){
   sendRequest({action:'adminAddUser',idToken:idToken,email:email,programFileId:programFileId});
 }
 
+function resetUserPassword(userId){
+  const user=usersCache.find(u=>String(u.userId)===String(userId));
+  const label=(user&&user.userName)||userId;
+  if(!confirm('「'+label+'」の初期パスワードを再発行しますか？\n現在のパスワードは使えなくなり、次回ログイン時に変更が必要になります。'))return;
+  sendRequest({action:'adminResetPassword',idToken:idToken,userId:userId});
+}
+
+async function copyCredentials(){
+  if(!latestCredentialText)return;
+  try{await navigator.clipboard.writeText(latestCredentialText);alert('初期ログイン情報をコピーしました。');}
+  catch(e){alert('コピーできませんでした。表示された情報を安全な方法で転記してください。');}
+}
+
+function deleteUser(userId,userName){
+  const label=(userName&&userName.trim())?userName.trim():userId;
+  const message='「'+label+'」(ID：'+userId+') の登録を削除しますか？\n\n利用者一覧と認証情報から削除され、パスワード・簡易ログインURLは無効になります。\n個人プログラムのスプレッドシートや、そこに保存された記録データ自体は削除されません。';
+  if(!confirm(message))return;
+  if(!confirm('最終確認：この利用者の登録を削除します。よろしいですか？'))return;
+  sendRequest({action:'adminDeleteUser',idToken:idToken,userId:userId});
+}
+
 function changeStatus(userId,status){
   const prompt=status==='停止'?'この利用者を停止しますか？':'この利用者の利用を再開しますか？';
   if(!confirm(prompt))return;
@@ -414,11 +457,13 @@ function filterUsers(){
     const email=document.createElement('div');email.className='user-card-email';email.textContent=user.email;
     const meta=document.createElement('div');meta.className='user-card-meta';
     const badge=document.createElement('span');badge.className='badge '+(user.status==='有効'?'active':'inactive');badge.textContent=user.status;meta.appendChild(badge);
-    const activity=document.createElement('span');activity.className='small-note';activity.textContent='最終記録：'+(user.lastTrainingDate?formatAdminDate(user.lastTrainingDate):'記録なし')+' ／ 今月 '+(user.currentMonthTrainingDays||0)+'日';meta.appendChild(activity);
+    const activity=document.createElement('span');activity.className='user-card-activity';const lastDate=user.lastTrainingDate?formatAdminDate(user.lastTrainingDate).replace(/年|月/g,'/').replace('日',''):'記録なし';activity.textContent='最終実施：'+lastDate+'　｜　今月：'+(user.currentMonthTrainingDays||0)+'日';activity.title=activity.textContent;meta.appendChild(activity);
     main.append(name,id,email,meta);
     const actions=document.createElement('div');actions.className='user-card-actions';
-    const detail=document.createElement('button');detail.className='primary';detail.type='button';detail.textContent='利用状況を見る';detail.onclick=()=>openAnalytics(user.userId);actions.appendChild(detail);
+    const detail=document.createElement('button');detail.className='primary';detail.type='button';detail.textContent='利用状況';detail.onclick=()=>openAnalytics(user.userId);actions.appendChild(detail);
+    const reset=document.createElement('button');reset.className='secondary';reset.type='button';reset.textContent='初期PW再発行';reset.onclick=()=>resetUserPassword(user.userId);actions.appendChild(reset);
     const toggle=document.createElement('button');toggle.className=user.status==='有効'?'stop':'activate';toggle.type='button';toggle.textContent=user.status==='有効'?'利用停止':'利用再開';toggle.onclick=()=>changeStatus(user.userId,user.status==='有効'?'停止':'有効');actions.appendChild(toggle);
+    const del=document.createElement('button');del.className='danger';del.type='button';del.textContent='登録削除';del.onclick=()=>deleteUser(user.userId,user.userName||'');actions.appendChild(del);
     card.append(main,actions);wrap.appendChild(card);
   });
 }
@@ -432,7 +477,6 @@ function renderUsageOverview(data){
   document.getElementById('kpiTotalUsers').textContent=Number(s.totalUsers||0)+'名';
   document.getElementById('kpiActiveUsers').textContent=Number(s.activeUsers||0)+'名';
   document.getElementById('kpiActive30').textContent=Number(s.activeLast30Days||0)+'名';
-  document.getElementById('kpiTotalRecords').textContent=Number(s.totalRecords||0).toLocaleString()+'件';
   renderBarChart('overallMonthlyChart',(data.monthly||[]).slice(-12).map(x=>({label:x.month,value:x.trainingDays})), '日');
 }
 function renderBarChart(elementId, rows, unit){
