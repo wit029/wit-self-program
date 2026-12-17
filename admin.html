@@ -108,9 +108,31 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
 .credential-text{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;font:12px/1.8 ui-monospace,monospace;color:var(--ink)}
 @media(max-width:600px){.usage-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.user-card{grid-template-columns:minmax(0,1fr)}.user-card-actions{max-width:none;justify-content:flex-start}}
 
+
+/* Admin loading overlay */
+#adminLoadingOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(241,247,250,.88);backdrop-filter:blur(5px)}
+#adminLoadingOverlay.is-visible{display:flex}
+.admin-loading-card{width:min(340px,100%);padding:30px 26px;border:1px solid #dce7eb;border-radius:20px;background:#fff;text-align:center;box-shadow:0 18px 55px rgba(22,48,63,.14)}
+.admin-loading-ring{width:58px;height:58px;margin:0 auto 18px;border:4px solid #e7eff2;border-top-color:#159bd2;border-right-color:#183247;border-radius:50%;animation:adminSpin 1s linear infinite}
+.admin-loading-title{font-size:17px;font-weight:850;color:var(--navy)}.admin-loading-text{margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.7}
+@keyframes adminSpin{to{transform:rotate(360deg)}}
+/* Directory: readable hierarchy and clearer action grouping */
+.user-cards{grid-template-columns:1fr;gap:9px}
+.user-card{grid-template-columns:minmax(0,1fr) minmax(210px,auto);padding:16px 18px;border-radius:13px;align-items:center}
+.user-card-main{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(120px,.65fr) minmax(180px,1.2fr);column-gap:14px;row-gap:5px;align-items:center}
+.user-card-name{font-size:15px}.user-card-id{font-size:10px;color:#82919a;font-weight:650}.user-card-email{margin:0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-card-meta{grid-column:1/-1;margin-top:4px;display:flex;align-items:center;gap:12px}.user-card-activity{margin:0;max-width:none;font-size:11px;white-space:normal}
+.user-card-actions{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(88px,1fr));gap:6px}.user-card-actions button{min-width:0;padding:8px 9px;font-size:11px}
+.directory-tools{grid-template-columns:minmax(220px,1fr) 190px auto}
+@media(max-width:900px){.user-card{grid-template-columns:1fr}.user-card-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.user-card-email{grid-column:1/-1}.user-card-actions{display:flex;justify-content:flex-start}}
+@media(max-width:600px){.user-card-main{grid-template-columns:1fr}.user-card-id,.user-card-email{grid-column:1}.user-card-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.admin-loading-ring{animation:none}}
 </style>
 </head>
 <body>
+<div id="adminLoadingOverlay" aria-hidden="true" role="status" aria-live="polite">
+  <div class="admin-loading-card"><div class="admin-loading-ring" aria-hidden="true"></div><div class="admin-loading-title" id="adminLoadingTitle">管理者ログイン中</div><p class="admin-loading-text" id="adminLoadingText">管理者権限と利用者情報を確認しています。</p></div>
+</div>
 <header>
   <div class="header-inner">
     <img class="logo-mark" src="./WIT_logo.png" alt="WITロゴ">
@@ -172,7 +194,7 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
         <div><div class="section-kicker">MEMBER DIRECTORY</div><h2>利用者一覧</h2><p class="section-description">登録済み利用者の利用状況を確認し、利用停止・再開を行います。</p></div>
       </div>
       <div class="directory-tools">
-        <input id="userSearch" type="search" placeholder="利用者ID・メールアドレスで検索" oninput="filterUsers()" aria-label="利用者検索">
+        <input id="userSearch" type="search" placeholder="利用者名で検索" oninput="filterUsers()" aria-label="利用者検索">
         <select id="userStatusFilter" onchange="filterUsers()" aria-label="利用状態で絞り込み"><option value="all">すべての利用者</option><option value="有効">有効のみ</option><option value="停止">停止中のみ</option></select>
         <div class="directory-count" id="directoryCount"></div>
       </div>
@@ -229,6 +251,13 @@ const ADMIN_EMAIL='wit.kirinoha@gmail.com';
 let idToken=null,waiting=false,pendingRequestId=null,currentAction=null,currentUserId=null,currentSheetName=null,currentRows=[],usersCache=[],currentQrUrl="",requestTimer=null,latestCredentialText="";
 document.addEventListener('input',e=>{if(['longTermGoal','midTermGoal','shortTermGoal','trainerMemoInput'].includes(e.target.id))markDirty();});
 
+function showAdminLoading(title='管理者ログイン中', message='管理者権限と利用者情報を確認しています。'){
+  document.getElementById('adminLoadingTitle').textContent=title;
+  document.getElementById('adminLoadingText').textContent=message;
+  const overlay=document.getElementById('adminLoadingOverlay');overlay.classList.add('is-visible');overlay.setAttribute('aria-hidden','false');
+}
+function hideAdminLoading(){const overlay=document.getElementById('adminLoadingOverlay');overlay.classList.remove('is-visible');overlay.setAttribute('aria-hidden','true');}
+
 function initializeGoogleLogin(){
   if(!window.google||!google.accounts){document.getElementById('status').textContent='Googleログインを読み込めませんでした。ページを再読み込みしてください。';return;}
   google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleCredentialResponse});
@@ -241,6 +270,7 @@ function handleCredentialResponse(response){
     return;
   }
   idToken=response.credential;
+  showAdminLoading('管理者ログイン中','管理者権限と利用者情報を確認しています。');
   document.getElementById('status').textContent='管理者権限を確認しています…';
   sendRequest({action:'adminGetUsageOverview',idToken:idToken});
 }
@@ -253,6 +283,8 @@ function sendRequest(data){
   }
   form.action=WEB_APP_URL;
   waiting=true;
+  if(data.action==='adminGetUsageOverview' && !document.getElementById('adminArea').style.display) showAdminLoading('管理者ログイン中','利用者一覧と利用状況を読み込んでいます。');
+  if(data.action==='adminGetProgram') showAdminLoading('プログラムを読み込んでいます','利用者のプログラム情報を取得しています。');
   pendingRequestId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(16).slice(2);
   currentAction=data.action;
   data.requestId=pendingRequestId;
@@ -261,7 +293,7 @@ function sendRequest(data){
   clearTimeout(requestTimer);
   requestTimer=setTimeout(()=>{
     if(waiting){
-      waiting=false;pendingRequestId=null;
+      waiting=false;pendingRequestId=null;hideAdminLoading();
       const target=['adminGetUsers','adminGetUsageOverview'].includes(currentAction)?'status':(currentAction==='adminGetProgram'?'editorMessage':'message');
       setMessage(target,'サーバーからの応答がありません。本番URL・デプロイ権限・通信先を確認してください。','error');
     }
@@ -274,6 +306,7 @@ window.addEventListener('message',event=>{
   const data=event.data;
   if(!data||typeof data!=='object'||!waiting||data.requestId!==pendingRequestId)return;
   waiting=false;pendingRequestId=null;clearTimeout(requestTimer);
+  hideAdminLoading();
 
   if(!data.success){
     const target=['adminGetUsers','adminGetUsageOverview'].includes(currentAction)?'status':(currentAction==='adminGetProgram'?'editorMessage':'message');
@@ -445,7 +478,7 @@ function renderUsers(users){
 function filterUsers(){
   const q=(document.getElementById('userSearch')?.value||'').trim().toLowerCase();
   const status=document.getElementById('userStatusFilter')?.value||'all';
-  const filtered=usersCache.filter(u=>(status==='all'||u.status===status)&&(!q||String(u.userName||'').toLowerCase().includes(q)||String(u.userId).toLowerCase().includes(q)||String(u.email).toLowerCase().includes(q)));
+  const filtered=usersCache.filter(u=>(status==='all'||u.status===status)&&(!q||String(u.userName||'').toLowerCase().includes(q)||String(u.email||'').toLowerCase().includes(q)));
   const wrap=document.getElementById('userCards');wrap.innerHTML='';
   document.getElementById('directoryCount').textContent=filtered.length+' / '+usersCache.length+' 名';
   if(!filtered.length){wrap.innerHTML='<div class="empty-state">該当する利用者はいません。</div>';return;}
