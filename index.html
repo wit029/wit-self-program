@@ -534,6 +534,15 @@
     .history-month { margin:8px 0; border:1px solid var(--line); border-radius:11px; overflow:hidden; }
     .history-month > summary { padding:12px 14px; color:var(--blue-dark); font-size:13px; background:#fff; }
     .history-month-content { padding:0 10px 10px; background:#fff; }
+    .month-frequency { margin:0 0 12px; padding:13px 12px; border:1px solid #e3ebf0; border-radius:11px; background:#f8fbfc; }
+    .month-frequency-top { display:flex; align-items:flex-end; justify-content:space-between; gap:10px; margin-bottom:9px; }
+    .month-frequency-label { color:var(--muted); font-size:11px; font-weight:700; }
+    .month-frequency-count { color:var(--ink); font-size:19px; line-height:1.2; font-weight:800; white-space:nowrap; }
+    .month-frequency-count small { color:var(--muted); font-size:11px; font-weight:700; }
+    .month-frequency-track { height:10px; border-radius:99px; overflow:hidden; background:#e5edf2; }
+    .month-frequency-fill { height:100%; border-radius:inherit; background:linear-gradient(90deg,#159bd2,#49b9d6); }
+    .month-frequency-bottom { display:flex; justify-content:space-between; gap:8px; margin-top:7px; color:var(--muted); font-size:10px; line-height:1.5; }
+    .month-frequency-achieved { color:#16845b; font-weight:800; }
     .history-archive-note { color:var(--muted); font-size:11px; margin:0 0 10px; line-height:1.6; }
 
     .history-empty-note { padding:18px 14px; border-radius:12px; background:#f5f8fa; color:var(--muted); font-size:12px; line-height:1.7; }
@@ -697,10 +706,37 @@
 @keyframes witSpin{to{transform:rotate(360deg)}}@keyframes witPulse{0%,80%,100%{opacity:.25;transform:scale(.75)}40%{opacity:1;transform:scale(1.15)}}
 @media(prefers-reduced-motion:reduce){.wit-loader-ring,.wit-loading-dots i{animation:none}}
 
+
+/* 月間目標達成時のレベルアップ演出 */
+.wit-levelup-overlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(19,35,39,.58);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .25s ease}
+.wit-levelup-overlay.is-visible{opacity:1;pointer-events:auto}
+.wit-levelup-card{position:relative;width:min(390px,100%);padding:34px 25px 28px;border:1px solid rgba(255,255,255,.8);border-radius:24px;background:linear-gradient(145deg,#fff 0%,#f2f8f4 100%);text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.25);transform:translateY(18px) scale(.94);transition:transform .42s cubic-bezier(.2,.85,.25,1.2);overflow:hidden}
+.wit-levelup-overlay.is-visible .wit-levelup-card{transform:translateY(0) scale(1)}
+.wit-levelup-badge{width:82px;height:82px;margin:0 auto 17px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#d9efdf,#a9d5b8);color:#286348;font-size:38px;box-shadow:0 0 0 9px rgba(116,174,135,.12);animation:witBadgePop .65s .12s both}
+.wit-levelup-eyebrow{margin:0;color:#648675;font-size:11px;font-weight:800;letter-spacing:.22em}
+.wit-levelup-title{margin:7px 0 8px;color:#203d32;font-size:30px;line-height:1.2;font-weight:900;letter-spacing:.04em}
+.wit-levelup-message{margin:0;color:#53665d;font-size:14px;line-height:1.8}
+.wit-levelup-count{display:inline-block;margin-top:17px;padding:8px 17px;border-radius:999px;background:#e5f1e8;color:#35694d;font-size:13px;font-weight:800}
+.wit-levelup-close{display:block;width:100%;margin-top:23px;padding:13px;border:0;border-radius:12px;background:#426f58;color:white;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.wit-levelup-spark{position:absolute;width:7px;height:7px;border-radius:2px;background:#9ac9a8;animation:witSpark 1.15s ease-out both;pointer-events:none}
+@keyframes witBadgePop{0%{transform:scale(.3) rotate(-25deg);opacity:0}65%{transform:scale(1.15) rotate(8deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes witSpark{0%{transform:translate(0,0) scale(.2) rotate(0);opacity:0}18%{opacity:1}100%{transform:translate(var(--sx),var(--sy)) scale(0) rotate(180deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.wit-levelup-overlay,.wit-levelup-card{transition:none}.wit-levelup-badge,.wit-levelup-spark{animation:none}}
+
 </style>
 </head>
 
 <body>
+<div id="witLevelUpOverlay" class="wit-levelup-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="witLevelUpTitle">
+  <div class="wit-levelup-card">
+    <div class="wit-levelup-badge" aria-hidden="true">★</div>
+    <p class="wit-levelup-eyebrow">MONTHLY MILESTONE</p>
+    <h2 class="wit-levelup-title" id="witLevelUpTitle">LEVEL UP!</h2>
+    <p class="wit-levelup-message">今月のトレーニング目安を達成しました。<br>積み重ねた一日一日が、確かな前進です。</p>
+    <div class="wit-levelup-count">MONTHLY GOAL · 12 DAYS</div>
+    <button type="button" class="wit-levelup-close" id="witLevelUpClose">この調子で続けよう</button>
+  </div>
+</div>
 
 <div id="witLoadingOverlay" role="status" aria-live="polite" aria-hidden="true">
   <div class="wit-loading-card">
@@ -776,7 +812,7 @@
 
     <div class="tab-panel" id="history">
       <h2>トレーニング履歴</h2>
-      <p class="history-intro">過去の実施日を選択すると、その日に記録した種目を確認できます。</p>
+      <p class="history-intro">月ごとの実施日数を、月12回の目安と比較して表示します。厚生労働省は筋力トレーニングを週2〜3日推奨しており、月12回は週3日×4週に換算したWITの目安です。実施した種目数ではなく、トレーニングを行った日数で集計します。</p>
       <div id="trainingHistory"></div>
     </div>
     <div class="tab-panel" id="mypage">
@@ -1324,9 +1360,16 @@
     }
 
     if (completedAction === 'saveCompletion') {
-      alert(data.message || '実施記録を保存しました。');
+      const today = getTodayString();
+      const beforeDays = getCompletedDaysInMonth(today);
       updateLocalHistory(pendingExerciseId, {});
+      const afterDays = getCompletedDaysInMonth(today);
       pendingExerciseId = null;
+      if (beforeDays < 12 && afterDays >= 12) {
+        window.setTimeout(showMonthlyLevelUp, 180);
+      } else {
+        alert(data.message || '実施記録を保存しました。');
+      }
       return;
     }
 
@@ -1660,6 +1703,43 @@
 
 
   /* =====================================
+     月間目標達成演出
+  ===================================== */
+  function getCompletedDaysInMonth(dateString) {
+    const prefix = String(dateString || '').slice(0, 7);
+    return new Set(getCompletedHistory().filter(item => String(item.date).slice(0, 7) === prefix).map(item => item.date)).size;
+  }
+
+  function showMonthlyLevelUp() {
+    const overlay = document.getElementById('witLevelUpOverlay');
+    if (!overlay) return;
+    overlay.classList.add('is-visible');
+    overlay.setAttribute('aria-hidden', 'false');
+    const card = overlay.querySelector('.wit-levelup-card');
+    if (card) {
+      card.querySelectorAll('.wit-levelup-spark').forEach(node => node.remove());
+      for (let i = 0; i < 18; i++) {
+        const spark = document.createElement('i');
+        spark.className = 'wit-levelup-spark';
+        spark.style.left = (8 + Math.random() * 84) + '%';
+        spark.style.top = (12 + Math.random() * 58) + '%';
+        spark.style.setProperty('--sx', (Math.random() * 150 - 75) + 'px');
+        spark.style.setProperty('--sy', (Math.random() * 150 - 75) + 'px');
+        spark.style.animationDelay = (Math.random() * .22) + 's';
+        card.appendChild(spark);
+      }
+    }
+    const close = () => {
+      overlay.classList.remove('is-visible');
+      overlay.setAttribute('aria-hidden', 'true');
+    };
+    const button = document.getElementById('witLevelUpClose');
+    if (button) button.onclick = close;
+    overlay.onclick = event => { if (event.target === overlay) close(); };
+    if (button) button.focus();
+  }
+
+  /* =====================================
      保存後のローカル履歴更新
   ===================================== */
 
@@ -1881,6 +1961,47 @@
         monthMeta.textContent = days.size + '日・' + monthRecords + '種目';
         monthSummary.append(monthTitle, monthMeta);
         const monthContent = document.createElement('div'); monthContent.className = 'history-month-content';
+
+        // 月ごとの来館頻度は「種目数」ではなく、重複を除いた実施日数で評価する。
+        // 月12回は厚労省の週2〜3日推奨のうち、週3日×4週に換算したWIT独自の目安。
+        const monthlyTarget = 12;
+        const achievedRate = Math.round(days.size / monthlyTarget * 100);
+        const frequency = document.createElement('section');
+        frequency.className = 'month-frequency';
+        frequency.setAttribute('aria-label', month + '月のトレーニング頻度');
+        const frequencyTop = document.createElement('div');
+        frequencyTop.className = 'month-frequency-top';
+        const frequencyLabel = document.createElement('span');
+        frequencyLabel.className = 'month-frequency-label';
+        frequencyLabel.textContent = '月間トレーニング頻度';
+        const frequencyCount = document.createElement('strong');
+        frequencyCount.className = 'month-frequency-count';
+        frequencyCount.textContent = days.size + ' ';
+        const frequencyUnit = document.createElement('small');
+        frequencyUnit.textContent = '/ ' + monthlyTarget + '日';
+        frequencyCount.appendChild(frequencyUnit);
+        frequencyTop.append(frequencyLabel, frequencyCount);
+        const frequencyTrack = document.createElement('div');
+        frequencyTrack.className = 'month-frequency-track';
+        frequencyTrack.setAttribute('role', 'progressbar');
+        frequencyTrack.setAttribute('aria-valuemin', '0');
+        frequencyTrack.setAttribute('aria-valuemax', String(monthlyTarget));
+        frequencyTrack.setAttribute('aria-valuenow', String(Math.min(days.size, monthlyTarget)));
+        frequencyTrack.setAttribute('aria-label', days.size + '日実施、目安12日');
+        const frequencyFill = document.createElement('div');
+        frequencyFill.className = 'month-frequency-fill';
+        frequencyFill.style.width = Math.min(100, achievedRate) + '%';
+        frequencyTrack.appendChild(frequencyFill);
+        const frequencyBottom = document.createElement('div');
+        frequencyBottom.className = 'month-frequency-bottom';
+        const frequencyHint = document.createElement('span');
+        frequencyHint.textContent = '目安：月12日（週3日×4週）';
+        const frequencyStatus = document.createElement('span');
+        frequencyStatus.textContent = days.size >= monthlyTarget ? '目安達成' : '目安まであと' + (monthlyTarget - days.size) + '日';
+        if (days.size >= monthlyTarget) frequencyStatus.className = 'month-frequency-achieved';
+        frequencyBottom.append(frequencyHint, frequencyStatus);
+        frequency.append(frequencyTop, frequencyTrack, frequencyBottom);
+        monthContent.appendChild(frequency);
 
         Array.from(days.keys()).sort((a,b) => b.localeCompare(a)).forEach(date => {
           const items = days.get(date);
