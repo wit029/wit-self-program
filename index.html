@@ -127,11 +127,37 @@
     #programArea { display: none; }
 
     .user-name {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
       font-size: 18px;
       font-weight: 700;
       margin: 0 0 22px;
       color: var(--blue-dark);
     }
+    .user-name-text { line-height: 1.5; }
+    .user-level-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border: 1px solid #c8dfcf;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f1f8f2, #e1f0e5);
+      color: #35694d;
+      font-size: 10px;
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: .07em;
+      box-shadow: 0 2px 7px rgba(53,105,77,.10);
+      vertical-align: middle;
+      animation: witNameBadgeIn .45s cubic-bezier(.2,.85,.25,1.2) both;
+    }
+    .user-level-badge .badge-star { font-size: 12px; }
+    @keyframes witNameBadgeIn { from { opacity: 0; transform: translateY(5px) scale(.88); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @media(prefers-reduced-motion:reduce){.user-level-badge{animation:none}}
 
     .goals-panel {
       margin: -10px 0 20px;
@@ -1402,8 +1428,9 @@
       'block';
 
 
-    document.getElementById('userName').textContent =
-      data.user.name || '利用者';
+    const userNameElement = document.getElementById('userName');
+    userNameElement.textContent = data.user.name || '利用者';
+    renderMonthlyLevelBadge();
 
 
     renderUserGoals(data.goals || {});
@@ -1710,6 +1737,25 @@
     return new Set(getCompletedHistory().filter(item => String(item.date).slice(0, 7) === prefix).map(item => item.date)).size;
   }
 
+  // 当月12日以上の実施を、利用者名の横に達成バッジとして表示する。
+  // 実施日数は種目数ではなく、完了記録のあるユニークな日付で集計。
+  function renderMonthlyLevelBadge() {
+    const nameElement = document.getElementById('userName');
+    if (!nameElement) return;
+
+    const existingBadge = nameElement.querySelector('.user-level-badge');
+    if (existingBadge) existingBadge.remove();
+
+    const today = getTodayString();
+    if (getCompletedDaysInMonth(today) < 12) return;
+
+    const badge = document.createElement('span');
+    badge.className = 'user-level-badge';
+    badge.setAttribute('aria-label', '今月のトレーニング目安達成');
+    badge.innerHTML = '<span class="badge-star" aria-hidden="true">★</span><span>MONTHLY GOAL</span>';
+    nameElement.appendChild(badge);
+  }
+
   function showMonthlyLevelUp() {
     const overlay = document.getElementById('witLevelUpOverlay');
     if (!overlay) return;
@@ -1779,6 +1825,7 @@
 
     renderExercises(currentProgram.exercises);
     renderHistory();
+    renderMonthlyLevelBadge();
   }
 
 
@@ -1791,6 +1838,7 @@
     ));
     if (currentProgram) renderExercises(currentProgram.exercises);
     renderHistory();
+    renderMonthlyLevelBadge();
   }
 
 
