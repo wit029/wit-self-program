@@ -557,6 +557,8 @@
     .history-year > summary::-webkit-details-marker, .history-month > summary::-webkit-details-marker { display:none; }
     .history-year > summary { background:#f4f8fa; color:var(--ink); font-size:15px; }
     .history-year-meta, .history-month-meta { color:var(--muted); font-size:11px; font-weight:600; }
+    .history-month-meta-wrap { display:flex; flex-direction:column; align-items:flex-end; gap:2px; text-align:right; }
+    .history-month-meta-label { color:var(--muted); font-size:9px; line-height:1.3; font-weight:500; }
     .history-year-content { padding:8px 12px 12px; }
     .history-month { margin:8px 0; border:1px solid var(--line); border-radius:11px; overflow:hidden; }
     .history-month > summary { padding:12px 14px; color:var(--blue-dark); font-size:13px; background:#fff; }
@@ -845,7 +847,7 @@
 
     <div class="tab-panel" id="history">
       <h2>トレーニング履歴</h2>
-      <p class="history-intro">月ごとの実施日数を、月12回の目安と比較して表示します。厚生労働省は筋力トレーニングを週2〜3日推奨しており、月12回は週3日×4週に換算したWITの目安です。実施した種目数ではなく、トレーニングを行った日数で集計します。</p>
+      <p class="history-intro">月ごとのトレーニング実施日をカレンダーで確認できます。目安は週3回相当で、月の日数に応じて設定しています。実施した種目数ではなく、トレーニングを行った日数で集計します。</p>
       <div id="trainingHistory"></div>
     </div>
     <div class="tab-panel" id="mypage">
@@ -2039,9 +2041,13 @@
         monthNode.open = yearIndex === 0 && monthIndex === 0;
         const monthSummary = document.createElement('summary');
         const monthTitle = document.createElement('span'); monthTitle.textContent = month + '月';
+        const monthMetaWrap = document.createElement('span'); monthMetaWrap.className = 'history-month-meta-wrap';
+        const monthMetaLabel = document.createElement('span'); monthMetaLabel.className = 'history-month-meta-label';
+        monthMetaLabel.textContent = '今月の実施状況';
         const monthMeta = document.createElement('span'); monthMeta.className = 'history-month-meta';
         monthMeta.textContent = days.size + '日・' + monthRecords + '種目';
-        monthSummary.append(monthTitle, monthMeta);
+        monthMetaWrap.append(monthMetaLabel, monthMeta);
+        monthSummary.append(monthTitle, monthMetaWrap);
         const monthContent = document.createElement('div'); monthContent.className = 'history-month-content';
 
         // 月の日数分の丸で実施日を可視化。週3回相当を月間ランクアップラインとする。
@@ -2078,9 +2084,9 @@
         const frequencyBottom = document.createElement('div');
         frequencyBottom.className = 'month-frequency-bottom';
         const frequencyHint = document.createElement('span');
-        frequencyHint.textContent = 'ランクアップ目安：週3回相当（' + monthlyTarget + '日）';
+        frequencyHint.textContent = '目安：週3回相当（' + monthlyTarget + '日）';
         const frequencyStatus = document.createElement('span');
-        frequencyStatus.textContent = isRankUp ? '★ RANK UP' : 'あと' + (monthlyTarget - days.size) + '日';
+        frequencyStatus.textContent = isRankUp ? '目安達成' : 'あと' + (monthlyTarget - days.size) + '日';
         if (isRankUp) frequencyStatus.className = 'month-frequency-achieved';
         frequencyBottom.append(frequencyHint, frequencyStatus);
         frequency.append(frequencyTop, frequencyTrack, frequencyBottom);
