@@ -174,11 +174,10 @@ tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfe}
   <div id="membersTab" class="tab-panel active">
   <div class="dashboard-grid">
     <section class="card">
-      <div class="section-heading"><div><div class="section-kicker">NEW MEMBER</div><h2>新規利用者登録</h2><p class="section-description">利用者のGoogleアカウントと個人プログラムを紐づけます。</p></div></div>
-      <label for="newEmail">Googleアカウント（メールアドレス）</label>
-      <input id="newEmail" type="email" placeholder="example@gmail.com" autocomplete="email">
-      <label for="newProgramFileId">プログラムファイルID</label>
-      <input id="newProgramFileId" type="text" placeholder="GoogleスプレッドシートのID">
+      <div class="section-heading"><div><div class="section-kicker">NEW MEMBER</div><h2>新規利用者登録</h2><p class="section-description">個人プログラムのスプレッドシートURLを登録すると、利用者IDと初期パスワードを発行します。</p></div></div>
+      <label for="newProgramFileUrl">個人プログラムのスプレッドシートURL</label>
+      <input id="newProgramFileUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../edit" autocomplete="url">
+      <p class="small-note">登録後、利用者IDと初期パスワードが発行されます。ログイン情報は画面に表示されるため、利用者へ個別に共有してください。</p>
       <div class="actions"><button class="primary" onclick="addUser()">＋ 利用者を登録</button></div>
       <div id="message" aria-live="polite"></div>
       <div id="credentialNotice" class="credential-notice" style="display:none" aria-live="polite">
@@ -339,7 +338,7 @@ window.addEventListener('message',event=>{
     document.getElementById('credentialText').textContent=latestCredentialText;
     document.getElementById('credentialNotice').style.display='block';
     setMessage('message',data.message+' 初期ログイン情報を表示しました。','success');
-    if(currentAction==='adminAddUser'){document.getElementById('newEmail').value='';document.getElementById('newProgramFileId').value='';}
+    if(currentAction==='adminAddUser'){document.getElementById('newProgramFileUrl').value='';}
     loadUsers();
   }else if(currentAction==='adminSetStatus'||currentAction==='adminDeleteUser'||currentAction==='adminRevokeAccessUrl'){
     setMessage('message',data.message,'success');
@@ -428,11 +427,14 @@ function downloadQr(){
 
 
 function addUser(){
-  const email=document.getElementById('newEmail').value.trim();
-  const programFileId=document.getElementById('newProgramFileId').value.trim();
-  if(!email||!programFileId){setMessage('message','メールアドレスとプログラムファイルIDを入力してください。','error');return;}
-  if(!confirm('この内容で新しい利用者を登録しますか？'))return;
-  sendRequest({action:'adminAddUser',idToken:idToken,email:email,programFileId:programFileId});
+  const spreadsheetUrl=document.getElementById('newProgramFileUrl').value.trim();
+  const match=spreadsheetUrl.match(/^https:\/\/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+  if(!spreadsheetUrl){setMessage('message','個人プログラムのスプレッドシートURLを入力してください。','error');return;}
+  if(!match){setMessage('message','GoogleスプレッドシートのURLを入力してください。','error');return;}
+  const programFileId=match[1];
+  if(!confirm('このスプレッドシートを利用者プログラムとして登録し、利用者IDと初期パスワードを発行しますか？'))return;
+  // メールアドレスは登録せず、発行したID・初期PWを管理者が利用者へ個別に共有する。
+  sendRequest({action:'adminAddUser',idToken:idToken,email:'',programFileId:programFileId});
 }
 
 function resetUserPassword(userId){
